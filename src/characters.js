@@ -328,8 +328,23 @@ function monsterModel(p){
  cloth(q,run?.7:scare?1:.05,run?.7:scare?-.4:.04,Math.sin(q*3)*.13,scare?.9:run?.30:0);
  if(trans){spine.rotation.x=.48-burst*.89+Math.sin(q*16)*.12*burst;spine.rotation.z=Math.sin(q*13)*.16*burst;neck.rotation.x=-.25-burst*.49;head.rotation.z=-.10+Math.sin(q*17)*.28*burst;jaw.rotation.x=.22+.86*burst;throat.visible=jaw.rotation.x>.29;for(const {a,elbow,hand,side} of arms){a.rotation.z=side*(.2+burst*.87);a.rotation.x=-.3-burst*.62;elbow.rotation.x=-.3-burst*.55;hand.rotation.x=.2+burst*.5;}}
  }
+ // Choreographed attack: crouch, lead with one claw, seize the camera, then recoil.
+ function attack(sec){
+ const ease=(a,b)=>{const x=clamp((sec-a)/(b-a),0,1);return x*x*(3-2*x);};
+ const coil=ease(0,.30),strike=ease(.30,.68),grip=ease(.68,.91),swipe=ease(1.35,1.67),release=ease(1.70,2.15);
+ const tension=(1-release),q=sec;
+ animate(q,'idle');
+ pelvis.position.y=1.04-.30*coil+.29*strike-.13*release;pelvis.rotation.y=-.38*coil+.55*strike-.42*swipe;pelvis.rotation.z=.13*coil-.18*strike;
+ spine.rotation.set(.57+.52*coil-.78*strike+.44*release,-.28*coil+.45*strike-.55*swipe,.16*coil-.24*strike+.18*swipe);
+ neck.rotation.set(-.48-.24*strike,.18*coil-.26*strike,.15+.12*Math.sin(q*16)*grip*tension);head.rotation.set(-.12-.16*strike+.24*release,-.25*coil+.30*strike,-.18-.24*grip+.48*swipe);
+ jaw.rotation.x=.09+(.98*strike+.14*Math.sin(q*19)*grip)*tension;throat.visible=jaw.rotation.x>.29;
+ for(const {a,elbow,hand,side,fingers} of arms){const lead=side===-1;const reach=lead?strike:ease(.53,.87),pull=lead?swipe:ease(1.48,1.80);a.rotation.set(-.23-.48*coil-1.04*reach+.89*pull,side*(.10+.25*reach),side*(.34+.49*coil-.42*reach+.60*pull));elbow.rotation.set(-.30-.73*coil+.77*reach-.38*grip,0,side*.09);hand.rotation.set(-.12+.45*grip,side*.28*pull,side*(.13+.44*pull));for(const {digit,tip,i} of fingers){const curl=.18-.45*reach+.90*grip-.52*pull;digit.rotation.set(curl,0,(i-1.5)*(.07+.07*reach));tip.rotation.x=curl*.85;}}
+ for(const {l,knee,side} of legs){l.rotation.x=-.60*coil+.69*strike+side*.17*swipe;knee.rotation.x=1.02*coil-.88*strike+.38*release;}
+ for(const {wing,tip,side} of wings){const spread=.32+.54*coil+.13*strike-.68*release;wing.rotation.set(-.15-.25*strike,side*(-.45+spread*.48),side*(-1.48+spread*1.70));tip.rotation.set(.12+.18*grip,side*(-.25+spread*.28),side*(-.4+spread*.45));}
+ cloth(q,.35+.65*strike,.45*(coil-strike),.6*(swipe-strike),.72*strike*tension);
+ }
  function pose(k){pelvis.position.y=k.height;pelvis.rotation.y=k.twist*.30;pelvis.rotation.z=k.twist*.18;spine.rotation.set(k.bend,k.twist*.6,k.twist+k.twitch);neck.rotation.x=-.22-k.pain*.28;neck.scale.y=1+k.stretch*.19;spine.scale.set(1+.09*k.stretch,1+.12*k.stretch,1-.06*k.stretch);head.rotation.set(k.headX,k.twitch,k.headZ+k.twitch);jaw.rotation.x=.03+k.voice*1.26;throat.visible=jaw.rotation.x>.29;for(const {a,elbow,hand,side,fingers} of arms){a.rotation.set(k.armX+k.twitch*side,0,side*k.armZ);elbow.rotation.x=k.elbowX;hand.rotation.x=k.pain*.45;for(const {digit,tip,i} of fingers){const curl=k.pain*(.72+.20*Math.sin(k.time*11+i*1.4))+k.twitch;digit.rotation.set(curl,0,(i-1.5)*(.04+.09*k.spread));tip.rotation.x=curl*.85;}}for(const {wing,tip,side} of wings){wing.rotation.set(-.12,side*(-.42+k.spread*.3),side*(-1.48+k.spread*1.70));tip.rotation.set(.12,side*(-.25+k.spread*.22),side*(-.40+k.spread*.40));}for(const {l,knee,side} of legs){l.rotation.x=-.38*k.pain+side*k.twist*.30;knee.rotation.x=.72*k.pain;l.rotation.z=side*.12*k.pain;}cloth(k.time,k.pain,k.lagBend,k.lagTwist,k.spread*k.pain);}
- return {root,head,animate,pose};
+ return {root,head,animate,pose,attack};
 }
 function birdModel(p){
  const m=atlas({...defaults,name:'Matinta ave',skin:0x6f6955,cloth:0x222723,hair:0x292b24,pants:0x252722,feather:0x544b39,shawl:0x34382c,monster:true});
@@ -394,7 +409,7 @@ export function matinta(){
  function animate(t,mode='idle',progress=0,vocal=null){
  if(form==='human'){human.animate(t,mode==='walk'?.6:0);human.hips.rotation.z=0;human.hips.rotation.y=0;human.torso.scale.setScalar(1);humanSkirt(t,.04);humanMantle(t,.04);const q=Math.floor(t*12)/12;human.head.rotation.z=-.028+Math.sin(q*.6)*.014;human.head.rotation.y=.02+Math.sin(q*.85)*.035;return;}
  if(form==='bird'){bird.animate(t,mode);return;}
- if(form==='hybrid'){monster.animate(t,mode);return;}
+ if(form==='hybrid'){if(mode==='grab')monster.attack(t);else monster.animate(t,mode);return;}
  const p=clamp(progress,0,1),q=Math.floor(t*18)/18;
  // Pose curves follow a deliberate ten-second arc: pain, collapse, wrench, emergence, scream.
  const poses=[
@@ -410,8 +425,8 @@ export function matinta(){
  [.59,1.05,-.48,-.24,-.75,-.18,1.35,-.93,-.29,1],
  [.68,1.10,-.19,.08,-.56,-.12,1.43,-.84,-.25,1],
  [.76,.91,.65,-.16,.22,-.21,.82,-.45,-.54,.82],
- [.84,.89,.86,.10,-.02,-.19,.46,-.34,-.41,.40],
- [.92,1.00,.63,.045,-.15,-.18,.30,-.29,-.26,.04],
+ [.84,1.03,-.15,-.08,-.48,-.16,.83,-.62,-.30,.80],
+ [.92,1.03,.20,.045,-.33,-.18,.64,-.48,-.26,.55],
  [1,1.04,.57,.04,-.13,-.17,.25,-.34,-.27,0]];
  let idx=0;while(idx<poses.length-2&&p>=poses[idx+1][0])idx++;
  const A=poses[idx],B=poses[idx+1],u=clamp((p-A[0])/(B[0]-A[0]),0,1),v=u*u*(3-2*u),k=A.map((x,i)=>x+(B[i]-x)*v);
