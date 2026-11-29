@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {person,matinta} from './characters.js';
+import {person,matinta} from './characters.js?v=030';
 let seed=321;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function texture(kind){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const colors={wood:['#85735c','#4e4438','#b4a084'],soil:['#746950','#92816a','#423f2e'],roof:['#797e70','#4e554b','#a1a497'],leaf:['#415c35','#344b2c','#718150']};const a=colors[kind];x.fillStyle=a[0];x.fillRect(0,0,128,128);for(let i=0;i<2800;i++){x.fillStyle=a[i%2+1];x.globalAlpha=.12+rand()*.2;x.fillRect(rand()*128,rand()*128,kind==='wood'?2+rand()*19:2+rand()*5,1+rand()*3);}x.globalAlpha=1;if(kind==='wood'||kind==='roof'){for(let i=0;i<128;i+=16){x.fillStyle=a[1];x.fillRect(0,i,128,1);}}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.NearestFilter;return t}
 const m=(c,map=null)=>new T.MeshStandardMaterial({color:c,map,roughness:1,flatShading:true});
@@ -19,6 +19,9 @@ export function createWorld(){
  const waveCanvas=document.createElement('canvas');waveCanvas.width=256;waveCanvas.height=128;const wx=waveCanvas.getContext('2d');wx.fillStyle='#85846c';wx.fillRect(0,0,256,128);for(let i=0;i<520;i++){wx.strokeStyle=i%3?'#aaab8e':'#5a675a';wx.globalAlpha=.2+rand()*.25;const x=rand()*256,y=rand()*128;wx.beginPath();wx.moveTo(x,y);wx.bezierCurveTo(x+8,y-2,x+17,y+3,x+30+rand()*35,y);wx.stroke();}const waveTex=new T.CanvasTexture(waveCanvas);waveTex.colorSpace=T.SRGBColorSpace;waveTex.wrapS=waveTex.wrapT=T.RepeatWrapping;waveTex.repeat.set(12,18);waterMat.map=waveTex;waterMat.bumpMap=waveTex;waterMat.bumpScale=.19;waterMat.needsUpdate=true;
  const bankMat=m(0x726650,texture('soil'));box(g,bankMat,-24.2,-.14,-7,1.6,.32,98);
 
+ // Margem de terra irregular, com faixa de lama que desaparece sob a água.
+ const shoreV=[],shoreUV=[];for(let i=0;i<120;i++){const z=-68+i*1.1,z2=z+1.1,edge=q=>-27.5+Math.sin(q*.17)*1.1+Math.sin(q*.49)*.45;const x=edge(z),xx=edge(z2);const vs=[[-26.6,.008,z],[x-1.25,-.35,z],[-26.6,.008,z2],[-26.6,.008,z2],[x-1.25,-.35,z],[xx-1.25,-.35,z2]];for(const p of vs){shoreV.push(...p);shoreUV.push(p[0]*.25,p[2]*.25);}}
+ const bankGeo=new T.BufferGeometry();bankGeo.setAttribute('position',new T.Float32BufferAttribute(shoreV,3));bankGeo.setAttribute('uv',new T.Float32BufferAttribute(shoreUV,2));bankGeo.computeVertexNormals();const bankSurface=m(0x857657,soil.map);bankSurface.side=T.DoubleSide;scene.add(new T.Mesh(bankGeo,bankSurface));
  const ripples=new T.Group();scene.add(ripples);const rippleMat=new T.MeshBasicMaterial({color:0xb8b8a0,transparent:true,opacity:.16});
  for(let i=0;i<85;i++)box(ripples,rippleMat,-25-rand()*53,-.329,-80+rand()*150,1+rand()*4,.007,.022);
  function wall(p,x,z,w,d,y=1.47,h=2.7,mat=wood){box(p,mat,x,y,z,w,h,d);colliders.push({x:p.position.x+x,z:p.position.z+z,w,d});}
@@ -94,13 +97,16 @@ export function createWorld(){
  ['Seu Raimundo',-15.5,23,{old:true,cloth:0x617b76,hair:0x5c5749},'Ouvir falar é uma coisa. Ouvir ela é outra. Volto amanhã cedo.'],
  ['Dona Amélia',8,-22,{old:true,gender:'f',cloth:0x403c34,hair:0xa39f96},'Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer.']
  ];const npcs=npcData.map(([name,x,z,opts,line])=>{const p=person(opts);p.root.position.set(x,0,z);scene.add(p.root);const cv=document.createElement('canvas');cv.width=384;cv.height=80;const cx=cv.getContext('2d');cx.fillStyle='rgba(17,24,20,.82)';cx.fillRect(5,8,374,64);cx.fillStyle='#e8e1cd';cx.font='bold 27px Arial';cx.textAlign='center';cx.fillText(name,192,49);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const marker=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:true}));marker.position.y=2.12;marker.scale.set(2,.42,1);p.root.add(marker);return {...p,name,line,x,z,marker};});
+ // Espuma leve no rastro do barco, em coordenadas locais.
+ const wake=new T.Group();boat.add(wake);const wakeMat=new T.MeshBasicMaterial({color:0xd8d8c2,transparent:true,opacity:.25,depthWrite:false});
+ for(let i=0;i<12;i++){for(const side of [-1,1]){const line=box(wake,wakeMat,side*(.55+i*.18),-.10,-2.2-i*.48,.34+i*.065,.009,.035);line.rotation.y=side*.22;}}
  const pilot=person({old:true,cloth:0x617b76,hair:0x5c5749});pilot.root.position.set(0,-.50,-1.55);pilot.root.rotation.y=0;boat.add(pilot.root);
  box(boat,wood,0,.36,-1.55,1.3,.13,.62);
  const cap=m(0x6e6853);const hat=new T.Group();hat.position.y=.15;pilot.head.add(hat);cylinder(hat,cap,0,.01,0,.158,.176,.10,16);box(hat,cap,0,-.035,.12,.28,.025,.21);
  const entity=matinta();scene.add(entity.root);entity.root.visible=false;
  function lighting(n){scene.background.set(n?0x121e25:0xadc1c1);scene.fog.color.copy(scene.background);scene.fog.density=n?.035:.015;hemi.intensity=n?.48:1.55;hemi.color.set(n?0x849db4:0xdde7c9);sun.intensity=n?.25:2.4;sun.color.set(n?0x8296bd:0xffe3ba);lights.forEach(l=>l.intensity=n?8:0);npcs.forEach(p=>p.root.visible=!n);}
  function blocked(x,z,r=.29){if(x< -24||x>25||z< -46||z>34)return true;return colliders.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)||doors.some(d=>!d.open&&Math.abs(x-d.x)<.58+r&&Math.abs(z-d.z)<.16+r);}
- function animate(t){waveTex.offset.x=t*.007;waveTex.offset.y=t*.004;ripples.position.z=Math.sin(t*.4)*.35;waterMat.roughness=.5+Math.sin(t*.4)*.04;npcs.forEach((p,i)=>p.animate(t+i));doors.forEach(d=>{d.root.rotation.y+=( (d.open?-Math.PI*.52:0)-d.root.rotation.y)*.13;});pilot.animate(t);pilot.hips.position.y=.91;pilot.torso.rotation.x=.10;pilot.legs.forEach(({l,knee})=>{l.rotation.x=-Math.PI*.48;knee.rotation.x=Math.PI*.48;});pilot.arms.forEach(({a,elbow},i)=>{a.rotation.x=-.30;elbow.rotation.x=-.8;});pilot.head.rotation.y=.22*Math.sin(t*.65);}
+ function animate(t){wake.visible=boat.position.z<22;wakeMat.opacity=.18+.07*Math.sin(t*2.4);waveTex.offset.x=t*.007;waveTex.offset.y=t*.004;ripples.position.z=Math.sin(t*.4)*.35;waterMat.roughness=.5+Math.sin(t*.4)*.04;npcs.forEach((p,i)=>p.animate(t+i));doors.forEach(d=>{d.root.rotation.y+=( (d.open?-Math.PI*.52:0)-d.root.rotation.y)*.13;});pilot.animate(t);pilot.hips.position.y=.91;pilot.torso.rotation.x=.10;pilot.legs.forEach(({l,knee})=>{l.rotation.x=-Math.PI*.48;knee.rotation.x=Math.PI*.48;});pilot.arms.forEach(({a,elbow},i)=>{a.rotation.x=-.30;elbow.rotation.x=-.8;});pilot.head.rotation.y=.22*Math.sin(t*.65);}
  // Agrupa caixas estáticas por material: mantém portas e luzes móveis separadas.
  scene.updateMatrixWorld(true);
  const staticBatches=new Map(), movable=new Set(doors.map(d=>d.root));
