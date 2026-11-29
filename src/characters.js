@@ -8,7 +8,7 @@ function joint(p,x=0,y=0,z=0){const g=new T.Group();g.position.set(x,y,z);p.add(
 function rgb(c,f=1){const n=typeof c==='number'?c:parseInt(c.replace('#',''),16);return '#'+[n>>16&255,n>>8&255,n&255].map(x=>Math.round(clamp(x*f,0,255)).toString(16).padStart(2,'0')).join('');}
 function atlas(o){
  const key=JSON.stringify(o);if(cache.has(key))return cache.get(key);
- const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.scale(2,2);x.imageSmoothingEnabled=false;
+ const c=document.createElement('canvas');c.width=c.height=o.monster?512:256;const x=c.getContext('2d');x.scale(c.width/256,c.height/256);x.imageSmoothingEnabled=false;
  let seed=8271+[...(o.name||'Matinta')].reduce((a,b)=>a+b.charCodeAt(0)*31,0);const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  const colors=[o.skin,o.cloth,o.pants,o.hair,o.shoe,o.skin,0x100e0c,0xb8ac91,o.shawl,o.feather,0x59463a,0x888475,0x3b3531,0x484238,0x74624e,0x383633];
  function tile(i,fn){x.save();x.translate(i%4*64,Math.floor(i/4)*64);x.beginPath();x.rect(0,0,64,64);x.clip();fn();x.restore();}
@@ -108,7 +108,7 @@ function atlas(o){
  });
  for(const [i,col] of [[9,0x665c3f],[11,0x877044],[15,0x353c40]])tile(i,()=>{for(let j=0;j<3;j++){const yy=13+j*17;x.fillStyle=rgb(col,.37)+'47';x.beginPath();x.moveTo(0,yy);x.lineTo(32,yy+9);x.lineTo(64,yy-1);x.lineTo(64,yy+3);x.lineTo(32,yy+14);x.lineTo(0,yy+5);x.closePath();x.fill();}for(let j=0;j<40;j++){const yy=rand()*64,xx=rand()*64;line([xx,yy],[xx+(xx<32?5:-5),yy+3],rgb(col,1.4)+'66',.45);} });
  }
- const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestMipmapNearestFilter;
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestFilter;tex.generateMipmaps=false;
  const m=new T.MeshStandardMaterial({map:tex,roughness:1,flatShading:false,side:T.DoubleSide});cache.set(key,m);return m;
 }
 // Geometry authoring: explicit vertex rings, triangles, UV tiles, no sphere primitives.
@@ -156,6 +156,8 @@ const CAST={
  'Marcos':{pattern:'stripe',hairStyle:'short',faceWidth:.93,eyeSep:11.8,eyeY:26,mouthWidth:8.5,pants:0x3d4852,width:.96},
  'Seu Raimundo':{pattern:'plaid',hairStyle:'short',faceWidth:1.03,eyeSep:13,eyeY:24,browTilt:.7,beard:true,pants:0x4d473b,width:.99},
  'Dona Amélia':{pattern:'plain',hairStyle:'long',faceWidth:.86,eyeSep:11,eyeY:24,mouthWidth:7,shawl:0x665348,width:.90},
+ 'Dona Irene':{pattern:'plaid',hairStyle:'bun',faceWidth:.98,eyeSep:11.8,eyeY:25,mouthWidth:7.4,pants:0x555449,width:1.02},
+ 'João':{pattern:'plain',hairStyle:'short',faceWidth:1.02,eyeSep:12.3,eyeY:25,mouthWidth:8.6,pants:0x535848,width:1.06,beard:true},
  'Matinta':{hairStyle:'long',faceWidth:.88,eyeSep:11,eyeY:24,mouthWidth:7,width:.90,shawl:0x624238}
 };
 // Landmark-based head topology: integrated nose, eye sockets, cheek and jaw.
@@ -167,7 +169,7 @@ function headMesh(head,m,o){
  [-.043,.132,.120,.004],[-.012,.135,.124,0],[.025,.136,.120,-.003],[.061,.141,.128,-.006],[.096,.136,.123,-.009],[.144,.119,.107,-.014],[.182,.075,.077,-.017],[.192,.019,.025,-.019]];
  const angles=[-Math.PI,-2.55,-1.96,-1.42,-1.04,-.72,-.46,-.23,0,.23,.46,.72,1.04,1.42,1.96,2.55];
  const points=rows.map(([y,rx,rz,cz],r)=>angles.map((a,k)=>{
- let x=Math.sin(a)*rx*width*(round&&r<5?1.12:1)*(old&&r<4?.92:1),z=Math.cos(a)*rz+cz;if(o.name==='Seu Antônio'&&r<4)x*=1.12;if(young&&r>7)x*=1.05;
+ let x=Math.sin(a)*rx*width*(round&&r<5?1.12:1)*(old&&r<4?.92:1),z=Math.cos(a)*rz+cz;if(o.name!=='Matinta'){if(r<4)z-=.012; if(r>8)x*=.95;if(r===6||r===7)z-=.008;}if(o.name==='Seu Antônio'&&r<4)x*=1.12;if(young&&r>7)x*=1.05;
  const front=Math.max(0,Math.cos(a)),center=Math.exp(-a*a/.075);
  if(r===4)z+=.035*center;if(r===5)z+=(.041+old*.014+(o.name==='Seu Raimundo'?.013:0))*center;if(r===6)z+=.020*center;
  if(r===6||r===7)z-=.013*Math.exp(-Math.pow((Math.abs(a)-.46)/.28,2));
@@ -182,7 +184,7 @@ function headMesh(head,m,o){
  // Hair is a closed cap with a deliberate hairline, not disconnected rectangles.
  const style=o.hairStyle||'short',hairRows=[[.093,.142,.130,0,-.012],[.151,.140,.121,0,-.015],[.192,.097,.092,0,-.018],[.208,.044,.042,0,-.020]];
  b.rings(hairRows,12,3);
- const n=14,lo=style==='long'?-.25:style==='bob'?-.122:.035;
+ const n=10,lo=style==='long'?-.25:style==='bob'?-.122:.035;
  const strands=Array.from({length:n+1},(_,k)=>{const a=.83+k*(TAU-1.66)/n;return [Math.sin(a)*.143,.113,Math.cos(a)*.124-.024];});
  for(let k=0;k<n;k++){const a=strands[k],c=strands[k+1],tail=v=>[v[0]*(style==='long'?1.05:.98),lo+(k%3)*.013,v[2]-.025];b.quad(a,c,tail(c),tail(a),3,[[k/n,1],[(k+1)/n,1],[(k+1)/n,0],[k/n,0]]);}
  if(style==='long'||style==='bob')for(const side of [-1,1])b.plume([side*.111,.14,.079],[side*.132,lo+.025,.075],.026,3,.009);
@@ -214,11 +216,11 @@ function headMesh(head,m,o){
  function humanPart(p,m,len,r1,r2,tile){return build(p,m,b=>b.rings([[-len,r2,r2*.8],[-len*.66,r2*1.18,r2*.95],[-len*.20,r1,r1*.8],[.025,r1*.87,r1*.75]],6,tile));}
 export function person(opts={}){
  const o={...defaults,...(CAST[opts.name]||{}),...opts};const m=atlas(o),root=new T.Group(),hips=joint(root,0,.94,0),torso=joint(hips,0,.05,0),w=o.width||1,heavy=o.name==='Dona Lúcia',young=o.name==='Marcos',elder=o.old||o.name==='Matinta',bodyDepth=heavy?1.18:young?.92:1;
- const dress=o.gender==='f'&&o.name!=='Dona Celina';const body=build(torso,m,b=>{b.rings([[-.085,.20*w,.126*bodyDepth],[.08,(heavy?.24:.191)*w,.131*bodyDepth],[.24,.215*w,(dress?.166:.148)*bodyDepth],[.37,.244*w,.151*bodyDepth],[.46,.251*w,.129],[.53,.15*w,.091]],10,1);
+ const dress=o.gender==='f'&&o.name!=='Dona Celina';const body=build(torso,m,b=>{b.rings([[-.085,.20*w,.126*bodyDepth],[.08,(heavy?.24:.191)*w,.131*bodyDepth],[.24,.215*w,(dress?.166:.148)*bodyDepth],[.37,.244*w,.151*bodyDepth],[.46,.251*w,.129],[.53,.15*w,.091]],8,1);
  if(!dress){b.quad([-.012,.10,.136],[.012,.10,.136],[.012,.44,.145],[-.012,.44,.145],10);b.quad([.075,.265,.151],[.164,.265,.151],[.164,.36,.151],[.075,.36,.151],10);for(let k=0;k<4;k++){const y=.13+k*.092;b.quad([-.006,y,.155],[.006,y,.155],[.006,y+.011,.155],[-.006,y+.011,.155],7);}b.wedge([-.078,.52,.064],[-.018,.46,.156],[-.10,.39,.145],[-.076,.52,.072],[-.018,.46,.163],[-.10,.39,.152],1);b.wedge([.078,.52,.064],[.018,.46,.156],[.10,.39,.145],[.076,.52,.072],[.018,.46,.163],[.10,.39,.152],1);}
  b.rings([[.48,.073,.066],[.65,.069,.061]],6,5);});
- const skirt=build(hips,m,b=>{if(dress)b.rings([[-(heavy?.60:.76),.31*w,.235,0,0,.009],[-.43,.28*w,.195],[-.13,.23*w,.145],[.075,.20*w,.124]],10,2);else b.rings([[-.12,.215*w,.12],[.08,.195*w,.115]],8,2);});
- const head=joint(torso,0,.72,.023),jaw=headMesh(head,m,o),arms=[],legs=[];
+ const skirt=build(hips,m,b=>{if(dress)b.rings([[-(heavy?.60:.76),.31*w,.235,0,0,.009],[-.43,.28*w,.195],[-.13,.23*w,.145],[.075,.20*w,.124]],10,2);else b.rings([[-.12,.215*w,.12],[.08,.195*w,.115]],6,2);});
+ const head=joint(torso,0,.705,.023),jaw=headMesh(head,m,o),arms=[],legs=[];if(o.name!=='Matinta'){const hs=elder?.83:young?.86:.84;head.scale.set(hs,hs,hs);}
  // Silhouette accessories are part of the actual 3D models, not sprites.
  if(o.name==='Seu Raimundo')build(head,m,b=>{b.rings([[.13,.253,.242],[.158,.253,.242],[.177,.161,.153],[.265,.133,.125],[.288,.105,.105]],12,14);b.rings([[.17,.165,.157],[.192,.161,.153]],12,12);});
  if(o.name==='Dona Lúcia')build(torso,m,b=>{b.quad([-.105,.40,.178],[.105,.40,.178],[.13,.06,.170],[-.13,.06,.170],14);b.quad([-.065,.52,.092],[-.032,.52,.092],[-.083,.40,.183],[-.116,.40,.183],14);b.quad([.065,.52,.092],[.032,.52,.092],[.083,.40,.183],[.116,.40,.183],14);});
@@ -232,7 +234,7 @@ export function person(opts={}){
   const a=joint(torso,s*.222*w,.42,0);humanPart(a,m,.29,heavy?.116:.098,.067,1);build(a,m,b=>b.rings([[-.276,.070,.061],[-.242,.077,.069]],8,1));
   const elbow=joint(a,0,-.265,0);humanPart(elbow,m,.275,heavy?.070:.060,.037,5);
   const hand=joint(elbow,0,-.258,.009);
-  build(hand,m,b=>{b.rings([[-.09,.039,.021],[-.035,.045,.026],[.008,.030,.020]],8,5);for(let i=0;i<4;i++){const px=(i-1.5)*.019,end=-.118-(i===1||i===2?.017:0);b.wedge([px-.009,-.078,.015],[px+.009,-.078,.015],[px,end,.020],[px-.009,-.078,-.009],[px+.009,-.078,-.009],[px,end,.002],5);}b.wedge([s*.026,-.03,.012],[s*.042,-.04,.013],[s*.065,-.09,.036],[s*.026,-.03,-.008],[s*.042,-.04,-.008],[s*.065,-.09,.020],5);});
+  build(hand,m,b=>{b.rings([[-.09,.032,.018],[-.035,.036,.021],[.008,.028,.018]],6,5);for(let i=0;i<4;i++){const px=(i-1.5)*.016,end=-.112-(i===1||i===2?.013:0);b.wedge([px-.009,-.078,.015],[px+.009,-.078,.015],[px,end,.020],[px-.009,-.078,-.009],[px+.009,-.078,-.009],[px,end,.002],5);}b.wedge([s*.026,-.03,.012],[s*.042,-.04,.013],[s*.065,-.09,.036],[s*.026,-.03,-.008],[s*.042,-.04,-.008],[s*.065,-.09,.020],5);});
   arms.push({a,elbow,hand,s});
   const l=joint(hips,s*.105*w,-.02,0);humanPart(l,m,.43,.092,.059,dress?5:2);
   const knee=joint(l,0,-.43,0);humanPart(knee,m,.39,.059,.034,dress?5:2);
@@ -250,7 +252,7 @@ export function person(opts={}){
  for(const {l,knee,ankle,s} of legs){l.rotation.z=s*.012*walk;plantedLeg(l,knee,ankle,cycle+(s===1?.5:0),walk,.80+.018*lift,.46,elder?.065:.105,.43,.43);}
  }
  function speak(t,voice={open:0,round:0}){const q=t,open=clamp(voice.open||0,0,1),round=voice.round||0; speakingPose=open>.015;gestureEnergy+=(open-gestureEnergy)*(1-Math.exp(-poseDt*(open>gestureEnergy?9:4)));if(jaw.userData.articulate){jaw.visible=false;jaw.userData.articulate(open,round,emotion);}else{jaw.visible=speakingPose;jaw.rotation.x=open*.34;}
- const beat=Math.sin(q*.72+seedOffset)+.20*Math.sin(q*1.43+seedOffset*2),emphasis=Math.pow(Math.max(0,beat),2)*gestureEnergy*.54,side=young?1:0,arm=arms[side];head.rotation.x+=(open*.011-emphasis*.035);head.rotation.z+=Math.sin(q*.83+seedOffset)*gestureEnergy*.012;for(const lid of lids)if(open>.4)lid.visible=false;torso.rotation.y+=Math.sin(q*1.02)*gestureEnergy*.032;
+ const gestures=[[0,0],[.20,.12],[.37,.8],[.53,.35],[.71,.08],[1,0]],u=((q*.28+seedOffset)%1+1)%1;let ix=0;while(ix<gestures.length-2&&u>gestures[ix+1][0])ix++;const ga=gestures[ix],gb=gestures[ix+1],k=clamp((u-ga[0])/(gb[0]-ga[0]),0,1),emphasis=(ga[1]+(gb[1]-ga[1])*k*k*(3-2*k))*gestureEnergy*.64,side=young?1:0,arm=arms[side];head.rotation.x+=(open*.011-emphasis*.035);head.rotation.z+=Math.sin(q*.83+seedOffset)*gestureEnergy*.012;for(const lid of lids)if(open>.4)lid.visible=false;torso.rotation.y+=Math.sin(q*1.02)*gestureEnergy*.032;
  if(o.name!=='Seu Raimundo'){arm.a.rotation.x-=emphasis*(elder?.10:.24);arm.a.rotation.z+=arm.s*emphasis*.12;arm.elbow.rotation.x-=emphasis*(elder?.19:.38);arm.hand.rotation.x+=emphasis*.09;}else{head.rotation.y+=emphasis*.12;}
  }
  function express(t,stress=0){emotion+=(clamp(stress,0,1)-emotion)*(1-Math.exp(-poseDt*5));head.rotation.x-=emotion*.025;head.rotation.z+=emotion*Math.sin(t*.8+seedOffset)*.032;if(!speakingPose)jaw.userData.articulate?.(0,0,emotion);}

@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {person,matinta} from './characters.js?v=128';
+import {person,matinta} from './characters.js?v=129';
 let seed=321;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function texture(kind){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const colors={wood:['#85735c','#4e4438','#b4a084'],soil:['#746950','#92816a','#423f2e'],roof:['#797e70','#4e554b','#a1a497'],leaf:['#415c35','#344b2c','#718150']};const a=colors[kind];x.fillStyle=a[0];x.fillRect(0,0,128,128);for(let i=0;i<2800;i++){x.fillStyle=a[i%2+1];x.globalAlpha=.12+rand()*.2;x.fillRect(rand()*128,rand()*128,kind==='wood'?2+rand()*19:2+rand()*5,1+rand()*3);}x.globalAlpha=1;if(kind==='wood'||kind==='roof'){for(let i=0;i<128;i+=16){x.fillStyle=a[1];x.fillRect(0,i,128,1);}}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.NearestFilter;return t}
 function organicTexture(kind){
@@ -55,7 +55,7 @@ export function createWorld(){
  float turbulence=noise(local*vec2(5.,3.)+vec2(0.,-uTime*2.6));
  float foam=fade*(wing*smoothstep(.38,.72,turbulence)*.50+exp(-local.x*local.x*1.6)*smoothstep(.53,.80,turbulence)*.35);
  float shore=exp(-abs(p.x-(-28.+sin(p.y*.17)*1.1))*.9)*smoothstep(.60,.80,noise(p*2.+uTime*.1))*.10;
- c=mix(c,vec3(.35,.35,.27)*(1.-uNight*.7),clamp(foam+shore,0.,.50));
+ c=mix(c,vec3(.35,.35,.27)*(1.-uNight*.7),clamp(foam+shore,0.,.50));c=floor(c*30.+.5)/30.;
  float fog=1.-exp(-uDensity*uDensity*d*d);c=mix(c,uFog,fog);gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -78,8 +78,9 @@ export function createWorld(){
  function wall(p,x,z,w,d,y=1.47,h=2.7,mat=wood){box(p,mat,x,y,z,w,h,d);colliders.push({x:p.position.x+x,z:p.position.z+z,w,d});}
  const profiles={HOSPEDAGEM:{type:'gable',rise:.76,wall:0xb1a48a,roof:0x755e4f,trim:0x687a76},'DONA LÚCIA':{type:'hip',rise:.92,wall:0xa77b58,roof:0x624a3c,trim:0xb9a88a},MERCEARIA:{type:'shed',rise:.65,wall:0xb9ad89,roof:0x687a70,trim:0x536b64},PESCADOR:{type:'gable',rise:1.22,wall:0x6a827b,roof:0x52615e,trim:0xb5a07a},'CASA DE ELIAS':{type:'offset',rise:.93,wall:0x776956,roof:0x514a40,trim:0x584c3d},'DONA AMÉLIA':{type:'hip',rise:1.18,wall:0xa89b87,roof:0x665348,trim:0x705b55}};
  const landmarks=[];
+ function buildingTexture(name,kind){const cv=document.createElement('canvas');cv.width=cv.height=128;const cx=cv.getContext('2d');let n=[...name+kind].reduce((a,c)=>a+c.charCodeAt(0)*17,13);const rnd=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};cx.fillStyle=kind==='plaster'?'#d3cbb4':kind==='tile'?'#af9c87':kind==='metal'?'#aeb5ac':'#c7b99a';cx.fillRect(0,0,128,128);if(kind==='plaster'){for(let k=0;k<44;k++){let x=rnd()*128,y=rnd()*128;cx.fillStyle=k%2?'#6b765145':'#eee4cc55';cx.fillRect(x,y,3+rnd()*22,2+rnd()*13);}for(let k=0;k<12;k++){let x=rnd()*128,y=rnd()*128;cx.strokeStyle='#82745d77';cx.beginPath();cx.moveTo(x,y);cx.lineTo(x-3,y+9);cx.lineTo(x+2,y+19);cx.stroke();}}else if(kind==='tile'){for(let y=0;y<128;y+=16){cx.fillStyle='#473c3677';cx.fillRect(0,y,128,2);for(let x=(y%32?8:0);x<128;x+=16){cx.fillStyle='#58483b88';cx.fillRect(x,y,1,16);cx.fillStyle='#e2c8a044';cx.fillRect(x+2,y+3,2,11);}}}else if(kind==='metal'){for(let x=0;x<128;x+=8){cx.fillStyle='#444b4a77';cx.fillRect(x,0,2,128);cx.fillStyle='#e7e1cb66';cx.fillRect(x+2,0,2,128);}for(let k=0;k<20;k++){cx.fillStyle='#8b593a66';cx.fillRect(rnd()*128,rnd()*128,3+rnd()*9,8+rnd()*18);}}else{for(let y=0;y<128;y+=16){cx.fillStyle='#5d4d386f';cx.fillRect(0,y,128,2);cx.fillStyle='#e6d2a955';cx.fillRect(0,y+2,128,1);}for(let k=0;k<60;k++){cx.fillStyle='#5d4b3644';cx.fillRect(rnd()*128,rnd()*128,4+rnd()*23,1);}}const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;return t;}
  function house(x,z,w,d,color,name){
- const cfg=profiles[name],faceMat=m(cfg.wall,wood.map),roofMat=m(cfg.roof,roof.map),accent=m(cfg.trim),beam=m(0x544a3b,wood.map);
+ const cfg=profiles[name],faceMat=m(cfg.wall,buildingTexture(name,['DONA LÚCIA','DONA AMÉLIA','MERCEARIA'].includes(name)?'plaster':'boards')),roofMat=m(cfg.roof,buildingTexture(name,['PESCADOR','MERCEARIA'].includes(name)?'metal':'tile')),accent=m(cfg.trim),beam=m(0x544a3b,wood.map);
  const h=new T.Group();h.name=name;h.position.set(x,0,z);g.add(h);landmarks.push({name,x,z,type:cfg.type});
  const front=d/2;box(h,darkWood,0,.09,0,w,.18,d);box(h,wood,0,.18,front+.55,w,.22,1.2);
  wall(h,0,-d/2,w,.18,1.47,2.7,faceMat);wall(h,-w/2,0,.18,d,1.47,2.7,faceMat);wall(h,w/2,0,.18,d,1.47,2.7,faceMat);
@@ -144,7 +145,7 @@ export function createWorld(){
  house(-11,14,6,5,0xaba38a,'HOSPEDAGEM');house(10,13,6,5,0x9d846a,'DONA LÚCIA');house(-10,-5,7,6,0xa18d69,'MERCEARIA');house(11,-8,6,5,0x8e9b85,'PESCADOR');house(-12,-24,6,5,0x928473,'CASA DE ELIAS');house(12,-27,6,5,0xb0a18a,'DONA AMÉLIA');
  
  const chapel=new T.Group();chapel.position.set(0,0,-39);g.add(chapel);
- const lime=m(0xc3baa1),baseStone=m(0x777c70),blueTrim=m(0x536c70),tile=m(0x775448),insidePlaster=m(0xb8af95);
+ const lime=m(0xc3baa1,buildingTexture('CAPELA','plaster')),baseStone=m(0x777c70),blueTrim=m(0x536c70),tile=m(0x775448),insidePlaster=m(0xb8af95);
  box(chapel,baseStone,0,.08,0,5.2,.16,6.2);box(chapel,baseStone,0,.09,3.45,2.25,.18,.65);
  wall(chapel,0,-3,5,.22,1.67,3.1,lime);
  for(const s of [-1,1]){
@@ -349,7 +350,7 @@ export function createWorld(){
 
  const entity=matinta();scene.add(entity.root);entity.root.visible=false;
  let isNight=false;
- function lighting(n){isNight=n;scene.background.set(n?0x243540:0x91a8a8);scene.fog.color.copy(scene.background);scene.fog.density=n?.033:.023;hemi.intensity=n?.79:1.15;hemi.color.set(n?0xa1b6cc:0xdde7d1);sun.intensity=n?.42:2.15;sun.color.set(n?0x8296bd:0xffdfb1);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?4.2:0;l.visible=false;});beacon.intensity=n?8:0;boatLamp.intensity=n?10:0;npcs.forEach(p=>p.root.visible=!n);}
+ function lighting(n){isNight=n;scene.background.set(n?0x293b42:0x89958a);scene.fog.color.copy(scene.background);scene.fog.density=n?.041:.032;hemi.intensity=n?.70:.94;hemi.color.set(n?0xa1b6cc:0xdde7d1);sun.intensity=n?.32:1.32;sun.color.set(n?0x8296bd:0xffdfb1);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?4.2:0;l.visible=false;});beacon.intensity=n?8:0;boatLamp.intensity=n?10:0;npcs.forEach(p=>p.root.visible=!n);}
  
  // Furniture, rails and posts are solid for walking, but not treated as full-height walls by the evidence ray.
  const prop=(x,z,w,d)=>colliders.push({x,z,w,d,low:true});
