@@ -1,0 +1,44 @@
+name: Prepare human jumpscare 0.29
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/matinta-human-attack.yml']
+permissions:
+  contents: write
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Obtain CC0 recorded human scream
+        run: |
+          python - <<'PY'
+          import urllib.request,re,html
+          from pathlib import Path
+          req=urllib.request.Request('https://freesound.org/people/DanJFilms/sounds/845164/',headers={'User-Agent':'Mozilla/5.0'})
+          page=html.unescape(urllib.request.urlopen(req,timeout=25).read().decode()).replace('\\/','/')
+          urls=[u for u in re.findall(r'https://(?:cdn|www)\.freesound\.org/previews/[^"\s<>]+?\.mp3',page) if '845164_' in u]
+          assert urls, 'Preview not available'
+          u=next((u for u in urls if 'hq' in u),urls[0])
+          Path('/tmp/witch.mp3').write_bytes(urllib.request.urlopen(u,timeout=25).read())
+          PY
+          ffmpeg -v error -y -i /tmp/witch.mp3 -af 'highpass=f=85,aresample=44100,asetrate=38808,aresample=44100,equalizer=f=280:t=q:w=1:g=2,lowpass=f=8500,silenceremove=start_periods=1:start_duration=0.02:start_threshold=-42dB,atrim=duration=1.16,afade=t=in:d=0.008,afade=t=out:st=1.05:d=0.11,loudnorm=I=-16:TP=-2:LRA=7' -ac 1 -ar 44100 -c:a libvorbis -q:a 5 assets/sfx/matinta-human-attack.ogg
+          ffprobe -v error -show_entries format=duration,size -of json assets/sfx/matinta-human-attack.ogg
+          test "$(wc -c < assets/sfx/matinta-human-attack.ogg)" -gt 2000
+          printf '%s\n' 'Woman Screaming — DanJFilms, CC0.' 'Source: https://freesound.org/people/DanJFilms/sounds/845164/' 'Edited: lower pitch, EQ, trim and loudness normalization.' > assets/sfx/matinta-human-attack.CREDITS.txt
+      - name: Publish
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/sfx/matinta-human-attack.*
+          git diff --cached --quiet && exit 0
+          git commit -m 'Publish human scream for Matinta attack'
+          for i in 1 2 3 4 5; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
