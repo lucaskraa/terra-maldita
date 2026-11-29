@@ -2,7 +2,7 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.modul
 const styled=Symbol.for("terra-maldita.ps1-styled");
 export function ps1Scene(scene){
  scene.traverse(o=>{if(!o.isMesh&&!o.isInstancedMesh)return;for(const m of Array.isArray(o.material)?o.material:[o.material]){
- if(!m||m[styled]||(!m.isMeshStandardMaterial&&!m.isMeshBasicMaterial))continue;
+ if(!m||m[styled]||m.userData.keepReadable||(!m.isMeshStandardMaterial&&!m.isMeshBasicMaterial))continue;
  m[styled]=true;if(m.map){m.map.magFilter=T.NearestFilter;m.map.minFilter=T.NearestMipmapNearestFilter;m.map.needsUpdate=true;}
  if(m.isMeshStandardMaterial){m.flatShading=true;m.roughness=Math.max(.8,m.roughness);}
  const prior=m.onBeforeCompile;
