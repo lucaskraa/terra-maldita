@@ -16,6 +16,13 @@ export class Sound {
  noise(duration=.3,volume=.15,freq=400,pan=0,delay=0){if(!this.ctx)return;const c=this.ctx,t=c.currentTime+delay,s=c.createBufferSource(),v=c.createGain(),f=c.createBiquadFilter(),p=c.createStereoPanner();s.buffer=this.buffer;s.loop=true;f.type='bandpass';f.frequency.value=freq;f.Q.value=.7;p.pan.value=pan;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(volume,t+.025);v.gain.exponentialRampToValueAtTime(.0001,t+duration);s.connect(f).connect(v).connect(p).connect(this.master);s.start(t);s.stop(t+duration+.02)}
  // Identify separate recorded vocal takes by gaps in the waveform.
  splitCries(buf){const data=buf.getChannelData(0),hop=Math.max(1,Math.floor(buf.sampleRate*.025)),spans=[];let peak=0;for(let i=0;i<data.length;i++)peak=Math.max(peak,Math.abs(data[i]));let begin=-1,last=0;for(let i=0;i<data.length;i+=hop){let sum=0;for(let j=i;j<Math.min(i+hop,data.length);j++)sum+=data[j]*data[j];const active=Math.sqrt(sum/hop)>Math.max(.008,peak*.035);if(active){if(begin<0)begin=i;last=i+hop;}if(begin>=0&&(!active&&i-last>buf.sampleRate*.23||i+hop>=data.length)){if(last-begin>buf.sampleRate*.20)spans.push([Math.max(0,begin/buf.sampleRate-.045),Math.min(buf.duration,last/buf.sampleRate+.07)]);begin=-1;}}return spans.length?spans:[[0,buf.duration]];}
+ doubleWhistle(x,z,listener,yaw){
+ if(!this.ctx||this.transformFX)return;const c=this.ctx,t=c.currentTime,p=this.pan(x,z,listener,yaw),buf=this.samples.whistle;this.hushUntil=t+5.5;
+ for(const [i,delay] of [0.16,1.72].entries()){
+ const at=t+delay,rate=i?1.12:.90,dur=buf?Math.min(buf.duration/rate,i?.76:1.12):i?.76:1.12,g=c.createGain(),pan=c.createStereoPanner();pan.pan.value=i?Math.max(-1,Math.min(1,-p*.85)):p;g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(.17,at+.10);g.gain.exponentialRampToValueAtTime(.0001,at+dur);g.connect(pan).connect(this.master);
+ const src=buf?c.createBufferSource():c.createOscillator();if(buf){src.buffer=buf;src.playbackRate.value=rate;}else{src.frequency.setValueAtTime(i?1750:1280,at);src.frequency.exponentialRampToValueAtTime(i?1420:1550,at+dur);}src.connect(g);src.onended=()=>{src.disconnect();g.disconnect();pan.disconnect();};src.start(at);src.stop(at+dur+.01);
+ }
+ }
  whistle(x,z,listener,yaw,close=false){
  if(!this.ctx||this.transformFX)return;const c=this.ctx,d=listener?Math.hypot(x-listener.x,z-listener.z):6,p=this.pan(x,z,listener,yaw),vol=(close?.28:.23)/(1+d*.035),n=this.whistleCount++;
  // Silence the forest immediately before the sound. A distant answer is occasional.
