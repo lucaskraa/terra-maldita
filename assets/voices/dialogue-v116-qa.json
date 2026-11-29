@@ -1,0 +1,30 @@
+[
+  {
+    "actor": "Protagonista",
+    "line": 0,
+    "wer": 0.0,
+    "transcript": " O tio dele sumiu? Que história é essa?",
+    "duration_seconds": 3.44
+  },
+  {
+    "actor": "Protagonista",
+    "line": 3,
+    "wer": 0.0,
+    "transcript": " É a mesma coisa que aparece no vídeo. Isso não pode ser coincidência.",
+    "duration_seconds": 6.0
+  },
+  {
+    "actor": "Protagonista",
+    "line": 4,
+    "wer": 0.0,
+    "transcript": " Vou falar com esse Raimundo. Preciso descobrir o que aconteceu com o tio dele.",
+    "duration_seconds": 6.08
+  },
+  {
+    "actor": "Protagonista",
+    "line": 5,
+    "wer": 0.0,
+    "transcript": " O Sobrinho de Elias me mandou aquele vídeo.  Quero ouvir o que o pessoal daqui tem pra contar.",
+    "duration_seconds": 6.24
+  }
+]
