@@ -1,7 +1,7 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import {createWorld} from './world.js?v=123';
 import {matinta,person} from './characters.js?v=123';
-import {Sound} from './audio.js?v=121';
+import {Sound} from './audio.js?v=123';
 import {createIntro} from './intro.js?v=123';
 import {Voices} from './voices.js?v=123';
 import {createTitleScene} from './title.js?v=102';
@@ -94,13 +94,13 @@ function rescueLoop(dt){
  const lookBack=new T.Vector3(-22,1.5,23),lookRiver=w.boat.localToWorld(new T.Vector3(0,1.0,7)),look=lookBack.lerp(lookRiver,T.MathUtils.smoothstep(q,6,9));camera.lookAt(look);camera.rotateZ(Math.sin(q*7)*.018*(1-depart));
  entity.root.visible=q<7;const approach=T.MathUtils.smoothstep(q,0,2.7);entity.root.position.set(-17.8-6.2*approach,0,23+.45*Math.sin(q));entity.root.rotation.y=Math.atan2(camera.position.x-entity.root.position.x,camera.position.z-entity.root.position.z);entity.animate(t,q<2.7?'chase':'idle');
  if(q>2&&q-dt<=2)voices.say('Raimundo','Não olha pra trás, rapaz!',1800);if(q>2){travelMotor-=dt;if(travelMotor<=0){travelMotor=1;sound.motor();}}recordTime+=dt;
- $('caption').textContent=q<2?'[Passos sobre o trapiche]':q<6?'Raimundo: Não olha pra trás, rapaz!':'[O assobio continua, mesmo longe da margem.]';
+ $('caption').textContent=q<2?'[Passos sobre o trapiche]':q<6?'Raimundo: '+voices.caption('Raimundo','Não olha pra trás, rapaz!'):'[O assobio continua, mesmo longe da margem.]';
  $('stage').style.setProperty('--rest-dark',String(T.MathUtils.smoothstep(q,9,11)));if(q>=11){$('stage').style.removeProperty('--rest-dark');finish(offeringDelivered?'kept':'broken');}w.syncWater();
 }
 function nearTarget(){
  if(escapeActive)return Math.hypot(player.x+22.5,player.z-23)<2.8&&escapeClock>=7?{label:'Embarcar com Raimundo',fn:boardBoat}:null;
  if(phase==='night2'&&promised&&!offeringDelivered&&Math.hypot(player.x+10,player.z+20.7)<2.0)return {label:'Deixar fumo e café para a Matinta',fn:()=>{offeringDelivered=true;save();say('A oferenda ficou na mesa. O assobio cessou por um momento.',5);}};
- if(Math.hypot(player.x-9.6,player.z-22.0)<2.1)return {label:'Examinar rádio da comunidade',fn:()=>{clues.add('Rádio');updateGoal();save();openDialog('Rádio · 02:13','A fita de Irene tem um chamado duplo. Entre os dois assobios, uma voz repete o nome de Elias.',[['Guardar pista',()=>{}]]);}};
+ if(Math.hypot(player.x-9.6,player.z-22.0)<2.1)return {label:'Examinar rádio da comunidade',fn:()=>{clues.add('Rádio');sound.doubleWhistle(9.6,22,player,yaw);updateGoal();save();openDialog('Rádio · 02:13','A fita de Irene tem um chamado duplo. Entre os dois assobios, uma voz repete o nome de Elias.',[['Guardar pista',()=>{}]]);}};
  if(Math.hypot(player.x-2.9,player.z+34.8)<2.0)return {label:'Examinar caderno da capela',fn:()=>{clues.add('Capela');updateGoal();save();openDialog('Caderno · 17/08/2014','Elias anotou que o som mudava de lugar sem que a ave se movesse. Na última página, a palavra FUMO aparece três vezes.',[['Guardar pista',()=>{}]]);}};
  if(Math.hypot(player.x+10,player.z+20.7)<1.8)return {label:'Examinar oferenda de Elias',fn:()=>{foundEliasClue=true;clues.add('Elias');save();openDialog('Caderno de investigação','A xícara está intacta. Ao lado há um embrulho de fumo, ainda fechado. Na madeira, um bilhete: “Volto quando me chamar.” O morador desapareceu antes de entregar a promessa.',[['Guardar anotação',()=>{updateGoal();}]]);}};
  if(Math.hypot(player.x-lodge.x,player.z-lodge.z)<2.3)return {label:'Hospedagem / descansar ou recarregar',fn:rest};
@@ -196,7 +196,7 @@ function nightLogic(dt){
  if(escapeActive){escapeClock+=dt;const a=T.MathUtils.smoothstep(escapeClock,0,7);w.boat.position.set(-33+6.6*a,-.37+.015*Math.sin(t*3),-34+57*a);w.boat.rotation.y=.08*(1-a);if(escapeClock<7){travelMotor-=dt;if(travelMotor<=0){travelMotor=1;sound.motor();}}else sound.stopMotor();if(Math.hypot(player.x+22.5,player.z-23)<2.8&&escapeClock>=7){boardBoat();return;}chaseTime=999;const before=entity.root.position.clone(),d=entity.root.position.clone().sub(player);const dist=Math.hypot(d.x,d.z);const target=Math.atan2(-d.x,-d.z),angle=target-entity.root.rotation.y;entity.root.rotation.y+=Math.atan2(Math.sin(angle),Math.cos(angle))*(1-Math.exp(-dt*10));if(dist>.1){const base=Math.atan2(-d.x,-d.z),speed=3.15*dt;let best=null,bestScore=Infinity;for(const a of [0,.52,-.52,1.04,-1.04,1.57,-1.57,2.1,-2.1]){const nx=before.x+Math.sin(base+a)*speed,nz=before.z+Math.cos(base+a)*speed;if(w.blocked(nx,nz,.20))continue;const score=Math.hypot(player.x-nx,player.z-nz)+Math.abs(a)*.025;if(score<bestScore){bestScore=score;best=[nx,nz];}}if(best){entity.root.position.x=best[0];entity.root.position.z=best[1];}}const advance=before.distanceTo(entity.root.position);chaseDistance+=advance;entity.animate(t,advance>.001?'chase':'idle',0,null,chaseDistance);if(dist<.9){triggerScare('fatal');return;}if(escapeClock>2&&Math.hypot(player.x+22.5,player.z-23)<5&&escapeClock<7)say('Aguente! O barco está chegando!',2);return;}
  const e=events[phase][manifest];if(!e){entity.root.visible=false;return;}
  const dist=Math.hypot(player.x-e.x,player.z-e.z);entity.root.position.set(e.x,e.y,e.z);entity.root.rotation.y=Math.atan2(player.x-e.x,player.z-e.z);entity.root.visible=dist<34;
- if(phase==='night1'&&dist<9&&!scareDone.has('first')){scareDone.add('first');sound.whistle(player.x+Math.sin(yaw)*4,player.z+Math.cos(yaw)*4,player,yaw,true);say('O segundo assobio veio de trás...',3);}
+ if(phase==='night1'&&dist<9&&!scareDone.has('first')){scareDone.add('first');sound.doubleWhistle(player.x+Math.sin(yaw)*4,player.z+Math.cos(yaw)*4,player,yaw);say('O segundo assobio veio de trás...',3);}
  if(transTime<0||transTime>=10){whistleTime-=dt;if(whistleTime<=0){const near=dist<14,angle=Math.random()*Math.PI*2,r=near?3+Math.random()*4:5+Math.random()*9;const behind=near&&Math.random()<.36,wx=behind?player.x+Math.sin(yaw)*r:e.x+Math.sin(angle)*r,wz=behind?player.z+Math.cos(yaw)*r:e.z+Math.cos(angle)*r;sound.whistle(wx,wz,player,yaw,near);whistleTime=8+Math.random()*19;}}
  if(e.form==='human'){if(transTime<0){entity.setForm('human');entity.animate(t);if(dist<13&&visible(e)&&raised){transTime=0;sound.transform(sound.pan(e.x,e.z,player,yaw));say('O assobio vem dela.',2);}}
  else{transTime+=dt;if(transTime<10){entity.setForm('transform');entity.animate(t,'transform',transTime/10,sound.transformLevel());if(dist<13){const p=transTime/10,shudder=Math.sin(Math.PI*p)*.011+Math.exp(-Math.pow((p-.59)/.065,2))*.022;camera.rotateZ(Math.sin(t*17)*shudder);camera.rotateX(Math.sin(t*21)*shudder*.6);}}else{entity.setForm('hybrid');entity.animate(t,'idle');}}}
