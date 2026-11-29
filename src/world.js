@@ -2,6 +2,12 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.modul
 import {person,matinta} from './characters.js?v=050';
 let seed=321;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function texture(kind){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const colors={wood:['#85735c','#4e4438','#b4a084'],soil:['#746950','#92816a','#423f2e'],roof:['#797e70','#4e554b','#a1a497'],leaf:['#415c35','#344b2c','#718150']};const a=colors[kind];x.fillStyle=a[0];x.fillRect(0,0,128,128);for(let i=0;i<2800;i++){x.fillStyle=a[i%2+1];x.globalAlpha=.12+rand()*.2;x.fillRect(rand()*128,rand()*128,kind==='wood'?2+rand()*19:2+rand()*5,1+rand()*3);}x.globalAlpha=1;if(kind==='wood'||kind==='roof'){for(let i=0;i<128;i+=16){x.fillStyle=a[1];x.fillRect(0,i,128,1);}}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.NearestFilter;return t}
+function organicTexture(kind){
+ const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const bark=kind==='bark';x.fillStyle=bark?'#71604a':'#77725a';x.fillRect(0,0,128,128);
+ for(let i=0;i<420;i++){const px=rand()*128,py=rand()*128;x.globalAlpha=.09+rand()*.24;x.fillStyle=bark?(i%2?'#302d24':'#baa282'):(i%2?'#463d2d':'#aba386');x.fillRect(px,py,bark?1+rand()*4:2+rand()*8,bark?8+rand()*44:1+rand()*5);}
+ x.globalAlpha=.3;x.strokeStyle=bark?'#3c342a':'#514d38';x.lineWidth=1;for(let i=0;i<28;i++){const px=rand()*128,py=rand()*128;x.beginPath();x.moveTo(px,py);x.lineTo(px+(rand()-.5)*7,py+(bark?20+rand()*25:3+rand()*6));x.stroke();}
+ x.globalAlpha=1;const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.NearestFilter;return t;
+}
 const m=(c,map=null)=>new T.MeshStandardMaterial({color:c,map,roughness:1,flatShading:true});
 const wood=m(0xffffff,texture('wood')),darkWood=m(0x615042,wood.map),roof=m(0xffffff,texture('roof')),soil=m(0xffffff,texture('soil')),grass=m(0x596744,texture('leaf')),trim=m(0x9c8868),black=m(0x282b24),glass=m(0x9a9374),cloth=m(0x9d7656);
 const boxGeo=new T.BoxGeometry(1,1,1),leafGeo=new T.IcosahedronGeometry(1,0);
@@ -13,7 +19,7 @@ export function createWorld(){
  const hemi=new T.HemisphereLight(0xdde9e0,0x575444,1.55);scene.add(hemi);const sun=new T.DirectionalLight(0xffe5c2,2.4);sun.position.set(-20,28,18);scene.add(sun);
  const colliders=[],doors=[],lights=[];const g=new T.Group();scene.add(g);
  const ground=box(g,grass,9,-.2,-21,72,.4,188);ground.material.map.repeat.set(16,32);
- const pathMat=soil.clone();pathMat.map=soil.map.clone();pathMat.map.repeat.set(2,12);pathMat.map.needsUpdate=true;
+ const pathMat=soil.clone();pathMat.map=organicTexture('dirt');pathMat.map.repeat.set(2,12);pathMat.map.needsUpdate=true;
  box(g,pathMat,0,.015,-4,6,.035,77);box(g,soil,-12,.02,23,23,.04,4);box(g,soil,12,.018,-10,26,.04,3.5);box(g,soil,10,.018,-33,25,.04,3.5);
  // Água em uma única malha. Reflexo do céu e ondas analíticas, sem renderizar outra câmera.
  const waterUniforms={uTime:{value:0},uNight:{value:0},uFog:{value:new T.Color(0x91a8a8)},uDensity:{value:.013}};
@@ -91,7 +97,7 @@ export function createWorld(){
  for(let i=0;i<240;i++){let a=rand()*Math.PI*2,r=Math.sqrt(rand())*112,x=128+Math.cos(a)*r,y=128+Math.sin(a)*r*.8;lc.save();lc.translate(x,y);lc.rotate(a+rand()*1.2);lc.fillStyle=['#59743d','#779052','#3f592e','#8f9a58','#526c3c'][i%5];lc.beginPath();lc.moveTo(-12,0);lc.quadraticCurveTo(-1,-7,13,0);lc.quadraticCurveTo(0,7,-12,0);lc.fill();lc.restore();}
  const leafTex=new T.CanvasTexture(leafCanvas);leafTex.colorSpace=T.SRGBColorSpace;leafTex.anisotropy=4;
  const crownMat=new T.MeshStandardMaterial({map:leafTex,alphaTest:.42,side:T.DoubleSide,roughness:1,color:0xd0d6af});
- const crownGeo=new T.PlaneGeometry(1,1),trunkMat=m(0x88745b,wood.map),trunkGeo=new T.CylinderGeometry(.085,.21,1,8),branchGeo=new T.CylinderGeometry(.035,.095,1,6);
+ const crownGeo=new T.PlaneGeometry(1,1),trunkMat=m(0xb19b81,organicTexture('bark')),trunkGeo=new T.CylinderGeometry(.085,.21,1,8),branchGeo=new T.CylinderGeometry(.035,.095,1,6);
  const trunks=new T.InstancedMesh(trunkGeo,trunkMat,300),branches=new T.InstancedMesh(branchGeo,trunkMat,600),crowns=new T.InstancedMesh(crownGeo,crownMat,2700);
  const dummy=new T.Object3D(),color=new T.Color();let k=0,bi=0;
  for(let i=0;i<300;i++){
@@ -128,6 +134,10 @@ export function createWorld(){
  const cgeo=new T.SphereGeometry(1,12,5,0,Math.PI*2,Math.PI/2,Math.PI/2);const ch=new T.Mesh(cgeo,darkWood);ch.scale.set(.6,.24,2.3);ch.position.y=.24;canoe.add(ch);box(canoe,plank,0,.23,0,.94,.07,.46);
  for(let i=0;i<4;i++){const x=-20+i*.7;box(g,wood,x,.12,-3,.65,.2,1.5);}
  for(const [x,z] of [[-4,19],[4,4],[-4,-15],[4,-32]]){box(g,darkWood,x,1.65,z,.13,3.3,.13);box(g,darkWood,x-.30,3.18,z,.68,.09,.09);const bulb=box(g,glass,x-.55,3.1,z,.18,.14,.18);const light=new T.PointLight(0xffbb76,0,8,2);light.position.set(x-.55,3,z);scene.add(light);lights.push(light);}
+ // Marcas de umidade e folhas caídas, sem sombras em tempo real.
+ const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;const sc=shadowCanvas.getContext('2d'),gradient=sc.createRadialGradient(32,32,4,32,32,31);gradient.addColorStop(0,'rgba(20,24,16,.42)');gradient.addColorStop(1,'rgba(20,24,16,0)');sc.fillStyle=gradient;sc.fillRect(0,0,64,64);
+ const shadeTex=new T.CanvasTexture(shadowCanvas);const shadeMat=new T.MeshBasicMaterial({map:shadeTex,transparent:true,depthWrite:false});const shadeGeo=new T.PlaneGeometry(1,1);const decals=new T.InstancedMesh(shadeGeo,shadeMat,74);
+ for(let i=0;i<74;i++){let x,z;if(i<14){const h=[[-11,14],[10,13],[-10,-5],[11,-8],[-12,-24],[12,-27],[0,-39]][Math.floor(i/2)];x=h[0]+(i%2?1.4:-1.4);z=h[1]+1.6;}else{x=(rand()>.5?1:-1)*(4.5+rand()*17);z=-48+rand()*81;}dummy.position.set(x,.043,z);dummy.rotation.set(-Math.PI/2,0,rand()*6.28);dummy.scale.set(1.4+rand()*4,1.4+rand()*3,1);dummy.updateMatrix();decals.setMatrixAt(i,dummy.matrix);}scene.add(decals);
  const npcData=[
  ['Dona Lúcia',6,16,{gender:'f',cloth:0x997f5c,skin:0x966c50},'Pode ficar na hospedagem. À noite, mantenha a janela fechada. Se escutar um assobio, não responda por brincadeira.'],
  ['Seu Antônio',7,-3,{old:true,cloth:0x7b8772,hair:0x99958c},'Vi uma ave no telhado. Quando olhei de novo, tinha uma mulher no chão. Não sei explicar.'],
