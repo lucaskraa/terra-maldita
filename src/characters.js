@@ -147,7 +147,7 @@ const CAST={
 // Landmark-based head topology: integrated nose, eye sockets, cheek and jaw.
 function headMesh(head,m,o){
  const width=o.faceWidth||1,old=o.old?1:0,young=o.name==='Marcos',round=o.name==='Dona Lúcia';
- build(head,m,b=>{
+ const face=build(head,m,b=>{
  const rows=[
  [-.174,.052,.068,.031],[-.143,.088,.091,.027],[-.108,.109,.106,.018],[-.075,.119,.111,.011],
  [-.043,.132,.120,.004],[-.012,.135,.124,0],[.025,.136,.120,-.003],[.061,.141,.128,-.006],[.096,.136,.123,-.009],[.144,.119,.107,-.014],[.182,.075,.077,-.017],[.192,.019,.025,-.019]];
@@ -162,6 +162,7 @@ function headMesh(head,m,o){
  return [x,y,z];}));
  const uv=v=>[.5+v[0]/(.32*width),(v[1]+.20)/.40];
  for(let r=0;r<points.length-1;r++)for(let k=0;k<angles.length;k++){const n=(k+1)%angles.length,a=points[r][k],c=points[r][n],d=points[r+1][n],e=points[r+1][k],front=Math.abs(angles[k])<=1.04&&Math.abs(angles[n])<=1.04;
+ if(o.name!=='Matinta'&&r===2&&k>=6&&k<=9)continue; // real mouth opening, not an overlay on a closed face
  b.quad(a,c,d,e,front?0:5,front?[a,c,d,e].map(uv):[[k/16,r/11],[(k+1)/16,r/11],[(k+1)/16,(r+1)/11],[k/16,(r+1)/11]]);}
  for(const side of [-1,1]){b.rings([[-.058,.019,.025,side*.132*width,-.005],[-.022,.030,.027,side*.135*width,-.01],[.035,.023,.023,side*.132*width,-.014]],6,5);}
  // Hair is a closed cap with a deliberate hairline, not disconnected rectangles.
@@ -176,6 +177,12 @@ function headMesh(head,m,o){
  });
  const jaw=joint(head,0,-.074,.078);
  build(jaw,m,b=>{b.quad([-.05,-.013,.048],[.05,-.013,.048],[.038,-.046,.045],[-.038,-.046,.045],6);b.rings([[-.062,.050,.028,0,.021],[-.047,.064,.035,0,.025]],8,5);});jaw.visible=false;
+ if(o.name!=='Matinta'){
+ const cavity=build(head,m,b=>{b.quad([-.047*width,-.070,.087],[.047*width,-.070,.087],[.049*width,-.150,.087],[-.049*width,-.150,.087],6);b.quad([-.025*width,-.078,.099],[.025*width,-.078,.099],[.024*width,-.086,.099],[-.024*width,-.086,.099],7);}); 
+ const attr=face.geometry.attributes.position,uvs=face.geometry.attributes.uv,rest=attr.array.slice(),weights=new Float32Array(attr.count);
+ for(let i=0;i<attr.count;i++){const x=rest[i*3],y=rest[i*3+1],z=rest[i*3+2],tile=Math.floor(uvs.getX(i)*4)+4*Math.floor((1-uvs.getY(i))*4);if((tile===0||tile===5)&&y<=-.107&&z>.025){weights[i]=clamp((z-.025)/.07,0,1)*clamp(1-Math.abs(x)/(.12*width),0,1);}}
+ let last=-1; jaw.userData.articulate=(open=0,round=0)=>{open=clamp(open,0,1);round=clamp(round,0,1);const stamp=Math.round(open*40)*100+Math.round(round*20);if(stamp===last)return;last=stamp;for(let i=0;i<attr.count;i++){const j=i*3,x=rest[j],y=rest[j+1],z=rest[j+2],w=weights[i];const lip=Math.abs(y+.108)<.001?1:0;const seam=lip*clamp(1-Math.abs(x)/(.051*width),0,1);attr.array[j]=x*(1-round*w*.12);attr.array[j+1]=y+seam*.028-open*w*.034;attr.array[j+2]=z+round*w*.009-open*w*.004;}attr.needsUpdate=true;face.geometry.computeVertexNormals();face.geometry.computeBoundingSphere();};jaw.userData.articulate(0,0);
+ }
  return jaw;
 }
 function humanPart(p,m,len,r1,r2,tile){return build(p,m,b=>b.rings([[-len,r2,r2*.8],[-len*.66,r2*1.18,r2*.95],[-len*.20,r1,r1*.8],[.025,r1*.87,r1*.75]],6,tile));}
@@ -206,10 +213,12 @@ export function person(opts={}){
   build(knee,m,b=>b.rings([[-.48,.065,.129,0,.055],[-.465,.065,.129,0,.055],[-.415,.060,.112,0,.055],[-.37,.043,.071,0,.02]],8,4));
   legs.push({l,knee,s});
  }
- function animate(t,walk=0){const q=Math.floor(t*15)/15,step=q*(elder?5.8:young?8:7),old=elder?1:0;hips.position.y=.94+Math.abs(Math.sin(step))*.022*walk;torso.rotation.x=.035+old*.095+.10*walk;torso.rotation.y=Math.sin(step)*.04*walk;torso.rotation.z=Math.sin(step)*.024*walk;head.rotation.set(-old*.07+Math.sin(q*1.4)*.016,Math.sin(q*.75)*.075,Math.sin(q*.9)*.023);jaw.rotation.x=0;jaw.visible=false;for(const {a,elbow,hand,s} of arms){a.rotation.set(Math.sin(step+s*Math.PI/2)*.40*walk+.025*Math.sin(q*1.7+s),0,s*(heavy?.12:.075));elbow.rotation.set(-.12-.17*walk,0,0);hand.rotation.x=.02*Math.sin(q*2+s);a.scale.setScalar(1);elbow.scale.setScalar(1);hand.scale.setScalar(1);}for(const {l,knee,s} of legs){l.rotation.z=0;l.rotation.x=Math.sin(step+s*Math.PI/2)*.48*walk;knee.rotation.x=Math.max(0,-Math.sin(step+s*Math.PI/2))*.62*walk;}}
- function speak(t){const q=Math.floor(t*15)/15;jaw.visible=true;jaw.rotation.x=.045+.23*Math.abs(Math.sin(q*12));head.rotation.x=(o.old?-.07:0)+.035*Math.sin(q*2.9);head.rotation.z=.025*Math.sin(q*1.9);arms[0].a.rotation.x=-.16+.10*Math.sin(q*2.7);arms[0].elbow.rotation.x=-.35+.12*Math.sin(q*2.7);}
+ let speakingPose=false;
+ function animate(t,walk=0){const q=Math.floor(t*15)/15,step=q*(elder?5.8:young?8:7),old=elder?1:0;hips.position.y=.94+Math.abs(Math.sin(step))*.022*walk;torso.rotation.x=.035+old*.095+.10*walk;torso.rotation.y=Math.sin(step)*.04*walk;torso.rotation.z=Math.sin(step)*.024*walk;head.rotation.set(-old*.07+Math.sin(q*1.4)*.016,Math.sin(q*.75)*.075,Math.sin(q*.9)*.023);jaw.rotation.x=0;jaw.visible=false;if(!jaw.userData.articulate||!speakingPose)jaw.userData.articulate?.(0,0);for(const {a,elbow,hand,s} of arms){a.rotation.set(Math.sin(step+s*Math.PI/2)*.40*walk+.025*Math.sin(q*1.7+s),0,s*(heavy?.12:.075));elbow.rotation.set(-.12-.17*walk,0,0);hand.rotation.x=.02*Math.sin(q*2+s);a.scale.setScalar(1);elbow.scale.setScalar(1);hand.scale.setScalar(1);}for(const {l,knee,s} of legs){l.rotation.z=0;l.rotation.x=Math.sin(step+s*Math.PI/2)*.48*walk;knee.rotation.x=Math.max(0,-Math.sin(step+s*Math.PI/2))*.62*walk;}}
+ function speak(t,voice={open:.0,round:0}){const q=t,open=clamp(voice.open||0,0,1),round=voice.round||0; speakingPose=open>.015;if(jaw.userData.articulate){jaw.visible=false;jaw.userData.articulate(open,round);}else{jaw.visible=speakingPose;jaw.rotation.x=open*.34;}head.rotation.x=(o.old?-.07:0)+.012*Math.sin(q*2.2)+open*.027;head.rotation.z=.015*Math.sin(q*1.4);if(open>.04){arms[0].a.rotation.x-=open*.035;arms[0].elbow.rotation.x-=open*.045;}}
+ function endSpeech(){speakingPose=false;jaw.visible=false;jaw.userData.articulate?.(0,0);}
  animate(0);
- return {root,hips,torso,head,jaw,arms,legs,body,skirt,speak,animate};
+ return {root,hips,torso,head,jaw,arms,legs,body,skirt,speak,endSpeech,animate};
 }
 function monsterModel(p){
  // Asymmetric, avian old woman: no giant generic skull, no cartoon eyes.
