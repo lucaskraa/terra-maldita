@@ -1,9 +1,9 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createWorld} from './world.js?v=115';
+import {createWorld} from './world.js?v=116';
 import {matinta,person} from './characters.js?v=115';
 import {Sound} from './audio.js?v=115';
-import {createIntro} from './intro.js?v=115';
-import {Voices} from './voices.js?v=113';
+import {createIntro} from './intro.js?v=116';
+import {Voices} from './voices.js?v=116';
 import {createTitleScene} from './title.js?v=102';
 const $=id=>document.getElementById(id),renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('stage').appendChild(renderer.domElement);
@@ -35,9 +35,21 @@ let introVoiceReady=false,introGateAt=0,introToken=0;function start(){menuAudio=
 function beginTravel(){sound.stopTransform();voices.stop();cinematicLine=-1;heldCue=-1;mode='travel';elapsed=0;travelMotor=0;setGoal('Viagem / comunidade de São Jerônimo');ui();}
 let heldCue=-1,heldSince=0;
 function cinematic(lines){let i=-1;for(let j=0;j<lines.length;j++)if(elapsed>=lines[j][0])i=j;if(i<0)return '';if(i!==cinematicLine){if(cinematicLine>=0&&voices.audible){if(heldCue!==i){heldCue=i;heldSince=t;}if(t-heldSince<5.5){elapsed=Math.min(elapsed,lines[i][0]-.001);i=cinematicLine;return lines[i][2]?lines[i][2]+': '+voices.caption(lines[i][2],lines[i][1]):lines[i][1];}}heldCue=-1;cinematicLine=i;if(lines[i][2])voices.say(lines[i][2],lines[i][1],1800);else voices.stop();}return lines[i][2]?lines[i][2]+': '+voices.caption(lines[i][2],lines[i][1]):lines[i][1];}
-function introLoop(dt){if(!introVoiceReady&&performance.now()-introGateAt<1100){elapsed=Math.min(.8,elapsed+dt);intro.update(elapsed);$('caption').textContent='Preparando áudio da gravação…';$('prompt').textContent='ENTER / ESC · pular abertura';return;}elapsed+=dt;if(elapsed>=3&&elapsed-dt<3)sound.tone({freq:840,end:1100,duration:.22,volume:.065});const typing=elapsed>=13.2&&elapsed<18.6||elapsed>=34&&elapsed<38;const speed=elapsed<19?9:11;if(typing&&Math.floor(elapsed*speed)!==Math.floor((elapsed-dt)*speed)){sound.noise(.045,.052,1900+Math.random()*700);sound.tone({freq:130+Math.random()*45,end:100,duration:.055,volume:.013,type:'triangle'});}
- $('caption').textContent=cinematic([[0,'Curitiba · 20 de agosto de 2014 · 23:18'],[3,'Uma mensagem nova... de onde será?','Protagonista'],[7,'Matinta Pereira? Nunca ouvi essa história por aqui.','Protagonista'],[19,'[Vídeo enviado pelo inscrito / última gravação de Elias]'],[20,'[Assobio distante.]'],[22.7,'[A figura se contorce e a gravação fica instável.]'],[30,'[O microfone satura.]'],[32.3,'[Arquivo interrompido.]'],[34,'Deixa eu pesquisar direito.','Protagonista'],[39,'Uma mulher que se transforma em ave. O assobio anuncia a chegada dela.','Protagonista'],[47,'Quem promete uma oferenda precisa cumprir no dia seguinte.','Protagonista'],[54,'É no Pará. Vou pegar o barco e conversar com os moradores.','Protagonista']]);
- if(elapsed>=19&&elapsed-dt<19)sound.noise(.45,.07,1300);if(elapsed>=19.5&&elapsed-dt<19.5)sound.whistle(5,7,{x:0,z:0},0);if(elapsed>=22.7&&elapsed-dt<22.7)sound.transform(-.28);if(elapsed>=32.1&&elapsed-dt<32.1){sound.stopTransform();sound.noise(.4,.12,800,-.5);}if(elapsed>=32.3&&elapsed-dt<32.3)sound.noise(.20,.12,220);if(elapsed>=57&&elapsed-dt<57)sound.noise(.30,.07,420);intro.update(elapsed);$('prompt').textContent='ENTER / ESC · pular abertura';if(elapsed>=63&&(!voices.audible||elapsed>=68))beginTravel();}
+function introLoop(dt){
+ if(!introVoiceReady&&performance.now()-introGateAt<1100){intro.update(0);$('caption').textContent='';$('prompt').textContent='ENTER / ESC · pular abertura';return;}
+ const prev=elapsed;elapsed+=dt;
+ // The scene clock never waits for the voice: notebook, hands and sound share one timeline.
+ const cues=[[0,'Curitiba · 20 de agosto de 2014 · 23:18'],[3,'Uma mensagem nova... de onde será?','Protagonista'],[7,'Matinta Pereira? Nunca ouvi essa história por aqui.','Protagonista'],[12,'O tio dele sumiu? Que história é essa?','Protagonista'],[19,''],[34,'Deixa eu pesquisar direito.','Protagonista'],[41,'Esse relato aqui é de 2008. Deixa eu abrir.','Protagonista'],[46,''],[52,'Pera aí... o assobio tava dentro da casa?','Protagonista'],[58,'É a mesma coisa que aparece no vídeo. Isso não pode ser coincidência.','Protagonista'],[64,'Vou falar com esse Raimundo. Preciso descobrir o que aconteceu com o tio dele.','Protagonista'],[69,''],[78.5,'[Fita 001 · início da gravação]']];
+ let i=0;while(i<cues.length-1&&elapsed>=cues[i+1][0])i++;const cue=cues[i];if(i!==cinematicLine){cinematicLine=i;if(cue[2])voices.say(cue[2],cue[1],1000);else voices.stop();}
+ $('caption').textContent=cue[2]?cue[2]+': '+voices.caption(cue[2],cue[1]):cue[1];
+ const cross=n=>prev<n&&elapsed>=n;
+ if(cross(3))sound.tone({freq:840,end:1100,duration:.22,volume:.065});
+ const typing=elapsed>=13.2&&elapsed<18.6||elapsed>=34&&elapsed<40,base=elapsed<19?13.2:34,speed=elapsed<19?5.5:6;
+ if(typing&&Math.floor((elapsed-base)*speed)!==Math.floor((prev-base)*speed)){sound.noise(.035,.048,1800+Math.random()*700);sound.tone({freq:140+Math.random()*35,end:110,duration:.04,volume:.012,type:'triangle'});}
+ if(cross(19))sound.noise(.45,.07,1300);if(cross(19.5))sound.whistle(5,7,{x:0,z:0},0);if(cross(22.7))sound.transform(-.28);if(cross(32.1)){sound.stopTransform();sound.noise(.4,.12,800,-.5);}
+ if(cross(46))sound.noise(.06,.035,1600);if(cross(72.2))sound.noise(.13,.085,250);if(cross(75.5))sound.noise(.15,.06,480);if(cross(78.5))sound.tone({freq:880,end:700,duration:.15,volume:.06});
+ intro.update(elapsed);$('prompt').textContent='ENTER / ESC · pular abertura';if(elapsed>=79.5)beginTravel();
+}
 
 function arrive(){sound.stopMotor();voices.stop();keys.clear();camReady=false;mode='play';phase='day1';player.set(-19,1.65,23);yaw=-Math.PI/2;pitch=0;camera.position.copy(player);camera.rotation.set(0,yaw,0,'YXZ');w.boat.position.set(-26.4,-.37,23);w.boat.rotation.set(0,0,0);raised=record=true;setPhase('day1');voices.say('Seu Raimundo','Volto amanhã cedo. Não invente de responder ao assobio.');say('Seu Raimundo: '+voices.caption('Seu Raimundo','Volto amanhã cedo. Não invente de responder ao assobio.'),11);lock();}
 function setPhase(p){sound.stopTransform();phase=p;manifest=0;transTime=-1;hold=0;chaseTime=0;whistleTime=3+Math.random()*5;entity.root.visible=false;const night=p.startsWith('night');w.lighting(night);sound.setNight(night);battery=100;record=true;nv=false;raised=true;zoom=1;flash=night;scareModel.root.visible=false;scareTime=0;scareLight.intensity=0;updateGoal();save();}
@@ -93,7 +105,7 @@ addEventListener('wheel',e=>{if(mode==='play'&&raised){zoom=Math.max(1,Math.min(
 const travelShots=[{time:0,pos:[.15,1.29,.08],look:[.0,.36,2.15]},{time:3,pos:[.15,1.34,.08],look:[0,1.06,7]},{time:9,pos:[.18,1.37,.11],look:[4.5,1.8,6]},{time:14,pos:[.12,1.32,.08],look:[1.3,1.05,7]},{time:17,pos:[.15,1.31,.08],look:[0,1.22,-1.55]},{time:25,pos:[.15,1.31,.08],look:[0,1.22,-1.55]},{time:29,pos:[.18,1.37,.11],look:[2.8,1.15,6]},{time:35,pos:[.15,1.42,.08],look:[5,1.30,5]},{time:39,pos:[.15,1.38,.08],look:[6,1.35,2]}];
 function travel(dt){
  elapsed+=dt;
- const lines=[[0,'[GRAVAÇÃO 001 / Pará, 2014]'],[4,'Fala, pessoal. Vim ao Pará investigar uma história que um inscrito me mandou.','Protagonista'],[10,'Dizem que uma mulher assobia todas as noites. Hoje vou tentar descobrir o que é.','Protagonista'],[17,'Tu veio de longe só pra procurar a Matinta?','Raimundo'],[21,'O senhor já ouviu falar dela?','Protagonista'],[24,'Ouvir falar é uma coisa. Ouvir ela é outra.','Raimundo'],[30,'[Aproximando da comunidade]'],[35,'É ali. Vou te deixar no trapiche.','Raimundo']];
+ const lines=[[0,'[GRAVAÇÃO 001 / Pará, 2014]'],[4,'Fala, pessoal. Vim ao Pará investigar uma história que um inscrito me mandou.','Protagonista'],[10,'O sobrinho de Elias me mandou aquele vídeo. Quero ouvir o que o pessoal daqui tem pra contar.','Protagonista'],[17,'Tu veio de longe só pra procurar a Matinta?','Raimundo'],[21,'O senhor já ouviu falar dela?','Protagonista'],[24,'Ouvir falar é uma coisa. Ouvir ela é outra.','Raimundo'],[30,'[Aproximando da comunidade]'],[35,'É ali. Vou te deixar no trapiche.','Raimundo']];
 
  const caption=cinematic(lines);const a=Math.min(1,elapsed/40),ease=a*a*(3-2*a);
  w.boat.position.set(-37+10.6*ease+Math.sin(Math.PI*a)*.85,-.38+Math.sin(t*2.1)*.028+Math.sin(t*.83)*.018,-64+87*ease);
