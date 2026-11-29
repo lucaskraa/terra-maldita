@@ -42,11 +42,19 @@
 #stage.scaring{filter:contrast(1.35) saturate(.65)}
 #dialog p{font-size:15px;line-height:1.6}
 #build-version{color:#e1e4d0b0}
+
+#panel.main-menu{background:radial-gradient(ellipse at 73% 45%,#26382f4d,#0a100f 82%);justify-content:flex-start;overflow:auto;padding:clamp(20px,5vw,75px);isolation:isolate}
+#panel.main-menu::before{content:'';position:absolute;z-index:-1;top:3%;right:5%;bottom:3%;width:min(43vw,520px);background:url('./assets/cover.svg?v=050') center/contain no-repeat;filter:drop-shadow(0 12px 34px #0009);pointer-events:none}
+#panel.main-menu #card{width:min(46vw,610px);padding:24px 0}
+#panel.main-menu #card h1{font:600 clamp(55px,8vw,112px)/.84 Georgia,serif;letter-spacing:-.055em;color:#ded9c5;text-shadow:0 4px 22px #000}
+#panel.main-menu #card p{max-width:430px}
+#panel.main-menu #card .buttons{max-width:470px}
+@media(max-width:700px){#panel.main-menu{align-items:flex-end;min-height:100%;padding:16px}#panel.main-menu::before{width:100%;height:55%;top:1%;right:0;bottom:auto;opacity:.8}#panel.main-menu #card{width:100%;padding:16px 0;background:linear-gradient(0deg,#0a100f 82%,#0a100f00)}#panel.main-menu #card h1{font-size:clamp(42px,12vw,65px)}}
 </style></head><body>
-<div id="stage"></div><div id="build-version">TM / 0.4.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
+<div id="stage"></div><div id="build-version">TM / 0.5.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
 <div id="hud"><div id="objective"><small>EP. 01 / investigação</small><span id="goal"></span></div><div id="cross">·</div><div id="prompt"></div><div id="caption"></div><div id="camera"><div class="left"><span id="rec">● STBY</span><br><span id="timecode">00:00</span></div><div class="right" id="battery"></div><div class="bottom" id="evidence"></div><div class="date">CAM 01 · HD<br>PARÁ / BRASIL · 2014</div></div></div>
-<div id="panel"><div id="card"><div class="kicker">ARQUIVO 01 • PARÁ • 2014</div><h1>TERRA<br>MALDITA</h1><p>EP. 01 — O Último Assobio. Uma mensagem anônima. Uma viagem ao Pará. Uma promessa que não deveria ser feita.</p><div class="buttons"><button class="primary" id="start" disabled>Carregando motor 3D…</button><button id="resume" hidden>Continuar</button><button id="lab" disabled>Estúdio da Matinta</button></div><p class="muted">Terror folclórico fictício · versão 0.4 · áudio recomendado · vozes do navegador · contém sustos</p><p class="muted" id="loaderror"></p></div></div>
+<div id="panel" class="main-menu"><div id="card"><div class="kicker">ARQUIVO 01 • PARÁ • 2014</div><h1>TERRA<br>MALDITA</h1><p>EP. 01 — O Último Assobio. Uma mensagem anônima. Uma viagem ao Pará. Uma promessa que não deveria ser feita.</p><div class="buttons"><button class="primary" id="start" disabled>Carregando motor 3D…</button><button id="resume" hidden>Continuar</button><button id="lab" disabled>Estúdio da Matinta</button></div><p class="muted">Terror folclórico fictício · versão 0.5 · áudio recomendado · vozes do navegador · contém sustos · edição 0.5</p><p class="muted" id="loaderror"></p></div></div>
 <div id="dialog"></div><div id="touch"><div class="pad"><button data-key="KeyW">↑</button><br><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div><button data-action="KeyE">E</button><button data-action="KeyC">C</button><button data-action="KeyR">REC</button><button data-action="KeyV">NV</button></div></div>
 <script type="module">
-import('./src/game.js?v=040').catch(e=>{console.error(e);document.getElementById('loaderror').textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
+import('./src/game.js?v=050').catch(e=>{console.error(e);document.getElementById('loaderror').textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
 </script></body></html>
