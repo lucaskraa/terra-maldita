@@ -1,0 +1,89 @@
+name: Revise opening voice cast v111
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/revise-opening-voices.yml']
+permissions:
+  contents: read
+concurrency:
+  group: opening-voice-v111
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        actor: [protagonista, raimundo]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg sox libsndfile1
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'qwen-tts==0.1.1' 'faster-whisper==1.2.1' soundfile numpy
+      - name: Render and verify speech
+        env:
+          OMP_NUM_THREADS: '4'
+          TOKENIZERS_PARALLELISM: 'false'
+        run: python tools/render_intro_voices_v111.py "${{ matrix.actor }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: intro-v111-${{ matrix.actor }}
+          path: build/voice-candidate/
+          if-no-files-found: error
+  publish:
+    needs: render
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: intro-v111-*
+          path: build/voice-candidate
+          merge-multiple: true
+      - name: Merge only validated new recordings
+        run: |
+          python - <<'PY'
+          import json,pathlib,shutil
+          src=pathlib.Path('build/voice-candidate')
+          dst=pathlib.Path('assets/voices')
+          idx=json.loads((dst/'cinematic.json').read_text())
+          qa=json.loads((dst/'cinematic-qa.json').read_text())
+          new={};report=[]
+          for actor in ['protagonista','raimundo']:
+              new.update(json.loads((src/(actor+'.json')).read_text()))
+              report.extend(json.loads((src/(actor+'.qa.json')).read_text()))
+          assert len(new)==15 and len(report)==15 and set(new)<=set(idx)
+          for v in new.values():
+              assert v.startswith('v111-') and (src/v).stat().st_size>1500
+              shutil.copy2(src/v,dst/v)
+          idx.update(new)
+          assert len(idx)==23 and len(set(idx.values()))==23
+          assert all((dst/v).stat().st_size>1500 for v in idx.values())
+          replaced={x['line'] for x in report}
+          qa=[x for x in qa if x['line'] not in replaced]+report
+          assert len(qa)==23
+          (dst/'cinematic.json').write_text(json.dumps(idx,ensure_ascii=False,indent=2))
+          (dst/'cinematic-qa.json').write_text(json.dumps(qa,ensure_ascii=False,indent=2))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/voices/v111-*.mp3 assets/voices/cinematic.json assets/voices/cinematic-qa.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish validated revised opening dialogue'
+          for i in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
