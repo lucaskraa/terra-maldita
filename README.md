@@ -198,3 +198,7 @@ Preserva a paleta e silhueta híbrida, acrescenta dedos com duas articulações 
 
 ## 0.27.0
 Mantém o grito humano de 6,2 segundos da versão anterior. Substitui o final por rugido de 3,45 segundos, de JalynCatbtg (CC0), e o ataque por uma mixagem de vocalização de colorsCrimsonTears (CC0) com grito de ave de Dan Knoflicek (CC BY 3.0). Créditos em assets/sfx/matinta-roars.CREDITS.txt. Ambos publicados e verificados por FFmpeg. Coreografia híbrida específica: agachamento, aproximação lateral, extensão de garras, agarrão, golpe lateral na filmadora e recuo, com mesma sequência no estúdio. Sintaxe validada; teste automatizado Chromium da versão nova solicitado. Qualidade artística e auditiva não avaliada pessoalmente.
+
+
+## 0.29.0
+Modelo híbrido: braços e pernas usam malhas contínuas deformadas entre articulações, com iluminação interpolada. Conexões flexíveis no quadril/tronco, ombros, punhos, pescoço, crânio, mandíbula e asas preservam o visual e a paleta retrô. Quinze superfícies de ligação com atualização somente quando a matriz local da articulação muda. Jumpscare usa gravação humana de DanJFilms, CC0 (https://freesound.org/people/DanJFilms/sounds/845164/), com pitch moderadamente reduzido e corte de 1,16 segundo; alternativa também exclusivamente humana. Áudio da transformação preservado integralmente. Arquivo novo publicado e sintaxe conferida; teste de navegador verifica áudio, movimentos e retorno do painel. Qualidade visual e sonora subjetiva não avaliada pessoalmente.
