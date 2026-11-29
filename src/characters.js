@@ -100,7 +100,7 @@ class Builder{
  // Broad curved feather, with a raised central shaft and full-length UVs.
  plume(base,tip,width,tile=9,bend=.045){const [x,y,z]=base,[tx,ty,tz]=tip,dx=tx-x,dy=ty-y,dz=tz-z;const len=Math.hypot(dx,dy)||1,px=-dy/len,py=dx/len;
  const rows=[0,.24,.58,.84,1].map((t,i)=>{const w=width*[.28,.96,1,.65,0][i],cx=x+dx*t,cy=y+dy*t,cz=z+dz*t;return [[cx+px*w,cy+py*w,cz],[cx,cy,cz+bend*Math.sin(t*Math.PI)],[cx-px*w,cy-py*w,cz]];});
- for(let i=0;i<4;i++){const a=rows[i],b=rows[i+1],u=1-i/4,v=1-(i+1)/4;this.quad(a[0],a[1],b[1],b[0],tile,[[0,u],[.5,u],[.5,v],[0,v]]);this.quad(a[1],a[2],b[2],b[1],tile,[[.5,u],[1,u],[1,v],[.5,v]]);}return this;}
+ for(let i=0;i<4;i++){const a=rows[i],b=rows[i+1],u=1-i/4,v=1-(i+1)/4;if(i===3){this.tri(a[0],a[1],b[1],tile,[[0,u],[.5,u],[.5,v]]);this.tri(a[1],a[2],b[1],tile,[[.5,u],[1,u],[.5,v]]);}else{this.quad(a[0],a[1],b[1],b[0],tile,[[0,u],[.5,u],[.5,v],[0,v]]);this.quad(a[1],a[2],b[2],b[1],tile,[[.5,u],[1,u],[1,v],[.5,v]]);}}return this;}
  mount(p,m){if(!this.p.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(this.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(this.uv,2));g.computeVertexNormals(); // smooth only connected faces within a single authored piece; preserve coarse silhouette
  const pos=g.attributes.position,norm=g.attributes.normal;if(norm){const groups=new Map();for(let i=0;i<pos.count;i++){const k=[pos.getX(i),pos.getY(i),pos.getZ(i)].map(v=>Math.round(v*100000)).join(',');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i);}for(const ids of groups.values()){const source=ids.map(i=>new T.Vector3(norm.getX(i),norm.getY(i),norm.getZ(i)));for(let j=0;j<ids.length;j++){const n=new T.Vector3();for(const v of source)if(source[j].dot(v)>.47)n.add(v);n.normalize();norm.setXYZ(ids[j],n.x,n.y,n.z);}}norm.needsUpdate=true;}g.computeBoundingSphere();const mesh=new T.Mesh(g,m);p.add(mesh);return mesh;}
 }
@@ -119,12 +119,12 @@ function headMesh(head,m,o){
  const width=o.faceWidth||1;
  build(head,m,b=>{b.rings([[-.17,.070*width,.073,0,.025],[-.125,.111*width,.103,0,.018],[-.035,.133*width,.123],[.025,.142*width,.125],[.08,.142*width,.122],[.14,.127*width,.111],[.18,.085*width,.077]],12,5,true);
   // Nose and cheek shape belong to the silhouette, not floating spheres.
-  const nz=o.old?.167:.153;
+  const nz=o.old?.158:.148;
   b.wedge([-.017,.025,.119],[.017,.025,.119],[0,-.035,nz],[-.020,-.04,.123],[.020,-.04,.123],[0,-.049,nz-.018],5);
   for(const s of [-1,1])b.wedge([s*.12,.025,0],[s*.16,.015,-.015],[s*.14,-.065,.01],[s*.13,.021,-.026],[s*.155,.007,-.032],[s*.13,-.06,-.012],5);
-  b.rings([[.095,.145,.131,0,-.017],[.155,.139,.119,0,-.011],[.197,.085,.080,0,-.009]],12,3);
+  b.rings([[.092,.145,.131,0,-.017],[.151,.140,.122,0,-.014],[.19,.101,.091,0,-.014],[.205,.044,.044,0,-.017]],12,3);if(o.hairStyle==='short'){for(let i=0;i<7;i++){const a=.9+i*(TAU-1.8)/6,x=Math.sin(a)*.133,z=Math.cos(a)*.115-.013;b.lock(x,.125,z,x*.04,-.075-(i%2)*.027,-.012,.032,3);}}
   if(o.hairStyle==='long'||o.hairStyle==='bob'){const l=o.hairStyle==='long'?.33:.18;for(let i=0;i<11;i++){const a=.78+i*(TAU-1.56)/10;const px=Math.sin(a)*.142,pz=Math.cos(a)*.13-.025;b.lock(px,.13,pz,px*.13,-l-(i%3)*.028,-.032,.040,3);}}
-  if(o.hairStyle==='bun')b.rings([[-.05,.06,.06,0,-.16],[.035,.094,.075,0,-.17],[.10,.055,.045,0,-.16]],6,3);
+  if(o.hairStyle==='bun'){b.rings([[-.05,.06,.06,0,-.16],[.035,.094,.075,0,-.17],[.10,.055,.045,0,-.16]],8,3);for(const d of [-1,1])b.lock(d*.127,.118,.063,d*.007,-.095,-.01,.024,3);}
  });
  const jaw=joint(head,0,-.088,.116);
  build(jaw,m,b=>{b.quad([-.043,.002,.005],[.043,.002,.005],[.034,-.025,.008],[-.034,-.025,.008],6);b.rings([[-.033,.038,.015,0,-.002],[-.016,.045,.016,0,.002]],8,5);});jaw.visible=false;
@@ -140,10 +140,10 @@ export function person(opts={}){
  const head=joint(torso,0,.72,.023),jaw=headMesh(head,m,o),arms=[],legs=[];
  if(o.name==='Dona Amélia'||o.name==='Matinta')build(torso,m,b=>{b.rings([[.13,.287*w,.185,0,.005,.013],[.32,.295*w,.182],[.48,.265*w,.146],[.55,.15,.089]],12,8);for(let k=0;k<6;k++){const x=-.21+k*.084;b.lock(x,.14,.12,x*.06,-.075-(k%3)*.012,.008,.032,8);}});
  for(const s of [-1,1]){
-  const a=joint(torso,s*.222*w,.42,0);humanPart(a,m,.29,.105,.067,1);
+  const a=joint(torso,s*.222*w,.42,0);humanPart(a,m,.29,.105,.067,1);build(a,m,b=>b.rings([[-.276,.070,.061],[-.242,.077,.069]],8,1));
   const elbow=joint(a,0,-.265,0);humanPart(elbow,m,.275,.062,.035,5);
   const hand=joint(elbow,0,-.258,.009);
-  build(hand,m,b=>{b.rings([[-.09,.035,.017],[-.035,.043,.023],[.008,.029,.019]],6,5);for(let i=0;i<3;i++){const px=(i-1)*.022;b.wedge([px-.01,-.075,.012],[px+.01,-.075,.012],[px,-.132,.015],[px-.01,-.075,-.01],[px+.01,-.075,-.01],[px,-.132,-.003],5);}});
+  build(hand,m,b=>{b.rings([[-.09,.039,.021],[-.035,.045,.026],[.008,.030,.020]],8,5);for(let i=0;i<4;i++){const px=(i-1.5)*.019,end=-.118-(i===1||i===2?.017:0);b.wedge([px-.009,-.078,.015],[px+.009,-.078,.015],[px,end,.020],[px-.009,-.078,-.009],[px+.009,-.078,-.009],[px,end,.002],5);}b.wedge([s*.026,-.03,.012],[s*.042,-.04,.013],[s*.065,-.09,.036],[s*.026,-.03,-.008],[s*.042,-.04,-.008],[s*.065,-.09,.020],5);});
   arms.push({a,elbow,hand,s});
   const l=joint(hips,s*.105*w,-.02,0);humanPart(l,m,.43,.092,.059,dress?5:2);
   const knee=joint(l,0,-.43,0);humanPart(knee,m,.39,.059,.034,dress?5:2);
