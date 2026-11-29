@@ -250,13 +250,27 @@ function monsterModel(p){
  // Asymmetric, avian old woman: no giant generic skull, no cartoon eyes.
  const m=atlas({...defaults,name:'Matinta híbrida',skin:0xb59a8b,cloth:0x49372f,pants:0x75604b,hair:0xb7b4a8,shawl:0x843c36,feather:0x665c3f,old:true,monster:true,hairStyle:'long',eyeSep:12,eyeY:24});
  const root=joint(p),pelvis=joint(root,0,1.04,0),spine=joint(pelvis,0,.16,-.04);
+ // Continuous low-poly skin/cloth between articulated joints. A ring on the
+ // parent and one on the child are blended at the bend, rather than adding balls.
+ const seams=[];
+ function skinTube(parent,child,rows,n,tile,axis='y'){
+ const vertices=[],weights=[],builder=new Builder();
+ const rings=rows.map(([y,rx,rz,w,cx=0,cz=0])=>Array.from({length:n},(_,i)=>{const a=TAU*(i+.5)/n;const x=cx+Math.sin(a)*rx,z=cz+Math.cos(a)*rz;return {p:axis==='x'?[y,x,z]:[x,y,z],w};}));
+ for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){const k=(i+1)%n,A=rings[j][i],B=rings[j][k],C=rings[j+1][k],D=rings[j+1][i];const ids=[A,B,C,A,C,D];for(const q of ids){vertices.push(...q.p);weights.push(q.w);}builder.quad(A.p,B.p,C.p,D.p,tile,[[i/n,j/(rows.length-1)],[(i+1)/n,j/(rows.length-1)],[(i+1)/n,(j+1)/(rows.length-1)],[i/n,(j+1)/(rows.length-1)]]);}
+ const mesh=builder.mount(parent,m),attr=mesh.geometry.attributes.position;mesh.frustumCulled=false;const p0=new T.Vector3(),p1=new T.Vector3();
+ seams.push(()=>{child.updateMatrix();for(let i=0;i<weights.length;i++){const j=i*3,w=weights[i];p0.set(vertices[j],vertices[j+1],vertices[j+2]);p1.copy(p0).applyMatrix4(child.matrix);p0.add(child.position).lerp(p1,w);attr.setXYZ(i,p0.x,p0.y,p0.z);}attr.needsUpdate=true;mesh.geometry.computeVertexNormals();});
+ return mesh;
+ }
+ function cheekStrip(side){const b=new Builder(),pts=[[side*.071,-.060,.067],[side*.071,-.092,.104],[side*.047,-.025,.090],[side*.058,-.070,.076]];b.quad(...pts,5);const mesh=b.mount(head,m),attr=mesh.geometry.attributes.position,indices=[0,1,2,0,2,3],p=new T.Vector3();mesh.frustumCulled=false;seams.push(()=>{jaw.updateMatrix();for(let i=0;i<indices.length;i++){const k=indices[i];p.set(...pts[k]);if(k>=2)p.applyMatrix4(jaw.matrix);attr.setXYZ(i,p.x,p.y,p.z);}attr.needsUpdate=true;mesh.geometry.computeVertexNormals();});}
+ function updateSeams(){for(const fn of seams)fn();}
+
  const skirt=build(pelvis,m,b=>{b.rings([[-.66,.25,.17,0,-.10,.073],[-.42,.24,.18,0,-.06],[-.22,.23,.17],[-.06,.18,.145],[.13,.18,.125]],14,2);
  for(let i=0;i<10;i++){const a=i*TAU/10,x=Math.sin(a)*.31,z=Math.cos(a)*.23;b.lock(x*.74,-.47,z*.70,x*.16,-.27-(i%3)*.045,z*.10,.044,2);}
  for(let j=0;j<4;j++){let x=(j-1.5)*.075;b.lock(x,.05,.158,x*.18,-.57-(j%2)*.13,.045,.037,8);}for(let j=0;j<7;j++){const ang=j*TAU/7+.28,x=Math.sin(ang)*.225,z=Math.cos(ang)*.17;b.lock(x,-.12,z,x*.19,-.46-(j%3)*.09,z*.23,.032,j%3===0?8:2);}
  });
  build(spine,m,b=>{b.rings([[-.10,.18,.12],[.11,.205,.154,0,-.02],[.32,.27,.187,0,-.075],[.48,.25,.16,0,-.035],[.57,.14,.09,0,.035]],12,1);
  // Torn shawl, sculpted folds around neck, feathers gathered at the back.
- b.rings([[.19,.24,.19,0,-.053,.048],[.32,.32,.22,0,-.065],[.46,.32,.20,0,-.075],[.55,.16,.10,0,.02]],14,8);for(let i=0;i<10;i++){const a=.55+i*(TAU-1.10)/9,x=Math.sin(a)*.30,z=Math.cos(a)*.21-.07;b.plume([x,.33,z],[x*1.20,-.15-(i%3)*.07,z-.13],.083,9,.033);}
+ b.rings([[.08,.215,.175,0,-.045,.022],[.19,.255,.19,0,-.053,.020],[.32,.30,.205,0,-.065],[.46,.29,.18,0,-.075],[.55,.15,.105,0,.02]],14,8);for(let i=0;i<10;i++){const a=.55+i*(TAU-1.10)/9,x=Math.sin(a)*.30,z=Math.cos(a)*.21-.07;b.plume([x,.33,z],[x*1.20,-.15-(i%3)*.07,z-.13],.083,9,.033);}
  for(let i=0;i<12;i++){const a=(.22+i/11*(TAU-.44)),x=Math.sin(a)*.32,z=Math.cos(a)*.22-.045;b.lock(x,.19,z,x*.22,-.18-(i%4)*.028,z*.12,.060,8);}
  for(let i=0;i<11;i++){const a=1.18+i/10*(TAU-2.36),x=Math.sin(a)*.30,z=Math.cos(a)*.19-.08;b.lock(x,.38,z,x*.42,-.42-(i%3)*.05,z*.43,.060,9);}
  });
@@ -295,13 +309,17 @@ function monsterModel(p){
  const arms=[],legs=[],wings=[];
  for(const side of [-1,1]){
  const len=side===-1?.57:.50,fore=side===-1?.61:.54;
- const a=joint(spine,side*.247,.38,-.022);humanPart(a,m,len,.082,.044,5);
+ const a=joint(spine,side*.247,.38,-.022);
  build(a,m,b=>{b.rings([[-.15,.11,.088,0,-.015],[-.02,.12,.092,0,-.02],[.035,.083,.078]],8,8);for(let j=0;j<6;j++)b.lock((j-2.5)*.03,-.05-j*.021,-.058,side*.12,-.25-j*.021,-.055,.045,9);});
- const elbow=joint(a,0,-len+.014,0);humanPart(elbow,m,fore,.056,.028,5);
+ const elbow=joint(a,0,-len+.014,0);
+ skinTube(a,elbow,[[-fore,.030,.025,1],[-fore*.66,.039,.032,1],[-.14,.053,.044,1],[-.045,.047,.040,.85],[.025,.046,.040,.38],[.11,.051,.043,0],[len*.73,.077,.060,0],[len+.010,.072,.059,0]],8,5);
  const hand=joint(elbow,0,-fore+.014,.015),fingers=[];build(hand,m,b=>{b.rings([[-.105,.066,.031],[-.041,.071,.034],[.012,.036,.027]],8,5);b.wedge([side*.04,-.028,.012],[side*.065,-.036,.013],[side*.12,-.125,.060],[side*.04,-.028,-.014],[side*.065,-.036,-.014],[side*.12,-.125,.045],5);});
  for(let i=0;i<4;i++){const x=(i-1.5)*.033, digit=joint(hand,x,-.085,.004),len=.088+(i%2)*.017,tip=joint(digit,0,-len,0);build(digit,m,b=>{b.rings([[-len,.010,.011],[-len*.58,.014,.012],[0,.014,.014]],6,5);});build(tip,m,b=>{b.rings([[-.083,.008,.008,0,.018],[-.039,.010,.010,0,.008],[0,.012,.010]],6,5);b.wedge([-.008,-.074,.017],[.008,-.074,.017],[0,-.135,.055],[-.007,-.074,.007],[.007,-.074,.007],[0,-.135,.047],7);});fingers.push({digit,tip,i});}
+ skinTube(spine,a,[[-.17,.095,.080,1],[-.075,.115,.092,.85],[.015,.122,.102,.45],[.105,.115,.092,0,-side*.035,-.025]],10,8);
+ skinTube(elbow,hand,[[-.046,.054,.029,1],[-.003,.036,.027,.75],[.045,.031,.026,0]],8,5);
  arms.push({a,elbow,hand,side,fingers});
- const l=joint(pelvis,side*.115,-.02,0);humanPart(l,m,.43,.073,.046,5);const knee=joint(l,0,-.43,.025);humanPart(knee,m,.45,.046,.031,5);
+ const l=joint(pelvis,side*.115,-.02,0);const knee=joint(l,0,-.43,.025);
+ skinTube(l,knee,[[-.46,.044,.073,1,0,.042],[-.34,.034,.027,1],[-.12,.046,.036,1],[-.045,.047,.039,.85],[.045,.048,.041,.25],[.18,.063,.047,0],[.43,.071,.054,0]],8,5);
  build(knee,m,b=>{b.rings([[-.50,.065,.118,0,.055],[-.435,.046,.087,0,.045]],8,5);for(let j=0;j<3;j++){let x=(j-1)*.039;b.wedge([x-.017,-.465,.103],[x+.017,-.465,.103],[x,-.492,.21],[x-.017,-.48,.103],[x+.017,-.48,.103],[x,-.5,.20],7);}});legs.push({l,knee,side});
  }
  // Independent folded wings, two articulated segments per side.
@@ -311,8 +329,15 @@ function monsterModel(p){
  for(let row=0;row<3;row++)for(let i=0;i<6;i++){const x=side*(.04+i*.075),y=.07-row*.105;b.plume([x,y,-.015-row*.018],[x+side*(.10+i*.018),y-.27-row*.09,-.035-row*.018],.065-row*.007,row===0?11:(i+row)%3===0?15:9,.026);}
  });
  build(tip,m,b=>{for(let i=0;i<5;i++){const x=side*(.025+i*.08);b.plume([x,.055-i*.012,.023],[x+side*.14,-.12-i*.026,.026],.034,i%2?15:11,.014);}for(let i=0;i<9;i++){const x=side*(i*.055),y=.02-i*.020;b.plume([x,y,-.02],[x+side*(.43+i*.026),y-.63+i*.013-(i%3)*.027,-.06-i*.005],.077-i*.002,i%3===0?11:i%3===1?9:15,.025);}for(let i=0;i<7;i++)b.plume([side*i*.057,.06-i*.013,.008],[side*(.16+i*.07),-.25-i*.017,-.012],.054,i%2?11:9,.022);});
+ const dir=side;skinTube(spine,wing,[[dir*-.13,.11,.085,0],[0,.14,.092,.35],[dir*.12,.14,.075,.85],[dir*.27,.10,.050,1]],8,9,'x');
+ skinTube(wing,tip,[[dir*-.12,.10,.051,0],[0,.10,.050,.5],[dir*.14,.085,.037,1]],8,9,'x');
  wings.push({wing,tip,side});
  }
+ // Join the torso, collar, neck and skull with overlapping deformable surfaces.
+ skinTube(pelvis,spine,[[-.15,.177,.127,0],[-.045,.186,.132,.35],[.095,.207,.154,1]],12,1);
+ skinTube(spine,neck,[[-.13,.145,.114,0],[-.045,.115,.101,.35],[.095,.086,.075,1,0,.035]],10,5);
+ skinTube(neck,head,[[-.15,.068,.063,0,0,-.012],[-.085,.070,.065,.5,0,-.014],[-.020,.085,.077,1,0,-.018]],10,5);
+ for(const side of [-1,1])cheekStrip(side);
  function animate(t,mode='idle',progress=0){
  const run=mode==='chase',scare=mode==='scare',trans=mode==='transform',q=Math.floor(t*(run?18:12))/(run?18:12),stride=q*11;
  const twitch=Math.pow(Math.max(0,Math.sin(q*1.57+Math.sin(q*.51)*2)),16),breath=Math.sin(q*1.7),burst=trans?Math.sin(Math.PI*clamp(progress,0,1)):0;
@@ -351,7 +376,7 @@ function monsterModel(p){
  cloth(sec,.25+.70*launch,.24*(notice-launch),.25*swipe,.60*launch);
  }
  function pose(k){pelvis.position.y=k.height;pelvis.rotation.y=k.twist*.30;pelvis.rotation.z=k.twist*.18;spine.rotation.set(k.bend,k.twist*.6,k.twist+k.twitch);neck.rotation.x=-.22-k.pain*.28;neck.scale.y=1+k.stretch*.19;spine.scale.set(1+.09*k.stretch,1+.12*k.stretch,1-.06*k.stretch);head.rotation.set(k.headX,k.twitch,k.headZ+k.twitch);jaw.rotation.x=.03+k.voice*1.26;throat.visible=jaw.rotation.x>.29;for(const {a,elbow,hand,side,fingers} of arms){a.rotation.set(k.armX+k.twitch*side,0,side*k.armZ);elbow.rotation.x=k.elbowX;hand.rotation.x=k.pain*.45;for(const {digit,tip,i} of fingers){const curl=k.pain*(.72+.20*Math.sin(k.time*11+i*1.4))+k.twitch;digit.rotation.set(curl,0,(i-1.5)*(.04+.09*k.spread));tip.rotation.x=curl*.85;}}for(const {wing,tip,side} of wings){wing.rotation.set(-.12,side*(-.42+k.spread*.3),side*(-1.48+k.spread*1.70));tip.rotation.set(.12,side*(-.25+k.spread*.22),side*(-.40+k.spread*.40));}for(const {l,knee,side} of legs){l.rotation.x=-.38*k.pain+side*k.twist*.30;knee.rotation.x=.72*k.pain;l.rotation.z=side*.12*k.pain;}cloth(k.time,k.pain,k.lagBend,k.lagTwist,k.spread*k.pain);}
- return {root,head,animate,pose,attack};
+ return {root,head,animate(...args){animate(...args);updateSeams();},pose(k){pose(k);updateSeams();},attack(sec){attack(sec);updateSeams();}};
 }
 function birdModel(p){
  const m=atlas({...defaults,name:'Matinta ave',skin:0x6f6955,cloth:0x222723,hair:0x292b24,pants:0x252722,feather:0x544b39,shawl:0x34382c,monster:true});
