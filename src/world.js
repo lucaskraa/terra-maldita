@@ -160,7 +160,7 @@ export function createWorld(){
  const trunks=new T.InstancedMesh(trunkGeo,trunkMat,300),branches=new T.InstancedMesh(branchGeo,trunkMat,600),crowns=new T.InstancedMesh(crownGeo,crownMat,2700);
  const dummy=new T.Object3D(),color=new T.Color();let k=0,bi=0;
  for(let i=0;i<300;i++){
- let x,z;if(i<100){x=22+rand()*20;z=-100+rand()*156;}else if(i<205){z=-102+rand()*155;x=-23+rand()*5;if(z>8&&z<30)x=-16+rand()*3;else if(z>-35&&z<5)x=-21+rand()*5;}else if(i<260){x=-20+rand()*60;z=i<232?-56+rand()*8:33+rand()*12;}else{x=-103-rand()*21;z=-110+rand()*200;}
+ let x,z;if(i<100){x=22+rand()*20;z=-100+rand()*156;}else if(i<205){z=-102+rand()*155;x=-23+rand()*5;if(z>8&&z<30)x=-18.5+rand()*2;else if(z>-35&&z<5)x=-21+rand()*5;}else if(i<260){x=-20+rand()*60;z=i<232?-56+rand()*8:33+rand()*12;}else{x=-103-rand()*21;z=-110+rand()*200;}
  const h=3.5+rand()*9.2,thick=.65+rand()*1.45,tilt=(rand()-.5)*.22;
  dummy.position.set(x,h/2,z);dummy.scale.set(thick,h,thick);dummy.rotation.set(tilt,rand()*6.28,tilt*.6);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
  for(let j=0;j<2;j++){const ang=rand()*6.28,base=new T.Vector3(x,h*(.62+j*.12),z),end=base.clone().add(new T.Vector3(Math.cos(ang)*1.5,1.25,Math.sin(ang)*1.5)),dv=end.clone().sub(base);dummy.position.copy(base.add(end).multiplyScalar(.5));dummy.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dv.clone().normalize());dummy.scale.set(thick,dv.length(),thick);dummy.updateMatrix();branches.setMatrixAt(bi++,dummy.matrix);}
@@ -198,6 +198,12 @@ export function createWorld(){
  for(let i=0;i<9;i++){const x=-19+i*.62;box(g,plank,x,.075,23,.59,.15,2.55);for(const side of [-1,1])box(g,darkWood,x,.025,23+side*1.05,.59,.10,.10);}
  for(const x of [-20,-16,-12]){box(g,darkWood,x,.7,24.5,.15,1.4,.15);box(g,darkWood,x,.7,21.5,.15,1.4,.15);}
  for(let i=0;i<4;i++){const x=-16+(i%2)*.72,z=25+Math.floor(i/2)*.72;box(g,wood,x,.32,z,.65,.64,.65);for(const side of [-1,1])box(g,darkWood,x+side*.25,.34,z+.33,.07,.63,.025);}
+ // An open waterfront clearing and a small fishing deck reachable from the village.
+ box(g,pathMat,-17,.019,6,12,.025,2.5);for(let k=0;k<10;k++){const x=-23.5+k*.40;box(g,plank,x,.12,6,.38,.16,2.2);}
+ for(const x of [-23.5,-21.5])for(const z of [4.85,7.15])box(g,darkWood,x,.52,z,.13,1.04,.13);
+ for(const z of [4.85,7.15])box(g,darkWood,-22.5,.89,z,2.15,.09,.10);
+ const netCanvas=document.createElement('canvas');netCanvas.width=netCanvas.height=64;const nc=netCanvas.getContext('2d');nc.strokeStyle='#b2a387';nc.lineWidth=1.6;for(let k=-64;k<128;k+=9){nc.beginPath();nc.moveTo(k,0);nc.lineTo(k+64,64);nc.stroke();nc.beginPath();nc.moveTo(k,0);nc.lineTo(k-64,64);nc.stroke();}
+ const netTex=new T.CanvasTexture(netCanvas);const net=new T.Mesh(new T.PlaneGeometry(1.8,1.1),new T.MeshStandardMaterial({map:netTex,alphaTest:.35,side:T.DoubleSide,roughness:1}));net.position.set(-21.0,1.0,7.55);net.rotation.y=.1;g.add(net);
  const shelter=new T.Group();shelter.position.set(-8,0,23);g.add(shelter);
  for(const side of [-1,1])for(const depth of [-1,1])box(shelter,darkWood,side*1.35,1.25,depth*.85,.12,2.5,.12);
  const shelterRoof=box(shelter,roof,0,2.58,0,3.2,.12,2.4);shelterRoof.rotation.x=.13;
