@@ -1,13 +1,28 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const mat=(c)=>new T.MeshStandardMaterial({color:c,roughness:.92,flatShading:false});
-const sphere=new T.SphereGeometry(1,16,12), cube=new T.BoxGeometry(1,1,1);
+const mat=(c)=>new T.MeshStandardMaterial({color:c,roughness:.92,flatShading:true});
+const sphere=new T.SphereGeometry(1,10,7), cube=new T.BoxGeometry(1,1,1);
 const faceGeo=new T.LatheGeometry([new T.Vector2(0,-.20),new T.Vector2(.055,-.19),new T.Vector2(.10,-.145),new T.Vector2(.126,-.09),new T.Vector2(.141,-.025),new T.Vector2(.145,.045),new T.Vector2(.139,.105),new T.Vector2(.114,.16),new T.Vector2(.065,.19),new T.Vector2(0,.20)],24);
 const shirtGeo=new T.LatheGeometry([new T.Vector2(0,-.36),new T.Vector2(.20,-.36),new T.Vector2(.22,-.29),new T.Vector2(.205,-.16),new T.Vector2(.225,.05),new T.Vector2(.255,.23),new T.Vector2(.19,.31),new T.Vector2(.095,.36),new T.Vector2(0,.36)],16);
 function clothTex(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#b8b6ad';x.fillRect(0,0,128,128);for(let i=0;i<1400;i++){x.fillStyle=i%2?'#dedbd2':'#777970';x.globalAlpha=.16;x.fillRect((i*73)%128,(i*37)%128,1+(i%3),2);}x.globalAlpha=.14;for(let i=0;i<128;i+=3){x.fillStyle='#555';x.fillRect(i,0,1,128);}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
-const weave=clothTex();
+const weave=clothTex();weave.magFilter=T.NearestFilter;weave.minFilter=T.NearestMipmapNearestFilter;
+function portrait(skin,hair,old,gender){
+ const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const base=new T.Color(skin);const h=new T.Color(hair);
+ const shade=(m)=>'#'+base.clone().multiplyScalar(m).getHexString();
+ x.fillStyle=shade(1);x.fillRect(0,0,128,128);
+ const g=x.createRadialGradient(64,47,10,64,63,64);g.addColorStop(0,shade(1.14));g.addColorStop(.65,shade(.92));g.addColorStop(1,shade(.68));x.fillStyle=g;x.fillRect(0,0,128,128);
+ const poly=(points,color)=>{x.fillStyle=color;x.beginPath();points.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill();};
+ for(const side of [-1,1]){const a=64+side*23;poly([[a-15,48],[a+14,46],[a+16,66],[a-10,68]],shade(.71));poly([[a-12,53],[a+11,53],[a+7,60],[a-9,60]],'#c8bba4');x.fillStyle='#33342d';x.fillRect(a-3,53,7,7);poly([[a-15,48],[a+13,45],[a+12,49],[a-11,52]],'#'+h.clone().multiplyScalar(.55).getHexString());poly([[a-17,68],[a+9,68],[a+4,84]],shade(.88));}
+ poly([[62,52],[53,81],[63,85],[73,81],[67,53]],shade(1.16));poly([[64,55],[74,79],[68,84],[64,77]],shade(.68));x.fillStyle=shade(.52);x.fillRect(55,80,5,3);x.fillRect(69,80,5,3);
+ poly([[48,94],[62,91],[77,94],[66,98],[54,97]],'#59443a');poly([[49,99],[65,99],[75,96],[65,104]],shade(.86));
+ if(old){x.strokeStyle=shade(.70);x.lineWidth=1.3;for(let j=0;j<4;j++){x.beginPath();x.moveTo(38+j*3,28+j*4);x.quadraticCurveTo(65,25+j*5,91-j*3,29+j*4);x.stroke();}for(const side of [-1,1]){x.beginPath();x.moveTo(64+side*12,81);x.lineTo(64+side*21,96);x.stroke();}if(gender==='m'){for(let i=0;i<280;i++){x.fillStyle=i%3?'#66645a55':'#302e2955';x.fillRect(43+(i*29)%43,103+(i*17)%17,1,2);}}}
+ for(let i=0;i<1800;i++){x.fillStyle=i%2?'#00000009':'#ffffff10';x.fillRect(i*71%128,i*43%128,1,1);}
+ const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestMipmapNearestFilter;return tex;
+}
+function paintedFace(p,skin,hair,old,gender){const geo=faceGeo.clone(),pos=geo.attributes.position,uv=geo.attributes.uv;for(let i=0;i<pos.count;i++){const front=pos.getZ(i)>=-.025;uv.setXY(i,front?Math.max(.01,Math.min(.99,.5+pos.getX(i)/.31)):.04,front?Math.max(.01,Math.min(.99,.5+pos.getY(i)/.42)):.08);}uv.needsUpdate=true;const material=mat(0xffffff);material.map=portrait(skin,hair,old,gender);return mesh(p,geo,material,0,0,0,1,1,.9);}
+
 function mesh(p,g,m,x,y,z,sx=1,sy=1,sz=1){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o}
 function joint(p,x,y,z){const g=new T.Group();g.position.set(x,y,z);p.add(g);return g}
-function taper(p,m,a,b,r1,r2){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A);const o=new T.Mesh(new T.CylinderGeometry(r2,r1,d.length(),10),m);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());p.add(o);return o}
+function taper(p,m,a,b,r1,r2){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A);const o=new T.Mesh(new T.CylinderGeometry(r2,r1,d.length(),7),m);o.position.copy(A.add(B).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());p.add(o);return o}
 const black=mat(0x151919), featherDark=mat(0x292b29), featherGray=mat(0x3d3e38), claw=mat(0x827967), eyeWhite=mat(0xc0c2ad);
 const featherGeo=new T.BufferGeometry();featherGeo.setAttribute('position',new T.Float32BufferAttribute([0,0,0,-.09,-.28,.03,0,-1,0,0,0,0,0,-1,0,.075,-.3,-.03],3));featherGeo.computeVertexNormals();
 for(const m of [black,featherDark,featherGray])m.side=T.DoubleSide;
@@ -24,30 +39,12 @@ export function person({skin=0x9e7960,cloth=0x514b39,hair=0x37352d,old=false,gen
  if(gender==='f')mesh(hips,new T.CylinderGeometry(.23,.36,.83,12),C,0,-.36,0,1,1,.77);
  taper(torso,S,[0,.52,0],[0,.66,0],.09,.083);
  const head=joint(torso,0,.78,0);
- mesh(head,faceGeo,S,0,0,0,1,1,.9);
- const shadow=mat(new T.Color(skin).multiplyScalar(.72)),blush=mat(new T.Color(skin).multiplyScalar(.86));
- for(const side of [-1,1]){mesh(head,sphere,blush,side*.087,-.025,.085,.051,.044,.033);mesh(head,sphere,shadow,side*.050,.019,.112,.034,.022,.016);}
- mesh(head,sphere,S,0,-.139,.059,.076,.038,.058);
- mesh(head,sphere,H,0,.095,-.045,.15,.122,.139);
- for(let j=0;j<18;j++){let a=j/18*Math.PI*2;let r=.134;const q=taper(head,H,[Math.sin(a)*r,.10,Math.cos(a)*r-.03],[Math.sin(a)*r*1.05,.155,Math.cos(a)*r*.7-.04],.013,.006);}
- if(gender==='m'&&old){const beard=mat(new T.Color(hair).multiplyScalar(.7));mesh(head,sphere,beard,0,-.117,.08,.084,.052,.05);}
- if(gender==='f'&&!old){mesh(head,sphere,H,0,.005,-.147,.095,.09,.08);}
- for(let i=0;i<9;i++){const a=Math.PI*.15+i*Math.PI*.09;const h=taper(head,H,[Math.cos(a)*.135,.09,-.04-Math.sin(a)*.06],[Math.cos(a)*.16,old?-.29:-.07,-.065-Math.sin(a)*.09],.035,.012);h.rotation.z+=.05*Math.sin(i);}
- for(const s of [-1,1]){
- mesh(head,sphere,S,s*.145,-.015,0,.034,.064,.035);
- mesh(head,sphere,white,s*.053,.025,.122,.025,.009,.011);
- mesh(head,sphere,eye,s*.053,.025,.132,.010,.010,.005);
- mesh(head,sphere,white,s*.050,.029,.136,.003,.003,.002);
- taper(head,shadow,[s*.028,.035,.13],[s*.077,.034,.112],.005,.004);
- const brow=taper(head,H,[s*.026,.054,.124],[s*.08,.065,.105],.011,.009);
- if(old){taper(head,lip,[s*.028,-.014,.123],[s*.088,-.027,.109],.004,.003);taper(head,lip,[s*.04,-.048,.12],[s*.092,-.085,.093],.004,.003);}
- }
- mesh(head,sphere,S,0,-.009,.124,.025,.055,.033);
- mesh(head,sphere,S,0,-.044,.151,.027,.021,.023);
- for(const side of [-1,1]){mesh(head,sphere,S,side*.020,-.049,.143,.016,.013,.014);mesh(head,sphere,shadow,side*.018,-.056,.151,.008,.004,.004);}
- const mouthMesh=mesh(head,sphere,lip,0,-.094,.117,.034,.006,.012);
- mesh(head,sphere,blush,0,-.103,.116,.029,.007,.009);
- if(old){for(const sy of [.09,.112,.132])taper(head,shadow,[-.060,sy,.119],[.060,sy+.005,.119],.0025,.0025);}
+ paintedFace(head,skin,hair,old,gender);
+ mesh(head,sphere,H,0,.105,-.059,.146,.105,.136);
+ for(const side of [-1,1]){mesh(head,sphere,S,side*.141,-.015,-.004,.026,.05,.026);if(gender==='f')taper(head,H,[side*.13,.11,-.02],[side*.13,old?-.24:-.08,-.05],.032,.013);}
+ if(gender==='f'&&!old)mesh(head,sphere,H,0,.008,-.145,.085,.078,.071);
+ const nose=mesh(head,new T.ConeGeometry(.023,.056,4),S,0,-.023,.134);nose.rotation.x=Math.PI/2;
+ const mouthMesh=mesh(head,sphere,lip,0,-.094,.119,.028,.004,.005);
  const arms=[],legs=[];
  for(const s of [-1,1]){
  const a=joint(torso,s*.235,.46,0);const upper=taper(a,C,[0,0,0],[s*.05,-.29,0],.082,.067);
@@ -61,7 +58,7 @@ export function person({skin=0x9e7960,cloth=0x514b39,hair=0x37352d,old=false,gen
  mesh(knee,sphere,gender==='f'?S:sole,0,-.435,.065,.063,.043,.13);mesh(knee,cube,sole,0,-.47,.065,.12,.018,.23);legs.push({l,knee});
  }
  if(old){torso.rotation.x=.09;head.rotation.x=-.08;}
- return {root,hips,torso,head,arms,legs,body,speak(t){mouthMesh.scale.y=.006+.012*Math.abs(Math.sin(t*14));},animate(t,walk=0){mouthMesh.scale.y=.006;hips.position.y=.91+Math.sin(t*6)*.022*walk;head.rotation.y=Math.sin(t*.8)*.08;arms.forEach(({a,elbow},i)=>{a.rotation.x=Math.sin(t*6+i*Math.PI)*.32*walk+.025*Math.sin(t*1.7);elbow.rotation.x=-.12-.13*walk});legs.forEach(({l,knee},i)=>{l.rotation.x=Math.sin(t*6+i*Math.PI)*.34*walk;knee.rotation.x=Math.max(0,-Math.sin(t*6+i*Math.PI))*.4*walk;});}};
+ return {root,hips,torso,head,arms,legs,body,speak(t){mouthMesh.scale.y=.004+.009*Math.abs(Math.sin(t*14));},animate(t,walk=0){mouthMesh.scale.y=.004;hips.position.y=.91+Math.sin(t*6)*.022*walk;head.rotation.y=Math.sin(t*.8)*.08;arms.forEach(({a,elbow},i)=>{a.rotation.x=Math.sin(t*6+i*Math.PI)*.32*walk+.025*Math.sin(t*1.7);elbow.rotation.x=-.12-.13*walk});legs.forEach(({l,knee},i)=>{l.rotation.x=Math.sin(t*6+i*Math.PI)*.34*walk;knee.rotation.x=Math.max(0,-Math.sin(t*6+i*Math.PI))*.4*walk;});}};
 }
 function wing(p,s){const a=joint(p,s*.13,.09,0),b=joint(a,s*.62,0,0);
  taper(a,black,[0,0,0],[s*.62,0,.03],.09,.055);
@@ -75,17 +72,17 @@ export function matinta(){
  const shawl=mat(0x4b433a);const drape=new T.LatheGeometry([new T.Vector2(.33,-.80),new T.Vector2(.31,-.55),new T.Vector2(.27,-.25),new T.Vector2(.22,0)],24);
  const skirt=mesh(human.hips,drape,mat(0x35372f),0,-.02,0,1,1,.8);skirt.material.map=weave;
  const cape=mesh(human.torso,new T.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI*.65),shawl,0,.43,-.025,.28,.19,.17);cape.material.map=weave;
- const strandMat=mat(0x88857d);for(let i=0;i<26;i++){const a=Math.PI*.18+i/25*Math.PI*1.64;const x=Math.sin(a)*.135,z=-Math.cos(a)*.135-.045;const curve=new T.CatmullRomCurve3([new T.Vector3(x,.11,z),new T.Vector3(x*1.08,-.07,z-.03),new T.Vector3(x*1.19,-.27,z-.065),new T.Vector3(x*.92,-.43-(i%3)*.02,z-.085)]);human.head.add(new T.Mesh(new T.TubeGeometry(curve,7,.008+(i%3)*.002,4,false),strandMat));}
+ const strandMat=mat(0x88857d);for(let i=0;i<14;i++){const a=Math.PI*.18+i/25*Math.PI*1.64;const x=Math.sin(a)*.135,z=-Math.cos(a)*.135-.045;const curve=new T.CatmullRomCurve3([new T.Vector3(x,.11,z),new T.Vector3(x*1.08,-.07,z-.03),new T.Vector3(x*1.19,-.27,z-.065),new T.Vector3(x*.92,-.43-(i%3)*.02,z-.085)]);human.head.add(new T.Mesh(new T.TubeGeometry(curve,7,.008+(i%3)*.002,4,false),strandMat));}
  const emerging=human.arms.map(({a},i)=>{const q=joint(a,(i===0?-1:1)*.03,-.06,-.08);feathers(q,6,.52,.25);q.visible=false;return q;});
  const hybrid=new T.Group();root.add(hybrid);hybrid.visible=false;
  const skin=mat(0x776f61), dress=mat(0x272823),hair=mat(0x77756f),mouth=mat(0x151510);
- const trunk=joint(hybrid,0,1.48,0);trunk.rotation.x=.24;
+ const trunk=joint(hybrid,0,1.55,0);trunk.rotation.x=.24;
  mesh(trunk,shirtGeo,dress,0,.12,0,.93,1.63,.72);dress.map=weave;dress.needsUpdate=true;
  mesh(trunk,new T.CylinderGeometry(.2,.33,.72,9),dress,0,-.48,0,1,1,.8);
  for(let i=0;i<7;i++){const x=(i-3)*.065;taper(trunk,skin,[x,.53,-.10],[x,.41,-.25],.027,.013);}
  for(let j=0;j<5;j++){const row=joint(trunk,0,.44-j*.17,-.17);row.rotation.x=.2;feathers(row,11,.52,.62);} for(const side of [-1,1]){const shoulder=joint(trunk,side*.22,.45,-.05);shoulder.rotation.z=side*.55;feathers(shoulder,11,.66,.46);}
  const neck=joint(trunk,0,.57,.04);taper(neck,skin,[0,0,0],[0,.34,.19],.10,.065);
- const skull=joint(neck,0,.39,.21);mesh(skull,faceGeo,skin,0,0,0,1.04,1.15,1.05);
+ const skull=joint(neck,0,.39,.21);skull.scale.set(1.13,1.16,1.06);mesh(skull,faceGeo,skin,0,0,0,1.04,1.15,1.05);
  const hollow=mat(0x302d25),bone=mat(0xa29b83);
  for(const side of [-1,1]){
  mesh(skull,sphere,hollow,side*.095,-.034,.10,.048,.079,.034);
