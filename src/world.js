@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {person,matinta} from './characters.js?v=110';
+import {person,matinta} from './characters.js?v=111';
 let seed=321;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function texture(kind){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const colors={wood:['#85735c','#4e4438','#b4a084'],soil:['#746950','#92816a','#423f2e'],roof:['#797e70','#4e554b','#a1a497'],leaf:['#415c35','#344b2c','#718150']};const a=colors[kind];x.fillStyle=a[0];x.fillRect(0,0,128,128);for(let i=0;i<2800;i++){x.fillStyle=a[i%2+1];x.globalAlpha=.12+rand()*.2;x.fillRect(rand()*128,rand()*128,kind==='wood'?2+rand()*19:2+rand()*5,1+rand()*3);}x.globalAlpha=1;if(kind==='wood'||kind==='roof'){for(let i=0;i<128;i+=16){x.fillStyle=a[1];x.fillRect(0,i,128,1);}}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.NearestFilter;return t}
 function organicTexture(kind){
