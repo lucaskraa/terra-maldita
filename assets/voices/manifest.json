@@ -8,8 +8,8 @@
       "file": "v123-014.mp3",
       "scriptKey": "Protagonista|Uma mensagem nova... de onde será?",
       "scene": "prólogo",
-      "duration": null,
-      "sha256": null,
+      "duration": 2.24,
+      "sha256": "f63e2bc225f6466362d79b0811fb6c1a223c6778ac5aea151a88434a65f5422b",
       "version": "v123"
     },
     {
@@ -19,8 +19,8 @@
       "file": "v123-015.mp3",
       "scriptKey": "Protagonista|Matinta Pereira? Nunca ouvi essa história por aqui.",
       "scene": "prólogo",
-      "duration": null,
-      "sha256": null,
+      "duration": 2.960042,
+      "sha256": "e87abacb1242c3793ea3c7dd089595f4fbd89c6b83641e8fcc8f3980aeae1375",
       "version": "v123"
     },
     {
@@ -30,8 +30,8 @@
       "file": "v123-019.mp3",
       "scriptKey": "Protagonista|O tio dele sumiu? Que história é essa?",
       "scene": "prólogo",
-      "duration": null,
-      "sha256": null,
+      "duration": 2.0,
+      "sha256": "10085d3d54ad49ffbf0a537423a86ef49564af6da5d69ef4cdccd5f9a695e95e",
       "version": "v123"
     },
     {
@@ -41,8 +41,8 @@
       "file": "v123-016.mp3",
       "scriptKey": "Protagonista|Deixa eu pesquisar direito.",
       "scene": "prólogo",
-      "duration": null,
-      "sha256": null,
+      "duration": 2.32,
+      "sha256": "0b75e3b256b26b5796ad72a08d2899c7c15df6de9e3b6d89b92a2edb49cf0138",
       "version": "v123"
     },
     {
@@ -74,8 +74,8 @@
       "file": "v123-022.mp3",
       "scriptKey": "Protagonista|É a mesma coisa que aparece no vídeo. Isso não pode ser coincidência.",
       "scene": "prólogo",
-      "duration": null,
-      "sha256": null,
+      "duration": 2.88,
+      "sha256": "ada7f18dc9102e876ddf6f40276dc0b8c65c349ecb4ce740ac29f7327f0e9356",
       "version": "v123"
     },
     {
@@ -85,8 +85,8 @@
       "file": "v116-004.mp3",
       "scriptKey": "Protagonista|Vou falar com esse Raimundo. Preciso descobrir o que aconteceu com o tio dele.",
       "scene": "prólogo",
-      "duration": null,
-      "sha256": null,
+      "duration": 6.08,
+      "sha256": "dcbf0ab897ac2bea2aad0edf958bf688817de3c1cc82002a49ab58636b157503",
       "version": "v116"
     },
     {
@@ -96,8 +96,8 @@
       "file": "v123-017.mp3",
       "scriptKey": "Protagonista|Fala, pessoal. Vim ao Pará investigar uma história que um inscrito me mandou.",
       "scene": "barco",
-      "duration": null,
-      "sha256": null,
+      "duration": 4.4,
+      "sha256": "754be53b0052281b7a9fbfac57736e797951671b203b1045b121141fa9b93fb0",
       "version": "v123"
     },
     {
@@ -107,20 +107,20 @@
       "file": "v123-020.mp3",
       "scriptKey": "Protagonista|O sobrinho de Elias me mandou aquele vídeo. Quero ouvir o que o pessoal daqui tem pra contar.",
       "scene": "barco",
-      "duration": null,
-      "sha256": null,
+      "duration": 4.8,
+      "sha256": "57d9f86d2c979ebfc1e8fc6a1925782e35c5c775b0c0f2fce8e25c07541bef69",
       "version": "v123"
     },
     {
       "id": "boat_03",
       "character": "Raimundo",
       "text": "Tu veio de longe só pra procurar a Matinta?",
-      "file": "v123-010.mp3",
+      "file": "v124-010.mp3",
       "scriptKey": "Raimundo|Tu veio de longe só pra procurar a Matinta?",
       "scene": "barco",
-      "duration": null,
-      "sha256": null,
-      "version": "v123"
+      "duration": 3.28,
+      "sha256": "7ef1217ca9cac9c26a582fe0eae48f82ed26acefc7b28a742dba77da788192de",
+      "version": "v124"
     },
     {
       "id": "boat_04",
@@ -129,240 +129,240 @@
       "file": "v123-018.mp3",
       "scriptKey": "Protagonista|O senhor já ouviu falar dela?",
       "scene": "barco",
-      "duration": null,
-      "sha256": null,
+      "duration": 2.08,
+      "sha256": "f089cc0c003b93118953fdbc59f32268e6ae7fced21c57bde1cdda82d6c4a85f",
       "version": "v123"
     },
     {
       "id": "boat_05",
       "character": "Raimundo",
       "text": "Uma coisa é ouvir falar. Outra é escutar aquilo no escuro.",
-      "file": "v123-011.mp3",
+      "file": "v124-011.mp3",
       "scriptKey": "Raimundo|Ouvir falar é uma coisa. Ouvir ela é outra.",
       "scene": "barco",
-      "duration": null,
-      "sha256": null,
-      "version": "v123"
+      "duration": 4.64,
+      "sha256": "315361a8a60f10dd22f4e4c3d1537d566b0e3cc7c8c3f2393e773d2f7a22f159",
+      "version": "v124"
     },
     {
       "id": "boat_06",
       "character": "Raimundo",
       "text": "É ali, ó. Vou te deixar no trapiche.",
-      "file": "v123-012.mp3",
+      "file": "v124-012.mp3",
       "scriptKey": "Raimundo|É ali. Vou te deixar no trapiche.",
       "scene": "barco",
-      "duration": null,
-      "sha256": null,
-      "version": "v123"
+      "duration": 2.96,
+      "sha256": "55559e608850e0090eb7d2d71b58ae492d856e2aedc6ef9bfa13704a7e4dc46d",
+      "version": "v124"
     },
     {
       "id": "follow_lucia_01",
       "character": "Dona Lúcia",
       "text": "Tava. Ele pediu pra eu guardar a chave. De madrugada ouvi alguém batendo na madeira, mas não era a porta.",
-      "file": null,
+      "file": "v125-000.mp3",
       "scriptKey": "Dona Lúcia|Tava. Ele pediu pra eu guardar a chave. De madrugada ouvi alguém batendo na madeira, mas não era a porta.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 8.96,
+      "sha256": "98d384514067b0be99080246e4b76d8c8a966e5bfa44aa61debc3a4d75451bec",
+      "version": "v125"
     },
     {
       "id": "follow_antonio_01",
       "character": "Seu Antônio",
       "text": "Meu pai falava que o assobio longe era o pior. Naquela noite o Elias respondeu, achando que era um vizinho.",
-      "file": null,
+      "file": "v125-001.mp3",
       "scriptKey": "Seu Antônio|Meu pai falava que o assobio longe era o pior. Naquela noite o Elias respondeu, achando que era um vizinho.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 7.6,
+      "sha256": "8b378cb5945c6e38f5eedf97941d65e9eca64e59f586fe8b26cb0de0ca2e97c7",
+      "version": "v125"
     },
     {
       "id": "follow_celina_01",
       "character": "Dona Celina",
       "text": "A promessa é entre quem chama e quem responde. Elias achou que podia deixar pra depois. Desde então ninguém toca naquela xícara.",
-      "file": null,
+      "file": "v125-002.mp3",
       "scriptKey": "Dona Celina|A promessa é entre quem chama e quem responde. Elias achou que podia deixar pra depois. Desde então ninguém toca naquela xícara.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 9.2,
+      "sha256": "a29d0ab38eac4a2510c4652d1e6e13b1fd37ee3d820c02f228ac17010e443074",
+      "version": "v125"
     },
     {
       "id": "follow_marcos_01",
       "character": "Marcos",
       "text": "A Irene tem a fita. Eu escutei meu próprio nome nela, mas eu nem tava perto do rádio naquela hora.",
-      "file": null,
+      "file": "v125-003.mp3",
       "scriptKey": "Marcos|A Irene tem a fita. Eu escutei meu próprio nome nela, mas eu nem tava perto do rádio naquela hora.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 7.2,
+      "sha256": "558b2ac15f3091d3240495a272c1f38afc2306ded98ba2c701f562c3482da03e",
+      "version": "v125"
     },
     {
       "id": "follow_raimundo_01",
       "character": "Seu Raimundo",
       "text": "O motor já morreu perto daquela margem. Não é medo de escuro, rapaz. É medo de ouvir alguém chamando pelo meu nome.",
-      "file": null,
+      "file": "v125-004.mp3",
       "scriptKey": "Seu Raimundo|O motor já morreu perto daquela margem. Não é medo de escuro, rapaz. É medo de ouvir alguém chamando pelo meu nome.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 8.0,
+      "sha256": "2f280d43b02a7c3af144118d832a14d18c04e90e9798c8c2008933ee64d14b6e",
+      "version": "v125"
     },
     {
       "id": "follow_amelia_01",
       "character": "Dona Amélia",
       "text": "Ele veio me perguntar sobre a promessa. Eu falei pra cumprir antes do amanhecer. Ele riu. Depois disso, só ouvi o assobio.",
-      "file": null,
+      "file": "v125-005.mp3",
       "scriptKey": "Dona Amélia|Ele veio me perguntar sobre a promessa. Eu falei pra cumprir antes do amanhecer. Ele riu. Depois disso, só ouvi o assobio.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 10.64,
+      "sha256": "4a8f54d45b63d9daa91396c2ba0ac86cbb1fb3e1a7179861243c36984bf53390",
+      "version": "v125"
     },
     {
       "id": "follow_irene_01",
       "character": "Dona Irene",
       "text": "A voz do Elias falou meu nome. A fita parou, mas o rádio continuou ligado. Eu desliguei da tomada.",
-      "file": null,
+      "file": "v125-006.mp3",
       "scriptKey": "Dona Irene|A voz do Elias falou meu nome. A fita parou, mas o rádio continuou ligado. Eu desliguei da tomada.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 8.88,
+      "sha256": "37fabde663888d038e6f5fc42d83e41cfc9a98b5fa9eab6c57d9aec4190dd993",
+      "version": "v125"
     },
     {
       "id": "follow_joao_01",
       "character": "João",
       "text": "Nada. Eu apontei a lanterna pra água e ouvi o assobio atrás de mim. Voltei pra casa sem o peixe.",
-      "file": null,
+      "file": "v125-007.mp3",
       "scriptKey": "João|Nada. Eu apontei a lanterna pra água e ouvi o assobio atrás de mim. Voltei pra casa sem o peixe.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 8.32,
+      "sha256": "2abcf6bf16a21f776cafdd6d232403471de464ee2addbe571099c426f6144397",
+      "version": "v125"
     },
     {
       "id": "npc_lucia_01",
       "character": "Dona Lúcia",
       "text": "Pode ficar lá em casa. Só fecha a janela antes de escurecer, viu? Se ouvir alguém assobiando... deixa pra lá.",
-      "file": "v123-000.mp3",
+      "file": "v124-000.mp3",
       "scriptKey": "Dona Lúcia|Pode ficar na hospedagem. À noite, mantenha a janela fechada. Se escutar um assobio, não responda por brincadeira.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": "v123"
+      "duration": 9.36,
+      "sha256": "97a1225055a24c03112466ef40c4416c68484b4a2242b74e3b5782e62b0a7fe8",
+      "version": "v124"
     },
     {
       "id": "npc_antonio_01",
       "character": "Seu Antônio",
       "text": "Tinha um bicho no telhado. Quando eu olhei de novo, era uma mulher. Eu não tô inventando isso.",
-      "file": "v123-001.mp3",
+      "file": "v124-001.mp3",
       "scriptKey": "Seu Antônio|Vi uma ave no telhado. Quando olhei de novo, tinha uma mulher no chão. Não sei explicar.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": "v123"
+      "duration": 7.2,
+      "sha256": "c86fb2bc0c8bc771b469f35232529a6543f03659f21f25f64c2c118cb819322f",
+      "version": "v124"
     },
     {
       "id": "npc_celina_01",
       "character": "Dona Celina",
       "text": "Minha mãe oferecia fumo pra ela parar. Mas tinha que entregar no outro dia. Não era brincadeira.",
-      "file": "v123-002.mp3",
+      "file": "v124-002.mp3",
       "scriptKey": "Dona Celina|Quando ela assobia, alguns prometem uma oferenda para a manhã seguinte. Se prometer, cumpra.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": "v123"
+      "duration": 7.76,
+      "sha256": "c4b3da2ae52e3c4d5adb1ffd6605b475e5c7073b69bbb8e8d452905b887ae9da",
+      "version": "v124"
     },
     {
       "id": "npc_marcos_01",
       "character": "Marcos",
       "text": "Ah, deve ser um pássaro, né? Só que o rádio desligou sozinho. Aí eu já não sei.",
-      "file": "v123-003.mp3",
+      "file": "v124-003.mp3",
       "scriptKey": "Marcos|É só um pássaro, cara. Mas ontem o rádio desligou sozinho. Ninguém quer conversar sobre isso.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": "v123"
+      "duration": 7.28,
+      "sha256": "b9c31aff507dda340396c335475903392635e6a134a21156c62ce49f40033c1d",
+      "version": "v124"
     },
     {
       "id": "npc_raimundo_01",
       "character": "Seu Raimundo",
       "text": "O povo fala muita coisa. Mas ouvir aquilo de perto... é outra história. Amanhã eu volto.",
-      "file": "v123-004.mp3",
+      "file": "v124-004.mp3",
       "scriptKey": "Seu Raimundo|Ouvir falar é uma coisa. Ouvir ela é outra. Volto amanhã cedo.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": "v123"
+      "duration": 7.76,
+      "sha256": "b6cb9f26337e97e0efc2164f797b7c874c34aa13aa4ffaa54a55430e479ccafd",
+      "version": "v124"
     },
     {
       "id": "npc_amelia_01",
       "character": "Dona Amélia",
       "text": "Não promete nada que não possa dar. Vai embora, menino. Já tá ficando tarde.",
-      "file": "v123-005.mp3",
+      "file": "v124-005.mp3",
       "scriptKey": "Dona Amélia|Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": "v123"
+      "duration": 7.52,
+      "sha256": "f490fc5150687b9e77e1ee01b91404b843433ff2e49cfcb80b24c888c0efdfa9",
+      "version": "v124"
     },
     {
       "id": "npc_irene_01",
       "character": "Dona Irene",
       "text": "O rádio pegou uma voz depois das duas. Parecia o Elias, mas o Elias já tinha sumido.",
-      "file": "v123-006.mp3",
+      "file": "v124-006.mp3",
       "scriptKey": "Dona Irene|O rádio pegou uma voz depois das duas. Parecia o Elias, mas o Elias já tinha sumido.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": "v123"
+      "duration": 7.36,
+      "sha256": "4b872f9ac0310ba7a2f8b12257f60624b5e85caa901acf5a5a48f1341ce1e704",
+      "version": "v124"
     },
     {
       "id": "npc_joao_01",
       "character": "João",
       "text": "Escutei dois assobios. O primeiro vinha do rio. O outro, rapaz, veio debaixo do trapiche.",
-      "file": "v123-007.mp3",
+      "file": "v124-007.mp3",
       "scriptKey": "João|Escutei dois assobios. O primeiro vinha do rio. O outro, rapaz, veio debaixo do trapiche.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": "v123"
+      "duration": 9.04,
+      "sha256": "aad924f68dc27e7a4a133e71abba38fc887de35ff31b11e64ea24ffadf497551",
+      "version": "v124"
     },
     {
       "id": "event_01",
       "character": "Seu Raimundo",
       "text": "Amanhã cedo eu volto. Não vai responder aquele assobio, não.",
-      "file": "v123-013.mp3",
+      "file": "v124-013.mp3",
       "scriptKey": "Seu Raimundo|Volto amanhã cedo. Não invente de responder ao assobio.",
       "scene": "fala direta",
-      "duration": null,
-      "sha256": null,
-      "version": "v123"
+      "duration": 5.68,
+      "sha256": "50c6d013c8a5ebef8048ef5b637d4ea7cced45a7cbccf07b0d5ae4f659a470b9",
+      "version": "v124"
     },
     {
       "id": "event_02",
       "character": "Raimundo",
       "text": "Ei! Pro trapiche! Corre!",
-      "file": null,
+      "file": "v124-008.mp3",
       "scriptKey": "Raimundo|Ei! Pro trapiche! Corre!",
       "scene": "fala direta",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 3.44,
+      "sha256": "a785b590231775c8f4b989d38ba6cfa93093afe9626b512a8abd0eb77143574d",
+      "version": "v124"
     },
     {
       "id": "event_03",
       "character": "Raimundo",
       "text": "Não olha pra trás, rapaz!",
-      "file": "v123-009.mp3",
+      "file": "v124-009.mp3",
       "scriptKey": "Raimundo|Não olha pra trás, rapaz!",
       "scene": "fala direta",
-      "duration": null,
-      "sha256": null,
-      "version": "v123"
+      "duration": 2.72,
+      "sha256": "affb43b9bced6db0b657a22ecad1bea0127a9b87cf681a1623bcc27b2a86be35",
+      "version": "v124"
     },
     {
       "id": "event_04",
@@ -412,12 +412,12 @@
       "id": "night_choice_01",
       "character": "O assobio",
       "text": "Tem alguma coisa lá fora. Parece que tá esperando você responder.",
-      "file": "v112-022.mp3",
+      "file": "v124-025.mp3",
       "scriptKey": "O assobio|A voz parece esperar uma resposta. O que você faz?",
       "scene": "segunda noite",
-      "duration": null,
-      "sha256": null,
-      "version": "v112"
+      "duration": 6.08,
+      "sha256": "4ccfff1c60728a8ba75b44116ece96b4e780ae09817b4c16cb7971e08e29e72c",
+      "version": "v124"
     }
   ]
 }
