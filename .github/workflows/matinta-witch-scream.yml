@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
       - name: Obtain CC0 witch scream
         run: |
           python - <<'PY'
