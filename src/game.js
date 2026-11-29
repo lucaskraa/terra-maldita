@@ -237,7 +237,7 @@ function loop(){requestAnimationFrame(loop);const raw=clock.getDelta();if(testSt
 
  if(mode==='intro'){introLoop(dt);ui();if(mode==='intro'){intro.renderEvidence(renderer,elapsed);renderer.render(intro.scene,intro.camera);return;}}
  if(mode==='menu'){if(menuAudio){sound.update(dt,true);if(t>menuSoundAt){menuSoundAt=t+9+Math.random()*16;if(Math.random()<.65)sound.noise(.8+Math.random()*.5,.032,170+Math.random()*180,Math.random()*1.5-.75);else sound.tone({freq:62,end:48,duration:2.4,volume:.025,type:'sine',pan:0});}}const frame=Math.floor(t*30);if(frame===menuFrame)return;menuFrame=frame;titleScene.update(t,menuCam.aspect);renderer.render(titleScene.scene,menuCam);return;}
- w.animate(t,camera.position,mode==='play'&&!paused&&!dialog&&phase.startsWith('day'));if(mode==='travel'){travel(dt);w.syncWater?.();ui();}else if(mode==='arrival'){arrivalLoop(dt);ui();}else if(mode==='play')play(dt);else if(mode==='rest')restLoop(dt);else if(mode==='rescue')rescueLoop(dt);
+ w.animate(t,camera.position,mode==='play'&&!paused&&!dialog&&phase.startsWith('day'));if(mode==='travel'){travel(dt);w.syncWater?.();ui();}else if(mode==='arrival'){arrivalLoop(dt);ui();}else if(mode==='play')play(dt);else if(mode==='rest'){restLoop(dt);ui();}else if(mode==='rescue'){rescueLoop(dt);ui();}
  renderer.render(w.scene,camera);
 }
 const homeMarkup=$('card').innerHTML;
@@ -262,7 +262,7 @@ if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(lo
  prepare(){testStepping=true;voices.setEnabled(false);reset();hidePanel();mode='play';player.set(-11,1.65,18.1);interviews=new Set(['Dona Lúcia','Seu Antônio','Marcos']);setPhase('day1');},
  rest,step(seconds){for(let q=0;q<seconds;q+=.05){t+=.05;w.animate(t,camera.position,false);if(mode==='rest')restLoop(.05);else if(mode==='rescue')rescueLoop(.05);else if(mode==='play'&&!dialog)nightLogic(.05);}renderer.render(w.scene,camera);ui();},
  aim(){const e=events[phase]?.[manifest];if(!e)throw Error('no event');const q=t+.05,fly=e.form==='bird'&&phase==='night2',x=e.x+(fly?Math.cos(q*.48)*2.5:0),z=e.z+(fly?Math.sin(q*.48)*2.5:0),y=e.y+(fly?Math.sin(q*.75)*.65:0);entity.root.position.set(x,y,z);for(const [dx,dz] of [[0,7],[5,5],[-5,5],[7,0],[-7,0],[0,-7]]){player.set(e.x+dx,1.65,e.z+dz);if(w.blocked(player.x,player.z))continue;camera.position.copy(player);camera.lookAt(x,y+(e.form==='bird'?.9:1.45),z);camera.updateMatrixWorld(true);if(visible(e))return {visible:true,event:e.name};}return {visible:false,event:e.name};},
- capture(v){captureDown=v;},transformed(){transTime=10;},
+ release(){testStepping=false;},capture(v){captureDown=v;},transformed(){transTime=10;},
  day2(){secondTalk=true;clues.add('Rádio');clues.add('Capela');player.set(-11,1.65,18.1);},
  promise(){closeDialog();promised=true;offeringDelivered=true;},
  dock(){player.set(-22.5,1.65,23);camera.position.copy(player);},
