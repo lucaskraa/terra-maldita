@@ -23,18 +23,18 @@ export function createIntro(legend=LEGENDS.matinta){
  const digits=[];for(let i=0;i<4;i++){const root=new T.Group();root.position.set((i-1.5)*.030,.003,-.085-Math.sin(i/3*Math.PI)*.013);hand.add(root);const len=[.059,.071,.066,.051][i];segment(root,skin,[0,0,0],[0,0,-len*.58],.013,.011);
  const tip=new T.Group();tip.position.z=-len*.58;root.add(tip);segment(tip,skin,[0,0,0],[0,0,-len*.42],.011,.008);const n=box(nail,0,.009,-len*.30,.014,.003,.017,tip);digits.push({root,tip,len});}
  const thumb=new T.Group();thumb.position.set(-side*.052,-.007,-.015);thumb.rotation.y=-side*.66;hand.add(thumb);segment(thumb,skin,[0,0,0],[0,0,-.052],.016,.011);
- hands.push({side,arm,hand,digits,thumb});
+ hands.push({side,arm,hand,digits,thumb,lastX:side*.20,lastZ:-.92});
  }
- function typeHands(time,typing,typed,query){
+ function typeHands(time,typing,typed,query,stroke){
  for(const k of keys)k.position.y=.956;
- const active=typing&&typed>0?typed-1:-1,phase=time*11%1,press=Math.sin(Math.PI*phase)**2,ch=active>=0?query[active]||' ':'';
+ const active=typing&&typed>0?typed-1:-1,phase=stroke,press=Math.sin(Math.PI*phase)**2,ch=active>=0?(query[active]||' ').normalize('NFD').replace(/[\u0300-\u036f]/g,''):'';
  let keyIndex=-1;for(let r=0;r<rows.length;r++){const j=rows[r].indexOf(ch.toLowerCase());if(j>=0){keyIndex=r*13+(r===4?6:j);break;}}
  if(typing&&keyIndex>=0&&keys[keyIndex])keys[keyIndex].position.y=.956-.008*press;
- for(const {side,arm,hand,digits,thumb} of hands){
+ for(const h of hands){const {side,arm,hand,digits,thumb}=h;
  const use=typing&&keyIndex>=0&&((keyIndex%13<6)===(side<0)),kx=use?keys[keyIndex].position.x:side*.19,kz=use?keys[keyIndex].position.z:-1.11;
- const hx=side*.20+(kx-side*.20)*(use?.58:0)+Math.sin(time*1.6+side)*.008,hz=-.92+(kz+1.11)*(use?.62:0);
+ const tx=side*.20+(kx-side*.20)*(use?.75:0),tz=-.92+(kz+1.11)*(use?.82:0);h.lastX+=(tx-h.lastX)*.42;h.lastZ+=(tz-h.lastZ)*.42;const hx=h.lastX+Math.sin(time*1.6+side)*.005,hz=h.lastZ;
  hand.position.set(hx,1.001+(typing?.006*Math.sin(time*7+side):.006),hz);hand.rotation.set(.055,side*.10,side*.035);
- arm.position.set(side*.31,.89,-.40);arm.lookAt(hand.position);arm.rotateY(Math.PI);
+ arm.position.set(side*.31,.89,-.40);arm.lookAt(hand.position);arm.rotateY(Math.PI);arm.scale.z=arm.position.distanceTo(hand.position)/.49;
  for(let i=0;i<digits.length;i++){const {root,tip}=digits[i],finger=use&&i===((keyIndex%13)%4);root.rotation.x=finger?-press*.40:.10+Math.sin(time*3+i+side)*.055;tip.rotation.x=finger?-press*.48:.16;root.rotation.y=(i-1.5)*.025;}thumb.rotation.x=typing&&ch===' '?-.38*press:.10;
  }
  }
@@ -88,7 +88,7 @@ export function createIntro(legend=LEGENDS.matinta){
  tex.needsUpdate=true;
  }
  const reply='Valeu pelo toque! Me manda a localização.';
- function update(time){const stage=time<3?0:time<7?1:time<19?2:time<23?3:time<39?4:5;const typing=stage===3||(stage===2&&time>=13.2&&time<18.6),query=stage===2?reply:legend.query,typed=stage===2?Math.max(0,Math.min(reply.length,Math.floor((time-13.2)*9))):stage===3?Math.max(0,Math.min(legend.query.length,Math.floor((time-19)*11))):legend.query.length;draw(stage,typed);typeHands(time,typing,typed,query);const p=Math.min(1,time/5),fit=Math.max(.96,1.39/Math.max(.65,camera.aspect)),target=typing?1:0;keyboardView+=(target-keyboardView)*.075;camera.position.set(.10*(1-p)+Math.sin(time*.9)*.008,1.46-.05*p+.15*keyboardView,-.12+(.24+(fit-.96)*.76)*p+.10*keyboardView);camera.lookAt(0,1.30-.20*keyboardView,-1.27);}
+ function update(time){const stage=time<3?0:time<7?1:time<19?2:time<23?3:time<39?4:5;const typing=stage===3||(stage===2&&time>=13.2&&time<18.6),query=stage===2?reply:legend.query,typed=stage===2?Math.max(0,Math.min(reply.length,Math.floor((time-13.2)*9))):stage===3?Math.max(0,Math.min(legend.query.length,Math.floor((time-19)*11))):legend.query.length;draw(stage,typed);typeHands(time,typing,typed,query,Math.max(0,stage===2?(time-13.2)*9:(time-19)*11)%1);const p=Math.min(1,time/5),fit=Math.max(.96,1.39/Math.max(.65,camera.aspect)),target=typing?1:0;keyboardView+=(target-keyboardView)*.075;camera.position.set(.10*(1-p)+Math.sin(time*.9)*.008,1.46-.05*p+.15*keyboardView,-.12+(.24+(fit-.96)*.76)*p+.10*keyboardView);camera.lookAt(0,1.30-.20*keyboardView,-1.27);}
  let keyboardView=0;
  return {scene,camera,update};
 }
