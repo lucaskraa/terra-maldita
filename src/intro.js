@@ -1,6 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createEvidenceClip} from './evidence.js?v=114';
-export const LEGENDS={matinta:{name:'Matinta Pereira',region:'Pará · Amazônia',query:'matinta pereira lenda pará assobio',image:'https://upload.wikimedia.org/wikipedia/commons/d/d3/Matinta_Perera.png',credit:'Victor Maya · CC BY-SA 4.0',facts:['Em muitos causos do Pará, a Matinta é uma mulher que se transforma em ave.','Quem escuta seu assobio de madrugada diz que ela está por perto.','Há quem prometa fumo ou café para que o assobio pare.','Na manhã seguinte, uma mulher pode aparecer para cobrar o que foi prometido.']}};
+import {createEvidenceClip} from './evidence.js?v=115';
+export const LEGENDS={matinta:{name:'Matinta Pereira',region:'Pará · Amazônia',query:'matinta pereira lenda pará assobio',image:'https://upload.wikimedia.org/wikipedia/commons/d/d3/Matinta_Perera.png',credit:'Victor Maya · CC BY-SA 4.0',facts:['Em versões da tradição oral paraense, a Matinta assume forma humana ou de ave durante a noite.','Seu assobio noturno anuncia sua presença; a origem nem sempre é visível.','Em alguns relatos, oferece-se fumo ou café para que o assobio cesse.','Uma mulher pode cobrar a promessa na manhã seguinte.']}};
 export function createIntro(legend=LEGENDS.matinta){
  const scene=new T.Scene();scene.background=new T.Color(0x141c1c);scene.fog=new T.FogExp2(0x141c1c,.035);
  const camera=new T.PerspectiveCamera(48,1,.04,35);
@@ -35,10 +35,10 @@ export function createIntro(legend=LEGENDS.matinta){
  if(typing&&keyIndex>=0&&keys[keyIndex])keys[keyIndex].position.y=.956-.008*press;
  for(const h of hands){const {side,arm,hand,digits,thumb}=h;
  const use=typing&&keyIndex>=0&&((keyIndex%13<6)===(side<0)),kx=use?keys[keyIndex].position.x:side*.19,kz=use?keys[keyIndex].position.z:-1.11;
- const tx=side*.20+(kx-side*.20)*(use?.75:0),tz=-.92+(kz+1.11)*(use?.82:0);h.lastX+=(tx-h.lastX)*.42;h.lastZ+=(tz-h.lastZ)*.42;const hx=h.lastX+Math.sin(time*1.6+side)*.005,hz=h.lastZ;
+ const fingerIndex=(keyIndex%13)%4;const tx=use?kx-(fingerIndex-1.5)*.023:side*.19,tz=use?kz+.119:-.92;h.lastX+=(tx-h.lastX)*.68;h.lastZ+=(tz-h.lastZ)*.68;const hx=h.lastX+Math.sin(time*1.6+side)*.005,hz=h.lastZ;
  const rest=typing?0:.16;hand.position.set(hx,1.005+(typing?.003*Math.sin(time*7+side):0),hz+rest);hand.rotation.set(.055,side*.10,side*.035);
  arm.position.set(side*.31,.89,-.40);arm.lookAt(hand.position);arm.rotateY(Math.PI);arm.scale.z=arm.position.distanceTo(hand.position)/.49;
- for(let i=0;i<digits.length;i++){const {root,tip}=digits[i],finger=use&&i===((keyIndex%13)%4);root.rotation.x=finger?-press*.28:.16+Math.sin(time*3+i+side)*.035;tip.rotation.x=finger?-press*.30:.23;root.rotation.y=(i-1.5)*.025;}thumb.rotation.x=typing&&ch===' '?-.38*press:.10;
+ for(let i=0;i<digits.length;i++){const {root,tip}=digits[i],finger=use&&i===((keyIndex%13)%4);root.rotation.x=finger?press*.44:.16+Math.sin(time*3+i+side)*.035;tip.rotation.x=finger?press*.36:.23;root.rotation.y=(i-1.5)*.025;}thumb.rotation.x=typing&&ch===' '?-.38*press:.10;
  }
  }
  box(black,0,.942,-.79,.34,.012,.15);
@@ -53,7 +53,7 @@ export function createIntro(legend=LEGENDS.matinta){
  const light=new T.PointLight(0xabc5df,1.15,2.6,1.8);light.position.set(0,1.25,-1.05);scene.add(light);
  box(paper,-.94,.87,-.84,.44,.035,.34);box(fabric,-.94,.893,-.84,.40,.018,.30);
  for(let i=0;i<5;i++)box(paper,-.94,.905,-.95+i*.055,.29,.003,.009);
- box(black,1.02,.90,-1.18,.27,.13,.18);box(metal,1.04,.94,-1.07,.09,.06,.06);
+ // The camera on the desk becomes the camera carried out of the room.
  const mug=new T.Mesh(new T.CylinderGeometry(.075,.065,.14,16),material(0x9b8e72));mug.position.set(.84,.92,-.65);scene.add(mug);
  box(black,2.2,1.8,-2.66,1.4,1.25,.08);box(new T.MeshBasicMaterial({color:0x344b60}),2.2,1.8,-2.59,1.26,1.11,.01);
  box(wood,2.2,1.8,-2.55,.06,1.17,.04);box(wood,2.2,1.8,-2.55,1.3,.06,.04);
@@ -66,6 +66,12 @@ export function createIntro(legend=LEGENDS.matinta){
  box(wood,3.04,.62,-1.78,.95,1.23,.50);for(const y of [.25,.66,1.02]){box(wood,3.04,y,-1.52,.9,.05,.45);for(let j=0;j<5;j++)box(material([0x665741,0x40504b,0x493c37][j%3]),2.74+j*.13,y+.13,-1.48,.10,.22,.22);}
  const bag=new T.Group();bag.position.set(1.10,.86,-.80);scene.add(bag);const bagMat=painted('#393d35','cloth');box(bagMat,0,.13,0,.36,.27,.24,bag);box(black,0,.25,0,.37,.034,.25,bag);for(const side of [-1,1])box(black,side*.115,.14,.13,.035,.25,.03,bag);
  const recorder=new T.Group();recorder.position.set(.92,.92,-.52);scene.add(recorder);box(black,0,0,0,.16,.045,.085,recorder);box(material(0x526350),0,.024,-.012,.09,.003,.04,recorder);box(material(0x9b4138),.045,.027,.022,.016,.005,.016,recorder);
+ const camcorder=new T.Group();camcorder.position.set(1.0,.96,-1.17);scene.add(camcorder);
+ box(black,0,0,0,.24,.15,.32,camcorder);box(metal,-.075,.015,.01,.10,.125,.26,camcorder);
+ const lens=new T.Mesh(new T.CylinderGeometry(.073,.073,.09,12),black);lens.rotation.x=Math.PI/2;lens.position.set(0,0,-.18);camcorder.add(lens);
+ const glassLens=new T.Mesh(new T.CylinderGeometry(.053,.053,.008,12),material(0x40545c));glassLens.rotation.x=Math.PI/2;glassLens.position.set(0,0,-.23);camcorder.add(glassLens);
+ box(black,0,.12,.02,.12,.035,.23,camcorder);for(const z of [-.07,.11])box(black,0,.08,z,.055,.09,.045,camcorder);box(material(0x6b8179),-.126,.015,.04,.004,.073,.12,camcorder);box(material(0x9c4339),.085,.077,.085,.025,.009,.025,camcorder);
+ for(let j=0;j<3;j++){box(black,-.65+j*.13,.89,-.56,.11,.035,.075);box(metal,-.65+j*.13,.909,-.56,.07,.003,.04);}
  const flash=new T.PointLight(0xb5c6d5,0,4,2);flash.position.set(2.2,1.8,-2.5);scene.add(flash);
 
  // Interface e arte próprias, sem depender de marcas ou imagens externas.
@@ -100,7 +106,7 @@ export function createIntro(legend=LEGENDS.matinta){
  if(stage>=4){label('Resultados de pesquisa  ·  Tradição oral',32,220,16,'#737b75');const results=[['Arquivo de cultura popular','Matinta Pereira: o assobio da madrugada',legend.facts[0]+' '+legend.facts[1]],['Caderno de causos amazônicos','Por que ninguém responde ao assobio?',legend.facts[2]+' '+legend.facts[3]],['Relatos da região Norte','Comunidades ribeirinhas e suas histórias','Versões diferentes atravessam gerações. Relatos não são comprovação de eventos sobrenaturais.']];let y=259;for(const r of results){label(r[0],32,y,15,'#60746a');label(r[1],32,y+29,24,'#345d89',true);wrap(r[2],32,y+57,580,19);y+=116;}rect(651,210,344,395,'#e6e7df');ctx.drawImage(art,661,220,324,342);label('Matinta Pereira — arte fictícia',662,586,17,'#354138',true);}
  if(stage>=5){rect(30,608,961,26,'#345a45');label('Pesquisa salva · localização recebida pelo inscrito',45,627,15,'#fff',true);}
  }
- if(stage===6){rect(0,82,1024,558,'#171c1b');label('anexo_17-08-2014.avi',28,123,24,'#d9dcd2',true);rect(75,148,874,386,'#080c0b');ctx.save();ctx.beginPath();ctx.rect(75,148,874,386);ctx.clip();ctx.drawImage(art,310+Math.sin(typed*.27)*18,141+Math.sin(typed*.41)*7,392,414);if(typed>12&&typed<19){rect(80,246+(typed%4)*40,865,3,'rgba(180,205,176,.28)');rect(85,345,860,4,'rgba(10,15,13,.7)');}ctx.restore();rect(75,148,874,386,'rgba(3,7,6,.63)');for(let j=0;j<60;j++)rect(75,148+j*6,874,1,'rgba(170,190,170,.09)');label('CAM 02   02:13:'+String(8+Math.floor(typed/5)).padStart(2,'0'),96,180,20,'#c3c9b4');label('● REC',836,180,19,'#b44c41');rect(75,546,874,8,'#384740');rect(75,546,Math.min(874,typed*874/75),8,'#b7ba9b');label('Vídeo recebido · arquivo parcialmente corrompido',77,586,19,'#c7c9bb');label('“Não abre a porta.”',77,614,20,'#b2b5a8');}
+ if(stage===6){rect(0,82,1024,558,'#171c1b');label('anexo_17-08-2014.avi',28,123,24,'#d9dcd2',true);rect(75,148,874,386,'#080c0b');ctx.save();ctx.beginPath();ctx.rect(75,148,874,386);ctx.clip();ctx.drawImage(art,310+Math.sin(typed*.27)*18,141+Math.sin(typed*.41)*7,392,414);if(typed>12&&typed<19){rect(80,246+(typed%4)*40,865,3,'rgba(180,205,176,.28)');rect(85,345,860,4,'rgba(10,15,13,.7)');}ctx.restore();rect(75,148,874,386,'rgba(3,7,6,.63)');for(let j=0;j<60;j++)rect(75,148+j*6,874,1,'rgba(170,190,170,.09)');label('CAM 02   02:13:'+String(8+Math.floor(typed/5)).padStart(2,'0'),96,180,20,'#c3c9b4');label('● REC',836,180,19,'#b44c41');rect(75,546,874,8,'#384740');rect(75,546,Math.min(874,typed*874/75),8,'#b7ba9b');label('Vídeo recebido · arquivo parcialmente corrompido',77,586,19,'#c7c9bb');label('Último trecho recuperado · microfone saturado',77,614,20,'#b2b5a8');}
  if(stage===7){rect(0,82,1024,558,'#ddd9cc');label('CADERNO DE CAMPO',38,132,34,'#32382f',true);label('17 de agosto de 2014 / São Jerônimo, Pará',40,170,21,'#5b6253');const notes=['• Desaparecido: Elias, morador de São Jerônimo.','• Celular encontrado no quintal. Gravação às 02:13.','• A figura no vídeo parece mudar de forma.','• O assobio surge primeiro na mata, depois atrás da câmera.','• Procurar Raimundo. Não responder ao assobio.'];let y=223;for(const n of notes){y=wrap(n,45,y,875,24,'#333b32')+16;}label('Não publicar o endereço.',42,586,23,'#8a443c',true);}
  tex.needsUpdate=true;
  }
@@ -111,11 +117,12 @@ export function createIntro(legend=LEGENDS.matinta){
  const smooth=(a,b)=>{const p=Math.max(0,Math.min(1,(time-a)/(b-a)));return p*p*(3-2*p);};
  const approach=smooth(0,3),typingView=typing?1:0;keyboardView+=(typingView-keyboardView)*.11;
  const listen=smooth(32.2,32.8)*(1-smooth(33.2,34)),pack=smooth(55,57.5),reach=smooth(53,54.5),grab=smooth(57.5,58.4),stow=smooth(58.4,60.2);
+ const take=smooth(60.2,61.1),lift=smooth(61.1,62.6);camcorder.position.set(1.0-.60*lift,.96+.28*lift,-1.17+.67*lift);camcorder.rotation.set(-.12*lift,-.24*lift,0);camcorder.visible=time<62.8;
  const fit=Math.max(.96,1.39/Math.max(.65,camera.aspect));const watch=smooth(19,21)*(1-smooth(32.2,34));
  camera.position.set(.24*(1-approach)+Math.sin(time*.7)*.007+.18*pack,1.55-.12*approach+.12*keyboardView+.10*pack,.48-(.33-(fit-.96)*.60)*approach+.12*keyboardView+.22*pack-.30*watch);
- camera.lookAt(0+1.85*listen+.82*pack,1.29-.17*keyboardView+.37*listen-.34*pack,-1.30-1.15*listen+.45*pack);
+ camera.lookAt(0+1.85*listen+.82*pack+.12*take,1.29-.17*keyboardView+.37*listen-.34*pack,-1.30-1.15*listen+.45*pack);
  lid.rotation.x=-.10+pack*1.40;bag.rotation.y=.1;recorder.position.y=.92+.16*grab-.11*stow;recorder.position.x=.92+.17*stow;recorder.position.z=-.52-.28*stow;recorder.visible=stow<.98;
- light.intensity=1.15*(1-pack);flash.intensity=listen*.35;for(const h of hands){h.hand.visible=typing;h.arm.visible=typing;if(h.side===1&&time>=53&&time<60.4){h.hand.visible=h.arm.visible=true;const closing=time<57.5;if(closing){h.hand.position.set(.20+.04*reach,1.02+(.54-.39*pack)*reach,-.78-.49*reach+.32*pack);h.hand.rotation.set(.50-.28*pack,-.10,0);}else{h.hand.position.set(.92+.17*stow,1.00+.16*grab-.11*stow,-.46-.28*stow);h.hand.rotation.set(.18,-.24,0);}h.arm.position.set(.42,.90,-.37);h.arm.lookAt(h.hand.position);h.arm.rotateY(Math.PI);h.arm.scale.z=h.arm.position.distanceTo(h.hand.position)/.49;for(const d of h.digits){d.root.rotation.x=closing?.22:.36+.42*grab;d.tip.rotation.x=closing?.20:.48+.20*grab;}}}
+ light.intensity=1.15*(1-pack);flash.intensity=listen*.35;for(const h of hands){h.hand.visible=typing;h.arm.visible=typing;if(h.side===1&&time>=53&&time<60.4){h.hand.visible=h.arm.visible=true;const closing=time<57.5;if(closing){h.hand.position.set(.20+.04*reach,1.02+(.54-.39*pack)*reach,-.78-.49*reach+.32*pack);h.hand.rotation.set(.50-.28*pack,-.10,0);}else{h.hand.position.set(.92+.17*stow,1.00+.16*grab-.11*stow,-.46-.28*stow);h.hand.rotation.set(.18,-.24,0);}h.arm.position.set(.42,.90,-.37);h.arm.lookAt(h.hand.position);h.arm.rotateY(Math.PI);h.arm.scale.z=h.arm.position.distanceTo(h.hand.position)/.49;for(const d of h.digits){d.root.rotation.x=closing?.22:.36+.42*grab;d.tip.rotation.x=closing?.20:.48+.20*grab;}}if(h.side===1&&time>=60.2&&time<62.8){h.hand.visible=h.arm.visible=true;h.hand.position.set(.42+.65*take-.60*lift,.98+.28*lift,-.62-.43*take+.67*lift);h.hand.rotation.set(.20,-.40,0);h.arm.position.set(.42,.90,-.37);h.arm.lookAt(h.hand.position);h.arm.rotateY(Math.PI);h.arm.scale.z=h.arm.position.distanceTo(h.hand.position)/.49;for(const d of h.digits){d.root.rotation.x=.18+.7*take;d.tip.rotation.x=.18+.6*take;}}}
  }
  let keyboardView=0;
  return {scene,camera,update,renderEvidence(renderer,time){if(video.visible)clip.render(renderer,Math.max(0,time-19));}};
