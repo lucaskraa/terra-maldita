@@ -206,6 +206,7 @@ export function createWorld(){
  let isNight=false;
  function lighting(n){isNight=n;scene.background.set(n?0x121e25:0x91a8a8);scene.fog.color.copy(scene.background);scene.fog.density=n?.035:.015;hemi.intensity=n?.48:1.55;hemi.color.set(n?0x849db4:0xdde7c9);sun.intensity=n?.25:2.4;sun.color.set(n?0x8296bd:0xffe3ba);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?5.5:0;l.visible=false;});npcs.forEach(p=>p.root.visible=!n);}
  function blocked(x,z,r=.29){if(x< -24||x>25||z< -46||z>34)return true;return colliders.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)||doors.some(d=>!d.open&&Math.abs(x-d.x)<.58+r&&Math.abs(z-d.z)<.16+r);}
+ function syncWater(){waterUniforms.uBoat.value.set(boat.position.x,boat.position.z);waterUniforms.uHeading.value=boat.rotation.y;}
  function animate(t,viewer){waterUniforms.uTime.value=t;if(viewer&&isNight){const near=lights.map(l=>({l,d:l.getWorldPosition(new T.Vector3()).distanceToSquared(viewer)})).sort((a,b)=>a.d-b.d).slice(0,3).map(x=>x.l);lights.forEach(l=>l.visible=near.includes(l));}boatMotion+=(Math.min(1,Math.abs(boat.position.z-lastBoatZ)*16)-boatMotion)*.10;lastBoatZ=boat.position.z;waterUniforms.uBoat.value.set(boat.position.x,boat.position.z);waterUniforms.uHeading.value=boat.rotation.y;waterUniforms.uMoving.value=boatMotion;engine.rotation.y=Math.sin(t*.8)*.026;engine.rotation.z=Math.sin(t*24)*.006*boatMotion;ripples.visible=false;npcs.forEach((p,i)=>{if(p.root.visible)p.animate(t+i);});doors.forEach(d=>{d.root.rotation.y+=( (d.open?-Math.PI*.52:0)-d.root.rotation.y)*.13;});pilot.animate(t);pilot.hips.position.y=.94;pilot.torso.rotation.x=.13+.018*Math.sin(t*2.1);pilot.torso.rotation.z=.025*Math.sin(t*1.4);pilot.legs.forEach(({l,knee})=>{l.rotation.x=-Math.PI*.48;knee.rotation.x=Math.PI*.43;});pilot.arms.forEach(({a,elbow},i)=>{a.rotation.x=-.46+.035*Math.sin(t*2.3+i);a.rotation.z=(i===0?-.24:.13);elbow.rotation.x=-.82+.025*Math.sin(t*1.8+i);});pilot.head.rotation.y=.12+.23*Math.sin(t*.65);pilot.head.rotation.z=.035*Math.sin(t*1.4);}
  // Agrupa caixas estáticas por material: mantém portas e luzes móveis separadas.
  scene.updateMatrixWorld(true);
@@ -225,5 +226,5 @@ export function createWorld(){
    inst.instanceMatrix.needsUpdate=true;inst.computeBoundingSphere();scene.add(inst);merged+=list.length;
  }
  console.info('Terra Maldita: caixas estáticas agrupadas:',merged);
- return {scene,boat,pilot,npcs,entity,doors,lighting,blocked,animate};
+ return {scene,boat,pilot,npcs,entity,doors,lighting,blocked,animate,syncWater};
 }
