@@ -5,6 +5,7 @@ on:
     paths:
       - 'tools/voice_lines.json'
       - 'tools/generate_voices.py'
+      - 'src/voices.js'
       - '.github/workflows/generate-voices.yml'
 permissions:
   contents: write
@@ -14,7 +15,7 @@ concurrency:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,11 +26,18 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y espeak-ng ffmpeg
           python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install 'kokoro>=0.9.4,<1' soundfile numpy
+          python -m pip install 'kokoro==0.9.4' 'misaki[en]' soundfile numpy
       - name: Render dialogue
         env:
           OMP_NUM_THREADS: '2'
         run: python tools/generate_voices.py
+      - name: Validate dialogue pack
+        run: |
+          python -c "import json,pathlib; p=pathlib.Path('assets/voices'); d=json.loads((p/'index.json').read_text()); assert len(d)==23; assert all((p/v).stat().st_size>1000 for v in d.values())"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: terra-maldita-dublagem
+          path: assets/voices/
       - name: Commit compressed audio
         run: |
           git config user.name "github-actions[bot]"
@@ -37,5 +45,8 @@ jobs:
           git add assets/voices
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Generate episode neural voice assets"
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            if git push origin "HEAD:$GITHUB_REF_NAME"; then exit 0; fi
+          done
+          exit 1
