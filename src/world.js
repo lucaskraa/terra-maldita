@@ -15,11 +15,11 @@ export function createWorld(){
  const ground=box(g,grass,9,-.2,-8,72,.4,100);ground.material.map.repeat.set(12,12);
  const pathMat=soil.clone();pathMat.map=soil.map.clone();pathMat.map.repeat.set(2,12);pathMat.map.needsUpdate=true;
  box(g,pathMat,0,.015,-4,6,.035,77);box(g,soil,-12,.02,23,23,.04,4);box(g,soil,12,.018,-10,26,.04,3.5);box(g,soil,10,.018,-33,25,.04,3.5);
- const waterMat=new T.MeshStandardMaterial({color:0x586c62,roughness:.5,metalness:.12});const water=box(scene,waterMat,-58,-.39,-8,68,.1,160);
- const waveCanvas=document.createElement('canvas');waveCanvas.width=256;waveCanvas.height=128;const wx=waveCanvas.getContext('2d');wx.fillStyle='#67736a';wx.fillRect(0,0,256,128);for(let i=0;i<520;i++){wx.strokeStyle=i%3?'#7b8b80':'#4e6259';wx.globalAlpha=.2+rand()*.25;const x=rand()*256,y=rand()*128;wx.beginPath();wx.moveTo(x,y);wx.bezierCurveTo(x+8,y-2,x+17,y+3,x+30+rand()*35,y);wx.stroke();}const waveTex=new T.CanvasTexture(waveCanvas);waveTex.colorSpace=T.SRGBColorSpace;waveTex.wrapS=waveTex.wrapT=T.RepeatWrapping;waveTex.repeat.set(12,18);waterMat.map=waveTex;waterMat.needsUpdate=true;
+ const waterMat=new T.MeshStandardMaterial({color:0xb2a184,roughness:.34,metalness:.15});const water=box(scene,waterMat,-58,-.39,-8,68,.1,160);
+ const waveCanvas=document.createElement('canvas');waveCanvas.width=256;waveCanvas.height=128;const wx=waveCanvas.getContext('2d');wx.fillStyle='#85846c';wx.fillRect(0,0,256,128);for(let i=0;i<520;i++){wx.strokeStyle=i%3?'#aaab8e':'#5a675a';wx.globalAlpha=.2+rand()*.25;const x=rand()*256,y=rand()*128;wx.beginPath();wx.moveTo(x,y);wx.bezierCurveTo(x+8,y-2,x+17,y+3,x+30+rand()*35,y);wx.stroke();}const waveTex=new T.CanvasTexture(waveCanvas);waveTex.colorSpace=T.SRGBColorSpace;waveTex.wrapS=waveTex.wrapT=T.RepeatWrapping;waveTex.repeat.set(12,18);waterMat.map=waveTex;waterMat.bumpMap=waveTex;waterMat.bumpScale=.19;waterMat.needsUpdate=true;
  const bankMat=m(0x726650,texture('soil'));box(g,bankMat,-24.2,-.14,-7,1.6,.32,98);
 
- const ripples=new T.Group();scene.add(ripples);const rippleMat=new T.MeshBasicMaterial({color:0x99a99a,transparent:true,opacity:.19});
+ const ripples=new T.Group();scene.add(ripples);const rippleMat=new T.MeshBasicMaterial({color:0xb8b8a0,transparent:true,opacity:.16});
  for(let i=0;i<85;i++)box(ripples,rippleMat,-25-rand()*53,-.329,-80+rand()*150,1+rand()*4,.007,.022);
  function wall(p,x,z,w,d,y=1.47,h=2.7,mat=wood){box(p,mat,x,y,z,w,h,d);colliders.push({x:p.position.x+x,z:p.position.z+z,w,d});}
  function house(x,z,w,d,color,name){
@@ -59,14 +59,29 @@ export function createWorld(){
  const hullGeo=new T.ExtrudeGeometry(hull,{depth:.15,bevelEnabled:false});const hb=new T.Mesh(hullGeo,darkWood);hb.rotation.x=-Math.PI/2;boat.add(hb);
  for(const s of [-1,1]){box(boat,wood,s*.67,.28,-.1,.12,.5,4);const b=box(boat,wood,s*.38,.28,-2.03,.12,.5,1.2);b.rotation.y=s*.65;const f=box(boat,wood,s*.37,.28,1.96,.12,.5,1.3);f.rotation.y=-s*.6;}
  box(boat,wood,0,.34,-.4,1.37,.13,.55);box(boat,wood,0,.34,-1.65,1.3,.13,.45);box(boat,black,0,.41,2,.45,.5,.45);
- // Instanced vegetation along edges with a separate mesh per geometry.
- const trunkMat=m(0x574d38),leafMat=m(0x425934);const trunkGeo=new T.CylinderGeometry(.09,.18,1,6);
- const trunks=new T.InstancedMesh(trunkGeo,trunkMat,230),crowns=new T.InstancedMesh(leafGeo,leafMat,690);
- const dummy=new T.Object3D(),color=new T.Color();let k=0;
- for(let i=0;i<230;i++){let x,z;if(i<80){x=22+rand()*20;z=-53+rand()*91;}else if(i<150){x=-23+rand()*4;z=-54+rand()*69;}else{x=-20+rand()*60;z=i<195?-53+rand()*6:33+rand()*10;}const h=3+rand()*6;dummy.position.set(x,h/2,z);dummy.scale.set(1+rand(),h,1+rand());dummy.rotation.set(0,rand()*6,0);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
- for(let j=0;j<3;j++){dummy.position.set(x+(rand()-.5)*2,h-.4+j*.55,z+(rand()-.5)*2);dummy.scale.set(1.2+rand()*1.5,.9+rand()*1.2,1.4+rand());dummy.rotation.set(0,rand()*6,0);dummy.updateMatrix();crowns.setMatrixAt(k,dummy.matrix);color.setHSL(.25+rand()*.05,.24+rand()*.18,.27+rand()*.15);crowns.setColorAt(k++,color);}}
- scene.add(trunks,crowns);
- const bushes=new T.InstancedMesh(leafGeo,m(0x526440),160);for(let i=0;i<160;i++){let x=(rand()>.5?1:-1)*(16+rand()*5),z=-48+rand()*80;dummy.position.set(x,.3,z);dummy.scale.set(.3+rand()*.8,.3+rand()*.5,.4+rand()*.8);dummy.rotation.set(0,rand()*6,0);dummy.updateMatrix();bushes.setMatrixAt(i,dummy.matrix);}scene.add(bushes);
+ // Folhagem com silhuetas recortadas e distribuição irregular, em vez de copas cúbicas.
+ const leafCanvas=document.createElement('canvas');leafCanvas.width=leafCanvas.height=256;const lc=leafCanvas.getContext('2d');
+ for(let i=0;i<240;i++){let a=rand()*Math.PI*2,r=Math.sqrt(rand())*112,x=128+Math.cos(a)*r,y=128+Math.sin(a)*r*.8;lc.save();lc.translate(x,y);lc.rotate(a+rand()*1.2);lc.fillStyle=['#59743d','#779052','#3f592e','#8f9a58','#526c3c'][i%5];lc.beginPath();lc.moveTo(-12,0);lc.quadraticCurveTo(-1,-7,13,0);lc.quadraticCurveTo(0,7,-12,0);lc.fill();lc.restore();}
+ const leafTex=new T.CanvasTexture(leafCanvas);leafTex.colorSpace=T.SRGBColorSpace;leafTex.anisotropy=4;
+ const crownMat=new T.MeshStandardMaterial({map:leafTex,alphaTest:.42,side:T.DoubleSide,roughness:1,color:0xd0d6af});
+ const crownGeo=new T.PlaneGeometry(1,1),trunkMat=m(0x88745b,wood.map),trunkGeo=new T.CylinderGeometry(.085,.21,1,8),branchGeo=new T.CylinderGeometry(.035,.095,1,6);
+ const trunks=new T.InstancedMesh(trunkGeo,trunkMat,300),branches=new T.InstancedMesh(branchGeo,trunkMat,600),crowns=new T.InstancedMesh(crownGeo,crownMat,2700);
+ const dummy=new T.Object3D(),color=new T.Color();let k=0,bi=0;
+ for(let i=0;i<300;i++){
+ let x,z;if(i<100){x=22+rand()*20;z=-56+rand()*94;}else if(i<205){x=-23+rand()*5;z=-57+rand()*89;}else if(i<260){x=-20+rand()*60;z=i<232?-56+rand()*8:33+rand()*12;}else{x=-80-rand()*12;z=-85+rand()*160;}
+ const h=3.2+rand()*8.6,thick=.8+rand()*1.1,tilt=(rand()-.5)*.15;
+ dummy.position.set(x,h/2,z);dummy.scale.set(thick,h,thick);dummy.rotation.set(tilt,rand()*6.28,tilt*.6);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
+ for(let j=0;j<2;j++){const ang=rand()*6.28,base=new T.Vector3(x,h*(.62+j*.12),z),end=base.clone().add(new T.Vector3(Math.cos(ang)*1.5,1.25,Math.sin(ang)*1.5)),dv=end.clone().sub(base);dummy.position.copy(base.add(end).multiplyScalar(.5));dummy.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dv.clone().normalize());dummy.scale.set(thick,dv.length(),thick);dummy.updateMatrix();branches.setMatrixAt(bi++,dummy.matrix);}
+ const radius=2.2+rand()*2.3;
+ for(let j=0;j<9;j++){const az=j*2.399+rand()*.3;const r=j===0?0:radius*.3+rand()*radius*.35;dummy.position.set(x+Math.cos(az)*r,h-.4+rand()*1.5,z+Math.sin(az)*r);dummy.scale.set(radius*(.9+rand()*.4),radius*(.65+rand()*.25),1);dummy.rotation.set((rand()-.5)*1.6,az,rand()*.55-.275);dummy.updateMatrix();crowns.setMatrixAt(k,dummy.matrix);color.setHSL(.24+rand()*.045,.17+rand()*.22,.54+rand()*.26);crowns.setColorAt(k++,color);}
+ }
+ scene.add(trunks,branches,crowns);
+ const bushes=new T.InstancedMesh(crownGeo,crownMat,420);for(let i=0;i<420;i++){let x=(rand()>.5?1:-1)*(16+rand()*7),z=-50+rand()*82;dummy.position.set(x,.35+rand()*.7,z);dummy.scale.set(.8+rand()*1.2,.7+rand()*.8,1);dummy.rotation.set(rand()*.8,rand()*6.28,rand()*.5);dummy.updateMatrix();bushes.setMatrixAt(i,dummy.matrix);}scene.add(bushes);
+ // Gramíneas e samambaias recortadas, com variação de altura nas margens das trilhas.
+ const gc=document.createElement('canvas');gc.width=gc.height=128;const gx=gc.getContext('2d');for(let i=0;i<30;i++){const x=64+(rand()-.5)*48,tip=64+(rand()-.5)*117,y=8+rand()*75;gx.fillStyle=['#64734a','#88905d','#405737'][i%3];gx.beginPath();gx.moveTo(x-2,128);gx.quadraticCurveTo(x,y+30,tip,y);gx.quadraticCurveTo(x+5,y+40,x+2,128);gx.fill();}const gt=new T.CanvasTexture(gc);gt.colorSpace=T.SRGBColorSpace;const gm=new T.MeshStandardMaterial({map:gt,alphaTest:.4,side:T.DoubleSide,roughness:1});
+ const weeds=new T.InstancedMesh(crownGeo,gm,600);for(let i=0;i<600;i++){let z=-47+rand()*79,x=(rand()>.5?1:-1)*(3.3+rand()*18);if(i%3===0)x=-22+rand()*3;dummy.position.set(x,.16+rand()*.14,z);dummy.scale.set(.35+rand()*.8,.3+rand()*.55,1);dummy.rotation.set(0,rand()*6.28,0);dummy.updateMatrix();weeds.setMatrixAt(i,dummy.matrix);}scene.add(weeds);
+ // Margem oposta, sem expor o fim do rio durante a viagem.
+ box(scene,m(0x526246,texture('soil')),-92,-.23,-5,24,.42,170);
  for(let i=0;i<12;i++){let x=(i%2?-1:1)*4.4,z=25-i*5.4;box(g,darkWood,x,.8,z,.11,1.6,.11);box(g,wood,x,.65,z-1.4,.07,.12,2.5);}
  const palmLeaf=m(0x49603d);const palmMat=m(0x6d654a);for(const [px,pz] of [[-17,12],[-16,-13],[18,15],[18,-18],[-18,-34],[17,-39]]){cylinder(g,palmMat,px,3.2,pz,.105,.19,6.4,9);for(let j=0;j<9;j++){const a=j*Math.PI*2/9;const leaf=ell(g,palmLeaf,px+Math.sin(a)*1.1,6.25,pz+Math.cos(a)*1.1,.28,.09,1.65);leaf.rotation.y=a;leaf.rotation.x=.24;}}
  const barrel=m(0x6c6658);for(const [x,z] of [[-16,18],[-7,-1],[7,16],[15,-4],[-8,-20]]){cylinder(g,barrel,x,.45,z,.32,.34,.9,12);for(const y of [.2,.65])cylinder(g,black,x,y,z,.348,.348,.065,12);}
@@ -79,11 +94,13 @@ export function createWorld(){
  ['Seu Raimundo',-15.5,23,{old:true,cloth:0x617b76,hair:0x5c5749},'Ouvir falar é uma coisa. Ouvir ela é outra. Volto amanhã cedo.'],
  ['Dona Amélia',8,-22,{old:true,gender:'f',cloth:0x403c34,hair:0xa39f96},'Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer.']
  ];const npcs=npcData.map(([name,x,z,opts,line])=>{const p=person(opts);p.root.position.set(x,0,z);scene.add(p.root);const cv=document.createElement('canvas');cv.width=384;cv.height=80;const cx=cv.getContext('2d');cx.fillStyle='rgba(17,24,20,.82)';cx.fillRect(5,8,374,64);cx.fillStyle='#e8e1cd';cx.font='bold 27px Arial';cx.textAlign='center';cx.fillText(name,192,49);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const marker=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:true}));marker.position.y=2.12;marker.scale.set(2,.42,1);p.root.add(marker);return {...p,name,line,x,z,marker};});
- const pilot=person({old:true,cloth:0x617b76,hair:0x5c5749});pilot.root.position.set(0,.16,1.45);pilot.root.rotation.y=Math.PI;boat.add(pilot.root);
+ const pilot=person({old:true,cloth:0x617b76,hair:0x5c5749});pilot.root.position.set(0,-.50,-1.55);pilot.root.rotation.y=0;boat.add(pilot.root);
+ box(boat,wood,0,.36,-1.55,1.3,.13,.62);
+ const cap=m(0x6e6853);const hat=new T.Group();hat.position.y=.15;pilot.head.add(hat);cylinder(hat,cap,0,.01,0,.158,.176,.10,16);box(hat,cap,0,-.035,.12,.28,.025,.21);
  const entity=matinta();scene.add(entity.root);entity.root.visible=false;
- function lighting(n){scene.background.set(n?0x121e25:0xadc1c1);scene.fog.color.copy(scene.background);scene.fog.density=n?.042:.021;hemi.intensity=n?.48:1.55;hemi.color.set(n?0x849db4:0xdde7c9);sun.intensity=n?.25:2.4;sun.color.set(n?0x8296bd:0xffe3ba);lights.forEach(l=>l.intensity=n?8:0);npcs.forEach(p=>p.root.visible=!n);}
+ function lighting(n){scene.background.set(n?0x121e25:0xadc1c1);scene.fog.color.copy(scene.background);scene.fog.density=n?.035:.015;hemi.intensity=n?.48:1.55;hemi.color.set(n?0x849db4:0xdde7c9);sun.intensity=n?.25:2.4;sun.color.set(n?0x8296bd:0xffe3ba);lights.forEach(l=>l.intensity=n?8:0);npcs.forEach(p=>p.root.visible=!n);}
  function blocked(x,z,r=.29){if(x< -24||x>25||z< -46||z>34)return true;return colliders.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)||doors.some(d=>!d.open&&Math.abs(x-d.x)<.58+r&&Math.abs(z-d.z)<.16+r);}
- function animate(t){waveTex.offset.x=t*.007;waveTex.offset.y=t*.004;ripples.position.z=Math.sin(t*.4)*.35;waterMat.roughness=.5+Math.sin(t*.4)*.04;npcs.forEach((p,i)=>p.animate(t+i));doors.forEach(d=>{d.root.rotation.y+=( (d.open?-Math.PI*.52:0)-d.root.rotation.y)*.13;});pilot.animate(t);}
+ function animate(t){waveTex.offset.x=t*.007;waveTex.offset.y=t*.004;ripples.position.z=Math.sin(t*.4)*.35;waterMat.roughness=.5+Math.sin(t*.4)*.04;npcs.forEach((p,i)=>p.animate(t+i));doors.forEach(d=>{d.root.rotation.y+=( (d.open?-Math.PI*.52:0)-d.root.rotation.y)*.13;});pilot.animate(t);pilot.hips.position.y=.91;pilot.torso.rotation.x=.10;pilot.legs.forEach(({l,knee})=>{l.rotation.x=-Math.PI*.48;knee.rotation.x=Math.PI*.48;});pilot.arms.forEach(({a,elbow},i)=>{a.rotation.x=-.30;elbow.rotation.x=-.8;});pilot.head.rotation.y=.22*Math.sin(t*.65);}
  // Agrupa caixas estáticas por material: mantém portas e luzes móveis separadas.
  scene.updateMatrixWorld(true);
  const staticBatches=new Map(), movable=new Set(doors.map(d=>d.root));
