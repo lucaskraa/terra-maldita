@@ -1,12 +1,12 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createWorld} from './world.js?v=040';
-import {matinta} from './characters.js?v=040';
-import {Sound} from './audio.js?v=040';
-import {createIntro} from './intro.js?v=040';
-import {Voices} from './voices.js?v=040';
+import {createWorld} from './world.js?v=050';
+import {matinta} from './characters.js?v=050';
+import {Sound} from './audio.js?v=050';
+import {createIntro} from './intro.js?v=050';
+import {Voices} from './voices.js?v=050';
 const $=id=>document.getElementById(id),renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('stage').appendChild(renderer.domElement);
-const camera=new T.PerspectiveCamera(68,1,.07,105);camera.rotation.order='YXZ';const w=createWorld(),sound=new Sound(),voices=new Voices(),clock=new T.Clock();
+const camera=new T.PerspectiveCamera(68,1,.07,260);camera.rotation.order='YXZ';const w=createWorld(),sound=new Sound(),voices=new Voices(),clock=new T.Clock();
 w.scene.add(camera);const torch=new T.SpotLight(0xffefce,0,24,Math.PI/6,.52,1.5);torch.position.set(.12,-.12,0);torch.target.position.set(0,0,-1);camera.add(torch,torch.target);
 const nvLight=new T.SpotLight(0xb2f4ae,0,36,Math.PI/4,.65,1.45);nvLight.target.position.set(0,0,-1);camera.add(nvLight,nvLight.target);
 const labScene=new T.Scene();labScene.background=new T.Color(0x202822);labScene.add(new T.HemisphereLight(0xe2e7d4,0x343c31,2.1));const key=new T.DirectionalLight(0xffe3c9,3);key.position.set(3,5,4);labScene.add(key);const rim=new T.DirectionalLight(0x8caec7,2);rim.position.set(-3,2,-4);labScene.add(rim);const stand=new T.Mesh(new T.CylinderGeometry(1.7,1.8,.2,48),new T.MeshStandardMaterial({color:0x4c5247,roughness:1}));stand.position.y=-.1;labScene.add(stand);const model=matinta();labScene.add(model.root);const labCam=new T.PerspectiveCamera(40,1,.1,40);
@@ -14,7 +14,7 @@ const intro=createIntro();const scareModel=matinta();scareModel.setForm('hybrid'
 let mode='menu',phase='day1',yaw=-Math.PI/2,pitch=0,elapsed=0,t=0,paused=false,dialog=false,raised=false,record=false,nv=false,flash=false,battery=100,zoom=1,evidence=[],interviews=new Set(),secondTalk=false,manifest=0,transTime=-1,hold=0,chaseTime=0,recordTime=0,foot=0,whistleTime=0,travelMotor=0,subtitleUntil=0,labForm='human',labStart=0,labAngle=0,labAuto=true,promised=false,muted=false;
 let player=new T.Vector3(-19,1.65,23);const keys=new Set();const lodge={x:-11,z:18};const entity=w.entity;
 const events={night1:[{x:4.4,z:3.4,y:1.6,form:'bird',name:'Ave sobre a cerca',hint:'Vá pela trilha central até o assobio, próximo à cerca.'}],night2:[{x:10,z:-20,y:0,form:'human',name:'Transformação da Matinta',hint:'Procure a mulher perto da casa de Dona Amélia.'},{x:-3,z:-34,y:2.8,form:'bird',name:'Voo da entidade',hint:'O assobio vem da capela, no fim da trilha.'}]};
-function resize(){const a=innerWidth/innerHeight;camera.aspect=a;camera.updateProjectionMatrix();labCam.aspect=a;labCam.updateProjectionMatrix();intro.camera.aspect=a;intro.camera.updateProjectionMatrix();const scale=Math.min(1,760/innerHeight);renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale),false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';}
+function resize(){const a=innerWidth/innerHeight;camera.aspect=a;camera.updateProjectionMatrix();labCam.aspect=a;labCam.updateProjectionMatrix();intro.camera.aspect=a;intro.camera.updateProjectionMatrix();const scale=Math.min(1,640/innerHeight);renderer.setSize(Math.round(innerWidth*scale),Math.round(innerHeight*scale),false);renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';}
 addEventListener('resize',resize);resize();
 function setGoal(s){$('goal').textContent=s;}
 function say(s,seconds=4){$('caption').textContent=s;subtitleUntil=t+seconds;}
@@ -24,7 +24,7 @@ function lock(){if(matchMedia('(pointer:fine)').matches&&renderer.domElement.req
 function unlock(){if(document.pointerLockElement)document.exitPointerLock();}
 function initAudio(){sound.start().catch(console.warn);}
 function hidePanel(){ $('panel').classList.add('hidden');}
-function showPanel(html){$('card').innerHTML=html;$('panel').classList.remove('hidden');}
+function showPanel(html){$('panel').classList.remove('main-menu');$('card').innerHTML=html;$('panel').classList.remove('hidden');}
 const title='<div class="kicker">TERRA MALDITA / EP. 01</div>';
 function actionButton(id,fn){$(id).onclick=fn;}
 function ui(){ $('hud').classList.toggle('active',mode==='play'||mode==='travel'||mode==='intro');$('touch').classList.toggle('active',mode==='play'&&!paused&&!dialog);$('camera').classList.toggle('on',mode==='play'||mode==='travel');$('noise').classList.toggle('on',mode==='play'||mode==='travel');$('rec').textContent=record||mode==='travel'?'● REC':'● STBY';$('rec').style.color=record||mode==='travel'?'#ea6b59':'#dce6d0';const s=Math.floor(recordTime);$('timecode').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('battery').textContent=(nv?'NIGHT VISION · ':'')+'BAT '+Math.ceil(battery)+'% · '+zoom.toFixed(1)+'x';$('evidence').textContent='ARQUIVOS '+evidence.length+'/3';$('hud').classList.toggle('night',phase.startsWith('night')&&mode==='play');$('hud').classList.toggle('intro',mode==='intro');$('hud').classList.toggle('travel',mode==='travel');$('noise').classList.toggle('distorted',scareTime>0);$('stage').classList.toggle('scaring',scareTime>0);$('stage').classList.toggle('nightvision',nv&&mode==='play');}
@@ -35,7 +35,7 @@ function cinematic(lines){let i=-1;for(let j=0;j<lines.length;j++)if(elapsed>=li
 function introLoop(dt){elapsed+=dt;intro.update(elapsed);if(elapsed>=3&&elapsed-dt<3)sound.tone({freq:840,end:1100,duration:.22,volume:.065});if(elapsed>=19&&elapsed<23&&Math.floor(elapsed*8)!==Math.floor((elapsed-dt)*8))sound.noise(.06,.05,1600);
  $('caption').textContent=cinematic([[0,'Curitiba, 2014. 23:18.'],[3,'Uma mensagem nova... de onde será?','Protagonista'],[7,'Matinta Pereira? Nunca ouvi essa história por aqui.','Protagonista'],[19,'Deixa eu pesquisar direito.','Protagonista'],[24,'Uma mulher que se transforma em ave. O assobio anuncia a chegada dela.','Protagonista'],[32,'Quem promete uma oferenda precisa cumprir no dia seguinte.','Protagonista'],[39,'É no Pará. Vou pegar o barco e conversar com os moradores.','Protagonista']]);
  $('prompt').textContent='ENTER / ESC · pular abertura';if(elapsed>=46)beginTravel();}
-function arrive(){voices.stop();keys.clear();camReady=false;mode='play';phase='day1';player.set(-19,1.65,23);yaw=-Math.PI/2;pitch=0;w.boat.position.set(-26.4,-.15,23);w.boat.rotation.set(0,0,0);raised=record=true;setPhase('day1');say('Seu Raimundo: Volto amanhã cedo. Não invente de responder ao assobio. | WASD · mouse · E interagir',8);voices.say('Seu Raimundo','Volto amanhã cedo. Não invente de responder ao assobio.');lock();}
+function arrive(){voices.stop();keys.clear();camReady=false;mode='play';phase='day1';player.set(-19,1.65,23);yaw=-Math.PI/2;pitch=0;camera.position.copy(player);camera.rotation.set(0,yaw,0,'YXZ');w.boat.position.set(-26.4,-.15,23);w.boat.rotation.set(0,0,0);raised=record=true;setPhase('day1');say('Seu Raimundo: Volto amanhã cedo. Não invente de responder ao assobio. | WASD · mouse · E interagir',8);voices.say('Seu Raimundo','Volto amanhã cedo. Não invente de responder ao assobio.');lock();}
 function setPhase(p){phase=p;manifest=0;transTime=-1;hold=0;chaseTime=0;whistleTime=0;entity.root.visible=false;const night=p.startsWith('night');w.lighting(night);sound.setNight(night);battery=100;record=true;nv=false;raised=true;zoom=1;flash=night;scareModel.root.visible=false;scareTime=0;scareLight.intensity=0;updateGoal();save();}
 function updateGoal(){
  if(phase==='day1')setGoal(interviews.size>=3?'Volte à hospedagem (casa à esquerda da trilha, perto do porto) e pressione E.':'Converse com os moradores indicados. Pressione E quando estiver perto. '+Math.min(3,interviews.size)+'/3 relatos.');
@@ -74,22 +74,25 @@ renderer.domElement.addEventListener('click',()=>{if(mode==='intro'&&elapsed>39)
 let touch=null;renderer.domElement.addEventListener('touchstart',e=>{if(mode==='play')touch={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});renderer.domElement.addEventListener('touchmove',e=>{if(touch&&mode==='play'&&!dialog&&!paused){const p=e.touches[0];yaw-=(p.clientX-touch.x)*.006;pitch=Math.max(-1.04,Math.min(1.04,pitch-(p.clientY-touch.y)*.004));touch={x:p.clientX,y:p.clientY};e.preventDefault();}},{passive:false});renderer.domElement.addEventListener('touchend',()=>touch=null);
 document.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>keys.delete(b.dataset.key));});document.querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>doAction(b.dataset.action));
 addEventListener('wheel',e=>{if(mode==='play'&&raised){zoom=Math.max(1,Math.min(3,zoom-e.deltaY*.002));e.preventDefault();}},{passive:false});
+// Plano-sequência com movimentos de cabeça interpolados; a filmadora permanece na mão.
+const travelShots=[{time:0,pos:[.15,1.29,.08],look:[.0,.36,2.15]},{time:3,pos:[.15,1.34,.08],look:[0,1.06,7]},{time:9,pos:[.18,1.37,.11],look:[4.5,1.8,6]},{time:14,pos:[.12,1.32,.08],look:[1.3,1.05,7]},{time:17,pos:[.15,1.31,.08],look:[0,1.22,-1.55]},{time:25,pos:[.15,1.31,.08],look:[0,1.22,-1.55]},{time:29,pos:[.18,1.37,.11],look:[2.8,1.15,6]},{time:35,pos:[.15,1.42,.08],look:[5,1.30,5]},{time:39,pos:[.15,1.38,.08],look:[6,1.35,2]}];
 function travel(dt){
- elapsed+=dt;const a=Math.min(1,elapsed/34),ease=a*a*(3-2*a);
- w.boat.position.set(-38+11*ease,-.19+Math.sin(t*2.1)*.047,-64+87*ease);
- w.boat.rotation.set(.035*Math.sin(t*2),.08+.035*Math.sin(t*.8),.052*Math.sin(t*1.6));
+ elapsed+=dt;const a=Math.min(1,elapsed/40),ease=a*a*(3-2*a);
+ w.boat.position.set(-37+10.6*ease,-.17+Math.sin(t*2.1)*.038,-64+87*ease);
+ w.boat.rotation.set(.026*Math.sin(t*2),.08+.024*Math.sin(t*.8),.034*Math.sin(t*1.6));
  w.boat.updateMatrixWorld(true);
- const turn=(elapsed>15&&elapsed<25)?Math.min(1,(elapsed-15)/2,(25-elapsed)/2):0;
- const camPos=new T.Vector3(.12+Math.sin(t*1.3)*.035,1.28+Math.sin(t*2.3)*.035,.50);
- camera.position.copy(w.boat.localToWorld(camPos));
- const ahead=w.boat.localToWorld(new T.Vector3(3.6+Math.sin(elapsed*.23)*1.8,1.15,7));
- const pilot=w.boat.localToWorld(new T.Vector3(0,1.24,-1.55));
- camera.lookAt(ahead.lerp(pilot,Math.max(0,turn)));
- camera.rotateZ(Math.sin(t*1.7)*.042+Math.sin(t*4.7)*.009);camera.rotateX(Math.sin(t*2.3)*.012);camera.fov=68;camera.updateProjectionMatrix();
- if(elapsed>15&&elapsed<25&&voices.speaking)w.pilot.speak(t);
+ let i=0;while(i<travelShots.length-2&&elapsed>=travelShots[i+1].time)i++;const from=travelShots[i],to=travelShots[i+1],u=T.MathUtils.clamp((elapsed-from.time)/(to.time-from.time),0,1),k=u*u*(3-2*u);
+ const p=new T.Vector3(...from.pos).lerp(new T.Vector3(...to.pos),k);p.x+=Math.sin(t*1.3)*.022;p.y+=Math.sin(t*2.3)*.021;
+ camera.position.copy(w.boat.localToWorld(p));
+ // Interpola as orientações como quaternions, evitando passar pelo meio do barco ao virar.
+ const q1=new T.Quaternion(),q2=new T.Quaternion(),lookM=new T.Matrix4(),up=new T.Vector3(0,1,0);
+ q1.setFromRotationMatrix(lookM.lookAt(camera.position,w.boat.localToWorld(new T.Vector3(...from.look)),up));
+ q2.setFromRotationMatrix(lookM.lookAt(camera.position,w.boat.localToWorld(new T.Vector3(...to.look)),up));
+ camera.quaternion.copy(q1.slerp(q2,k));camera.rotateZ(Math.sin(t*1.7)*.032+Math.sin(t*4.7)*.006);camera.rotateX(Math.sin(t*2.3)*.008);camera.fov=65;camera.updateProjectionMatrix();
+ if(elapsed>17&&elapsed<27&&voices.speaking)w.pilot.speak(t);
  recordTime=elapsed;travelMotor-=dt;if(travelMotor<=0){travelMotor=1;sound.motor();}
- const lines=[[0,'[GRAVAÇÃO 001 / Pará, 2014]'],[4,'Protagonista: Fala, pessoal. Vim ao Pará investigar uma história que um inscrito me mandou.'],[10,'Protagonista: Pesquisei sobre a Matinta. Dizem que ela assobia e exige uma promessa.'],[16,'Raimundo: Tu veio de longe só pra procurar a Matinta?'],[19,'Protagonista: O senhor já ouviu falar dela?'],[22,'Raimundo: Ouvir falar é uma coisa. Ouvir ela é outra.'],[28,'[Aproximando da comunidade]']];
- const spoken=lines.map(([time,line])=>{const colon=line.indexOf(':');return colon>=0?[time,line.slice(colon+1).trim(),line.slice(0,colon)]:[time,line];});$('caption').textContent=cinematic(spoken);$('prompt').textContent='ESC · pular viagem';if(elapsed>=34)arrive();
+ const lines=[[0,'[GRAVAÇÃO 001 / Pará, 2014]'],[4,'Fala, pessoal. Vim ao Pará investigar uma história que um inscrito me mandou.','Protagonista'],[10,'Dizem que uma mulher assobia todas as noites. Hoje vou tentar descobrir o que é.','Protagonista'],[17,'Tu veio de longe só pra procurar a Matinta?','Raimundo'],[21,'O senhor já ouviu falar dela?','Protagonista'],[24,'Ouvir falar é uma coisa. Ouvir ela é outra.','Raimundo'],[30,'[Aproximando da comunidade]'],[35,'É ali. Vou deixar vocês no trapiche.','Raimundo']];
+ $('caption').textContent=cinematic(lines);$('prompt').textContent='ESC · pular viagem';if(elapsed>=40)arrive();
 }
 function visible(e){const pos=entity.root.position.clone().add(new T.Vector3(0,e.form==='bird'?.9:1.45,0)),delta=pos.sub(camera.position),dist=delta.length(),dir=new T.Vector3();camera.getWorldDirection(dir);if(!(dist<28&&delta.normalize().dot(dir)>.91&&dist>1.5))return false;const end=entity.root.position.clone().add(new T.Vector3(0,e.form==='bird'?.9:1.45,0));for(let i=1;i<Math.ceil(dist*2);i++){const q=camera.position.clone().lerp(end,i/Math.ceil(dist*2));if(q.y<2.65&&w.blocked(q.x,q.z,0))return false;}return true;}
 function triggerScare(kind){if(scareTime>0)return;voices.stop();scareKind=kind;scareTime=kind==='fatal'?1.3:.92;scareModel.root.visible=true;scareModel.root.rotation.set(0,0,0);scareModel.root.position.set(0,-1.65,-2.4);scareLight.intensity=9;keys.clear();sound.scare?.();$('caption').textContent='';$('prompt').textContent='';}
@@ -124,10 +127,10 @@ function play(dt){
  torch.intensity=flash?30:0;nvLight.intensity=raised&&nv?48:0;renderer.toneMappingExposure=raised&&nv?1.7:1.15;for(const p of w.npcs){const d=Math.hypot(player.x-p.x,player.z-p.z);if(p.marker)p.marker.visible=d<25&&!interviews.has(p.name)||d<5;if(d<8&&phase.startsWith('day')){p.root.rotation.y=Math.atan2(player.x-p.x,player.z-p.z);}}const n=nearTarget();$('prompt').textContent=n?'[E] '+n.label:'';nightLogic(dt);sound.update(dt,phase.startsWith('night')&&entity.root.visible);if(t>subtitleUntil)$('caption').textContent='';ui();
 }
 function enterLab(){initAudio();mode='lab';paused=false;dialog=false;unlock();keys.clear();ui();labStart=t;labForm='human';model.setForm(labForm);showPanel(title+'<h2>Estúdio da Matinta</h2><p>Modelos 3D procedurais articulados · prévia de produção.</p><div class="buttons"><button id="human">Humana</button><button id="hybrid">Híbrida</button><button id="bird">Ave</button><button id="transform">Transformação</button><button id="whistle">Ouvir assobio</button><button id="spin">Girar / parar</button><button id="labPlay" class="primary">Jogar episódio</button></div>');$('panel').style.background='linear-gradient(90deg,#101611f0 0%,#101611a0 37%,#0000 65%)';$('panel').style.justifyContent='flex-start';$('card').style.width='min(320px,44vw)';for(const f of ['human','hybrid','bird','transform'])actionButton(f,()=>{labForm=f;labStart=t;model.setForm(f);if(f==='transform')sound.transform();});actionButton('whistle',()=>sound.whistle(0,0,null,0));actionButton('spin',()=>labAuto=!labAuto);actionButton('labPlay',()=>{$('panel').style.background='';$('panel').style.justifyContent='';$('card').style.width='';start();});}
-function loop(){requestAnimationFrame(loop);const dt=Math.min(.05,clock.getDelta());t+=dt;
+function loop(){requestAnimationFrame(loop);const dt=Math.min(.10,clock.getDelta());t+=dt;
  if(mode==='lab'){if(labAuto)labAngle+=dt*.38;model.animate(t,labForm==='transform'?'transform':labForm==='bird'?'fly':'idle',Math.min(1,(t-labStart)/3.2));labCam.position.set(Math.sin(labAngle)*5-1.3,1.65,Math.cos(labAngle)*5);labCam.lookAt(-.7,1.2,0);renderer.render(labScene,labCam);return;}
  if(mode==='intro'){introLoop(dt);ui();if(mode==='intro'){renderer.render(intro.scene,intro.camera);return;}}
- w.animate(t);if(mode==='travel'){travel(dt);ui();}else if(mode==='play')play(dt);else if(mode==='menu'){camera.position.set(-18,3,28);camera.lookAt(2,1.3,-5);}
+ w.animate(t,camera.position);if(mode==='travel'){travel(dt);ui();}else if(mode==='play')play(dt);else if(mode==='menu'){camera.position.set(-18,3,28);camera.lookAt(2,1.3,-5);}
  renderer.render(w.scene,camera);
 }
 $('start').disabled=false;$('start').textContent='Iniciar investigação';$('start').onclick=start;$('lab').disabled=false;$('lab').onclick=enterLab;$('resume').hidden=!readSave();$('resume').onclick=restore;loop();
