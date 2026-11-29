@@ -1,0 +1,117 @@
+[
+  {
+    "name": "Protagonista",
+    "text": "Ué, chegou mensagem. Deixa eu ver quem é.",
+    "old": "Uma mensagem nova... de onde será?"
+  },
+  {
+    "name": "Protagonista",
+    "text": "Matinta Pereira? Rapaz, nunca ouvi falar disso.",
+    "old": "Matinta Pereira? Nunca ouvi essa história por aqui."
+  },
+  {
+    "name": "Protagonista",
+    "text": "Tá... vou dar uma pesquisada antes.",
+    "old": "Deixa eu pesquisar direito."
+  },
+  {
+    "name": "Protagonista",
+    "text": "Pera aí. Diz aqui que ela vira um pássaro. E que dá pra ouvir um assobio antes dela aparecer.",
+    "old": "Uma mulher que se transforma em ave. O assobio anuncia a chegada dela."
+  },
+  {
+    "name": "Protagonista",
+    "text": "Então, se eu prometer alguma coisa, tenho que entregar no outro dia. Que estranho.",
+    "old": "Quem promete uma oferenda precisa cumprir no dia seguinte."
+  },
+  {
+    "name": "Protagonista",
+    "text": "O cara me mandou a localização. Acho que vou lá ver isso de perto.",
+    "old": "É no Pará. Vou pegar o barco e conversar com os moradores."
+  },
+  {
+    "name": "Protagonista",
+    "text": "Fala, pessoal! Tô aqui no Pará. Lembra daquela história que um inscrito me mandou? Então, vim atrás dela.",
+    "old": "Fala, pessoal. Vim ao Pará investigar uma história que um inscrito me mandou."
+  },
+  {
+    "name": "Protagonista",
+    "text": "Pelo que me falaram, tem um assobio estranho de madrugada. Vou conversar com o pessoal daqui e ver no que dá.",
+    "old": "Dizem que uma mulher assobia todas as noites. Hoje vou tentar descobrir o que é."
+  },
+  {
+    "name": "Raimundo",
+    "text": "Tu veio lá de longe por causa dessa história da Matinta, foi?",
+    "old": "Tu veio de longe só pra procurar a Matinta?"
+  },
+  {
+    "name": "Protagonista",
+    "text": "O senhor conhece essa história? Já ouviu o assobio?",
+    "old": "O senhor já ouviu falar dela?"
+  },
+  {
+    "name": "Raimundo",
+    "text": "Já ouvi, rapaz. E te digo uma coisa: não é igual ouvir alguém contar.",
+    "old": "Ouvir falar é uma coisa. Ouvir ela é outra."
+  },
+  {
+    "name": "Raimundo",
+    "text": "Tá vendo aquelas casas ali? Vou encostar no trapiche.",
+    "old": "É ali. Vou te deixar no trapiche."
+  },
+  {
+    "name": "Dona Lúcia",
+    "text": "Tem um quarto vago lá na hospedagem. Pode ficar. Só fecha bem a janela de noite, viu? Se ouvir assobio, deixa quieto.",
+    "old": "Pode ficar na hospedagem. À noite, mantenha a janela fechada. Se escutar um assobio, não responda por brincadeira."
+  },
+  {
+    "name": "Seu Antônio",
+    "text": "Eu vi um pássaro em cima do telhado. Virei a cabeça um instante e tinha uma mulher ali embaixo. Até hoje não sei o que vi.",
+    "old": "Vi uma ave no telhado. Quando olhei de novo, tinha uma mulher no chão. Não sei explicar."
+  },
+  {
+    "name": "Dona Celina",
+    "text": "O pessoal daqui oferece fumo ou café quando ouve aquele assobio. Mas se tu prometer, tem que entregar de manhã.",
+    "old": "Quando ela assobia, alguns prometem uma oferenda para a manhã seguinte. Se prometer, cumpra."
+  },
+  {
+    "name": "Marcos",
+    "text": "Ah, cara, deve ser algum bicho. Só que ontem meu rádio apagou do nada. Foi estranho. Melhor nem falar disso por aqui.",
+    "old": "É só um pássaro, cara. Mas ontem o rádio desligou sozinho. Ninguém quer conversar sobre isso."
+  },
+  {
+    "name": "Seu Raimundo",
+    "text": "Não brinca com essas coisas, rapaz. Amanhã cedo eu volto pra te buscar.",
+    "old": "Ouvir falar é uma coisa. Ouvir ela é outra. Volto amanhã cedo."
+  },
+  {
+    "name": "Dona Amélia",
+    "text": "Meu filho, não promete o que não pode dar. Já tá ficando tarde. É melhor tu ir.",
+    "old": "Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer."
+  },
+  {
+    "name": "Seu Raimundo",
+    "text": "Amanhã cedo tô de volta. E lembra do que eu te falei, viu? Não responde aquele assobio.",
+    "old": "Volto amanhã cedo. Não invente de responder ao assobio."
+  },
+  {
+    "name": "Protagonista",
+    "text": "Alô, alô. Aqui é o Rastro Noturno. Tá dando pra ouvir direitinho?",
+    "old": "Teste de áudio. Aqui é o Rastro Noturno. Você está ouvindo minha voz?"
+  },
+  {
+    "name": "Dona Amélia",
+    "text": "Ontem tu me prometeu uma coisa. Lembra? Vim buscar.",
+    "old": "Você me prometeu uma oferenda esta noite. Vai cumprir sua palavra?"
+  },
+  {
+    "name": "Dona Amélia",
+    "text": "Tu andou mexendo onde não devia, meu filho. Ainda dá tempo de acertar isso.",
+    "old": "Você esteve procurando algo que não entende. Ainda pode fazer uma oferenda."
+  },
+  {
+    "name": "O assobio",
+    "text": "Tem alguma coisa lá fora. Parece que tá esperando você responder.",
+    "old": "A voz parece esperar uma resposta. O que você faz?"
+  }
+]
