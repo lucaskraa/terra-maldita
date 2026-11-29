@@ -194,3 +194,7 @@ Abertura com relógio independente da voz, digitação em ritmo reduzido, câmer
 
 ## 0.25.0
 Preserva a paleta e silhueta híbrida, acrescenta dedos com duas articulações e garras, mechas mais finas, relevos faciais, tecido rasgado e penas secundárias. Forma híbrida com 4264 triângulos; pico de transformação 4516. Testes estruturais de 1089 poses passaram. A sequência de transformação deixa de carregar e tocar o pacote de gemidos, e usa apenas gravações existentes de gritos humanos/monstruosos, pausas e ruído de tecido. Quatro caminhos de áudio simulados passaram (dois tipos de gravação presentes, apenas um ou nenhum). Não foram realizadas novas gravações nem inspeção visual/auditiva em navegador real.
+
+
+## 0.27.0
+Mantém o grito humano de 6,2 segundos da versão anterior. Substitui o final por rugido de 3,45 segundos, de JalynCatbtg (CC0), e o ataque por uma mixagem de vocalização de colorsCrimsonTears (CC0) com grito de ave de Dan Knoflicek (CC BY 3.0). Créditos em assets/sfx/matinta-roars.CREDITS.txt. Ambos publicados e verificados por FFmpeg. Coreografia híbrida específica: agachamento, aproximação lateral, extensão de garras, agarrão, golpe lateral na filmadora e recuo, com mesma sequência no estúdio. Sintaxe validada; teste automatizado Chromium da versão nova solicitado. Qualidade artística e auditiva não avaliada pessoalmente.
