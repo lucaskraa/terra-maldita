@@ -1,0 +1,40 @@
+name: Complete missing protagonist recordings
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/missing-voices.yml']
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg sox libsndfile1
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'qwen-tts==0.1.1' 'faster-whisper==1.2.1' soundfile numpy
+      - run: python tools/render_dialogue_v127.py protagonista
+        env:
+          OMP_NUM_THREADS: '4'
+          TOKENIZERS_PARALLELISM: 'false'
+      - run: |
+          git pull --ff-only origin main
+          python tools/merge_missing_voices.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/voices
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Add independently accepted missing protagonist recordings'
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: protagonist-qa
+          path: build/voice-candidate/
