@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {person,matinta} from './characters.js?v=122';
+import {person,matinta} from './characters.js?v=123';
 let seed=321;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function texture(kind){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const colors={wood:['#85735c','#4e4438','#b4a084'],soil:['#746950','#92816a','#423f2e'],roof:['#797e70','#4e554b','#a1a497'],leaf:['#415c35','#344b2c','#718150']};const a=colors[kind];x.fillStyle=a[0];x.fillRect(0,0,128,128);for(let i=0;i<2800;i++){x.fillStyle=a[i%2+1];x.globalAlpha=.12+rand()*.2;x.fillRect(rand()*128,rand()*128,kind==='wood'?2+rand()*19:2+rand()*5,1+rand()*3);}x.globalAlpha=1;if(kind==='wood'||kind==='roof'){for(let i=0;i<128;i+=16){x.fillStyle=a[1];x.fillRect(0,i,128,1);}}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.NearestFilter;return t}
 function organicTexture(kind){
@@ -81,10 +81,17 @@ export function createWorld(){
  const front=d/2;box(h,darkWood,0,.09,0,w,.18,d);box(h,wood,0,.18,front+.55,w,.22,1.2);
  wall(h,0,-d/2,w,.18);wall(h,-w/2,0,.18,d);wall(h,w/2,0,.18,d);
  const dw=1.15,side=(w-dw)/2;
- wall(h,-(dw+side)/2,front,side,.18,1.47,2.7,m(color,wood.map));wall(h,(dw+side)/2,front,side,.18,1.47,2.7,m(color,wood.map));
+ const facade=m(color,wood.map);
+ for(const sign of [-1,1]){const center=sign*(dw+side)/2;if(name==='HOSPEDAGEM'){
+ // A genuine window aperture: the resting camera sees the same exterior world.
+ const wx=sign*w*.28,left=center-side/2,right=center+side/2,lo=wx-.54,hi=wx+.54;
+ for(const [a,b] of [[left,lo],[hi,right]])if(b-a>.01)wall(h,(a+b)/2,front,b-a,.18,1.47,2.7,facade);
+ box(h,facade,wx,.70,front,1.08,1.16,.18);box(h,facade,wx,2.40,front,1.08,.84,.18);
+ colliders.push({x:x+wx,z:z+front,w:1.08,d:.18});
+ }else wall(h,center,front,side,.18,1.47,2.7,facade);}
  box(h,wood,0,2.65,front,dw,.35,.18);
  for(const side of [-1,1]){box(h,darkWood,side*(w/2-.13),1.47,front+.13,.16,2.65,.18);for(let k=0;k<7;k++)box(h,darkWood,side*(w/2+.02),.37+k*.39,0,.035,.04,d);}
- for(let k=0;k<7;k++){const yy=.32+k*.35;box(h,darkWood,-(dw+side)/2,yy,front+.125,side,.025,.025);box(h,darkWood,(dw+side)/2,yy,front+.125,side,.025,.025);}
+ for(let k=0;k<7;k++){const yy=.32+k*.35;if(name==='HOSPEDAGEM'&&yy>1.23&&yy<2.08)continue;box(h,darkWood,-(dw+side)/2,yy,front+.125,side,.025,.025);box(h,darkWood,(dw+side)/2,yy,front+.125,side,.025,.025);}
  for(let i=0;i<9;i++){const xx=-w/2+i*w/8;box(h,darkWood,xx,.03,front+.52,.09,.36,.09);}
 
  const door=new T.Group();door.position.set(-dw/2,.16,front+.11);h.add(door);box(door,darkWood,dw/2,1.08,0,dw,2.15,.1);box(door,trim,dw-.12,1.08,.075,.06,.06,.06);
@@ -92,7 +99,7 @@ export function createWorld(){
  const rSlope=Math.atan2(1.0,w/2+.42),rWidth=Math.hypot(w/2+.42,1.0);
  for(const s of [-1,1]){const r=box(h,roof,s*(w/4+.18),3.05,0,rWidth,.14,d+.9);r.rotation.z=-s*rSlope;for(let i=0;i<12;i++){const rib=box(h,darkWood,s*(w/4+.18),3.14,-d/2+i*(d+.6)/11,rWidth,.023,.026);rib.rotation.z=-s*rSlope;}}
  for(let i=0;i<7;i++)box(h,darkWood,-w/2+.5+i*(w-1)/6,.14,front+.97,.075,.24,.075);
- for(const s of [-1,1]){box(h,black,s*w*.28,1.65,front+.115,1.08,.85,.04);box(h,glass,s*w*.28,1.65,front+.14,.88,.65,.025);box(h,darkWood,s*w*.28,1.65,front+.17,.045,.7,.05);box(h,darkWood,s*w*.28,1.65,front+.17,.9,.045,.05);}
+ for(const s of [-1,1]){if(name!=='HOSPEDAGEM'){box(h,black,s*w*.28,1.65,front+.115,1.08,.85,.04);box(h,glass,s*w*.28,1.65,front+.14,.88,.65,.025);}else{for(const d of [-1,1])box(h,darkWood,s*w*.28+d*.52,1.65,front+.04,.055,.86,.15);for(const d of [-1,1])box(h,darkWood,s*w*.28,1.65+d*.42,front+.04,1.08,.055,.15);}box(h,darkWood,s*w*.28,1.65,front+.17,.045,.7,.05);box(h,darkWood,s*w*.28,1.65,front+.17,.9,.045,.05);}
  box(h,wood,-w/2+.8,.73,-d/2+.9,1.1,.12,.65);for(const s of [-1,1])box(h,darkWood,-w/2+.8+s*.42,.39,-d/2+.9,.09,.7,.09);
  box(h,darkWood,w/2-.65,.4,-d/2+1,.85,.8,.55);box(h,cloth,w/2-.65,.83,-d/2+1,.8,.09,.5);
  const chairX=-w/2+.9,chairZ=-d/2+1.95;box(h,darkWood,chairX,.48,chairZ,.47,.09,.46);box(h,wood,chairX,.77,chairZ-.21,.43,.54,.08);for(const a of [-1,1])for(const b of [-1,1])box(h,darkWood,chairX+a*.18,.24,chairZ+b*.18,.055,.48,.055);
@@ -242,14 +249,30 @@ export function createWorld(){
  // Distinctive village signs, readable landmarks rather than UI markers.
  function routeSign(x,z,lines){const cv=document.createElement('canvas');cv.width=256;cv.height=128;const ctx=cv.getContext('2d');ctx.fillStyle='#514b38';ctx.fillRect(0,0,256,128);ctx.strokeStyle='#8e8061';ctx.strokeRect(5,5,246,118);ctx.fillStyle='#d6c9a2';ctx.font='bold 22px monospace';lines.forEach((line,i)=>ctx.fillText(line,12,34+i*32));const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.magFilter=T.NearestFilter;box(g,darkWood,x,.85,z,.11,1.7,.12);const sign=new T.Mesh(new T.PlaneGeometry(1.75,.88),new T.MeshStandardMaterial({map:tx,roughness:1,side:T.DoubleSide}));sign.position.set(x,1.40,z+.07);g.add(sign);colliders.push({x,z,w:.18,d:.18});}
  routeSign(-3.35,20,['SÃO JERÔNIMO','TRAPICHE  ←','CAPELA    ↑']);routeSign(3.15,-17,['CAPELA    ↑','ELIAS     ←','PESCADOR  →']);
+ // Two additional residents and a river radio shack; the routes remain clear.
+ const radioHouse=new T.Group();radioHouse.position.set(10,0,23);g.add(radioHouse);
+ for(const sx of [-1,1])for(const sz of [-1,1])box(radioHouse,darkWood,sx*1.5,.94,sz*1.1,.12,1.88,.12);
+ box(radioHouse,wood,0,.76,-.45,2.8,.09,.78);box(radioHouse,roof,0,2.09,0,3.65,.13,2.8);
+ box(radioHouse,black,-.4,1.0,-.46,.56,.34,.26);box(radioHouse,trim,-.4,1.03,-.31,.37,.10,.025);box(radioHouse,darkWood,-.12,1.43,-.46,.023,.61,.023);
+ box(radioHouse,wood,.75,.85,-.4,.35,.08,.25);colliders.push({x:10,z:22.55,w:2.8,d:.78});
+ const beacon=new T.PointLight(0xffc37d,0,12,2);beacon.position.set(-22.5,2.25,23);scene.add(beacon);
+ const boatLamp=new T.PointLight(0xffce8c,0,14,2);boatLamp.position.set(0,1.8,1.7);boat.add(boatLamp);
+ box(boat,black,.56,.49,-.5,.20,.25,.30);box(boat,cloth,-.47,.27,.67,.30,.17,.48);
+ const lantern=m(0xa18a53);box(boat,lantern,0,.62,1.72,.12,.27,.12);
+ // Interior radio, dated notebook and a bell at the chapel.
+ box(g,black,-7.6,.83,-1.15,.48,.30,.25);box(g,trim,-7.6,.85,-1.01,.28,.07,.02);
+ box(g,wood,2.9,.56,-34.8,.65,.11,.48);box(g,cloth,2.9,.63,-34.8,.36,.035,.27);
+ const bell=cylinder(g,m(0x6c654a),0,3.30,-35.90,.10,.24,.38,10);
  const npcData=[
  ['Dona Lúcia',6,16,{gender:'f',cloth:0x997f5c,skin:0x966c50},'Pode ficar na hospedagem. À noite, mantenha a janela fechada. Se escutar um assobio, não responda por brincadeira.'],
  ['Seu Antônio',7,-3,{old:true,cloth:0x7b8772,hair:0x99958c},'Vi uma ave no telhado. Quando olhei de novo, tinha uma mulher no chão. Não sei explicar.'],
  ['Dona Celina',-7,-.3,{gender:'f',cloth:0x76664e},'Quando ela assobia, alguns prometem uma oferenda para a manhã seguinte. Se prometer, cumpra.'],
  ['Marcos',1.8,8,{cloth:0x8e7654,skin:0x936c4c},'É só um pássaro, cara. Mas ontem o rádio desligou sozinho. Ninguém quer conversar sobre isso.'],
  ['Seu Raimundo',-15.5,23,{old:true,cloth:0x617b76,hair:0x5c5749},'Ouvir falar é uma coisa. Ouvir ela é outra. Volto amanhã cedo.'],
- ['Dona Amélia',8,-22,{old:true,gender:'f',cloth:0x403c34,hair:0xa39f96},'Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer.']
- ];const npcs=npcData.map(([name,x,z,opts,line])=>{const p=person({...opts,name});const stature={'Dona Lúcia':[1.08,.90,1.03],'Seu Antônio':[.90,1.04,.91],'Dona Celina':[1.12,.94,1.07],'Marcos':[.92,1.02,.92],'Seu Raimundo':[.91,1,.90],'Dona Amélia':[.89,.92,.91]}[name];p.root.scale.set(...stature);if(name==='Seu Antônio'){const hm=m(0x9e8f6c);cylinder(p.head,hm,0,.17,0,.13,.15,.10,12);cylinder(p.head,hm,0,.13,0,.25,.25,.035,16);}p.root.position.set(x,0,z);scene.add(p.root);const cv=document.createElement('canvas');cv.width=384;cv.height=80;const cx=cv.getContext('2d');cx.fillStyle='rgba(17,24,20,.82)';cx.fillRect(5,8,374,64);cx.fillStyle='#e8e1cd';cx.font='bold 27px Arial';cx.textAlign='center';cx.fillText(name,192,49);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const marker=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:true}));marker.position.y=2.22;marker.scale.set(2,.42,1);p.root.add(marker);return {...p,name,line,x,z,homeX:x,homeZ:z,walk:0,distance:0,routeIndex:0,wait:0,marker,opts};});
+ ['Dona Amélia',8,-22,{old:true,gender:'f',cloth:0x403c34,hair:0xa39f96},'Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer.'],
+ ['Dona Irene',12,21,{gender:'f',old:true,cloth:0x75806b,hair:0x9f9686},'O rádio pegou uma voz depois das duas. Parecia o Elias, mas o Elias já tinha sumido.'],
+ ['João',-19,9,{cloth:0x82755d,skin:0x8c674f},'Escutei dois assobios. O primeiro vinha do rio. O outro, rapaz, veio debaixo do trapiche.']
+ ];const npcs=npcData.map(([name,x,z,opts,line])=>{const p=person({...opts,name});const stature={'Dona Lúcia':[1.08,.90,1.03],'Seu Antônio':[.90,1.04,.91],'Dona Celina':[1.12,.94,1.07],'Marcos':[.92,1.02,.92],'Seu Raimundo':[.91,1,.90],'Dona Amélia':[.89,.92,.91],'Dona Irene':[1.05,.91,1.03],'João':[.94,1.06,.96]}[name];p.root.scale.set(...stature);if(name==='Seu Antônio'){const hm=m(0x9e8f6c);cylinder(p.head,hm,0,.17,0,.13,.15,.10,12);cylinder(p.head,hm,0,.13,0,.25,.25,.035,16);}p.root.position.set(x,0,z);scene.add(p.root);const cv=document.createElement('canvas');cv.width=384;cv.height=80;const cx=cv.getContext('2d');cx.fillStyle='rgba(17,24,20,.82)';cx.fillRect(5,8,374,64);cx.fillStyle='#e8e1cd';cx.font='bold 27px Arial';cx.textAlign='center';cx.fillText(name,192,49);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const marker=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:true}));marker.position.y=2.22;marker.scale.set(2,.42,1);p.root.add(marker);return {...p,name,line,x,z,homeX:x,homeZ:z,walk:0,distance:0,routeIndex:0,wait:0,marker,opts};});
  // Espuma leve no rastro do barco, em coordenadas locais.
  let lastBoatZ=boat.position.z,boatMotion=0;
  const pilot=person({name:'Seu Raimundo',old:true,cloth:0x617b76,hair:0x5c5749});pilot.root.position.set(0,-.46,-1.55);pilot.root.rotation.y=0;boat.add(pilot.root);
@@ -257,7 +280,7 @@ export function createWorld(){
 
  const entity=matinta();scene.add(entity.root);entity.root.visible=false;
  let isNight=false;
- function lighting(n){isNight=n;scene.background.set(n?0x121e25:0x91a8a8);scene.fog.color.copy(scene.background);scene.fog.density=n?.032:.016;hemi.intensity=n?.52:1.15;hemi.color.set(n?0x849db4:0xdde7d1);sun.intensity=n?.28:2.15;sun.color.set(n?0x8296bd:0xffdfb1);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?5.5:0;l.visible=false;});npcs.forEach(p=>p.root.visible=!n);}
+ function lighting(n){isNight=n;scene.background.set(n?0x121e25:0x91a8a8);scene.fog.color.copy(scene.background);scene.fog.density=n?.043:.016;hemi.intensity=n?.29:1.15;hemi.color.set(n?0x849db4:0xdde7d1);sun.intensity=n?.16:2.15;sun.color.set(n?0x8296bd:0xffdfb1);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?4.2:0;l.visible=false;});beacon.intensity=n?8:0;boatLamp.intensity=n?10:0;npcs.forEach(p=>p.root.visible=!n);}
  function blocked(x,z,r=.29){if(x< -24||x>25||z< -46||z>34)return true;return colliders.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)||doors.some(d=>!d.open&&Math.abs(x-d.x)<.58+r&&Math.abs(z-d.z)<.16+r);}
  function syncWater(){waterUniforms.uBoat.value.set(boat.position.x,boat.position.z);waterUniforms.uHeading.value=boat.rotation.y;}
  let lastTime=0;
@@ -285,5 +308,5 @@ export function createWorld(){
    inst.instanceMatrix.needsUpdate=true;inst.computeBoundingSphere();scene.add(inst);merged+=list.length;
  }
  console.info('Terra Maldita: caixas estáticas agrupadas:',merged);
- return {scene,boat,pilot,npcs,entity,doors,lighting,blocked,animate,syncWater};
+ return {scene,boat,pilot,npcs,entity,doors,lighting,blocked,animate,syncWater,beacon,boatLamp};
 }
