@@ -154,3 +154,7 @@ Cabeças com topologia anatômica integrada, penteados contínuos, proporções 
 
 ## 0.14.0
 Revisão de tecidos, pele e plumagem, capuz mais profundo, dentes menos uniformes, asas maiores, anatomia assimétrica e comportamento predatório da Matinta. Transformação de oito segundos com 13 poses, deformação facial por vértices, manto de penas que disfarça a troca de malhas, gritos e efeitos de asas sincronizados. Jumpscare com nova curva de aproximação e iluminação menos intensa. Testes estruturais em ambiente JS simulado: 1678 triângulos humana, 3259 híbrida, 3511 pico durante transformação, 544 ave; moradores 1538–1712. Ainda exige avaliação visual, auditiva e de desempenho no navegador real. Menu e dublagem preservados.
+
+
+## 0.15.0
+Redesign da Matinta híbrida (bico mais curvado, mandíbula alongada, postura predatória e membros assimétricos), ave reconstruída e acessórios individuais de moradores. Transformação de dez segundos com 15 poses, deformação facial, crescimento dos membros e asas. Assobios espaciais com pausas ambientais e variação de intervalo. Efeitos de voz: WuxiaScrub, [Female high-pitched scream SFX](https://opengameart.org/content/female-high-pitched-scream-sfx), CC0; amostra demoníaca Nick121087 e assobio stilgar já existentes. Áudio externo pode falhar e usa alternativa sintetizada; carregamento e audição não verificados no navegador. Testes de sintaxe, malhas, poses e agendamento sonoro em ambiente simulado passaram. Geometria ativa: híbrida 3259, ave 1677, pico de transformação 3511 triângulos. Menu e dublagem de diálogos preservados.
