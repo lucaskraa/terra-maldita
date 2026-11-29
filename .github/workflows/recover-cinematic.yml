@@ -1,0 +1,112 @@
+name: Recover cinematic dialogue
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/recover-cinematic.yml'
+  workflow_run:
+    workflows: ['Render cinematic cast']
+    types: [completed]
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: recover-cinematic-dialogue
+  cancel-in-progress: false
+jobs:
+  preview:
+    if: github.event_name != 'workflow_run'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cinematic-*
+          run-id: 46287206266
+          github-token: ${{ github.token }}
+          path: build/approved
+      - run: python tools/publish_cinematic.py build/approved
+      - name: Publish approved preview
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/voices
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish validated cinematic voice preview"
+          git pull --rebase origin main
+          git push origin HEAD:main
+  actor:
+    if: github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        actor: [protagonista, raimundo, antonio, lucia, celina, marcos, amelia, assobio]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - id: reuse
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: cinematic-${{ matrix.actor }}
+          run-id: 46287206266
+          github-token: ${{ github.token }}
+          path: build/voice-candidate
+      - if: steps.reuse.outcome != 'success'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - if: steps.reuse.outcome != 'success'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg sox libsndfile1
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'qwen-tts==0.1.1' 'faster-whisper==1.2.1' soundfile numpy
+      - if: steps.reuse.outcome != 'success'
+        env:
+          OMP_NUM_THREADS: '4'
+          TOKENIZERS_PARALLELISM: 'false'
+        run: python tools/recover_cinematic_voices.py "${{ matrix.actor }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: recovered-${{ matrix.actor }}
+          path: build/voice-candidate/
+          if-no-files-found: error
+  publish:
+    needs: actor
+    if: always() && needs.actor.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: recovered-*
+          path: build/approved
+      - name: Publish complete pack, or approved preview if a character failed
+        run: |
+          if [ "${{ needs.actor.result }}" = "success" ]; then
+            python tools/publish_cinematic.py build/approved --complete
+          else
+            python tools/publish_cinematic.py build/approved
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/voices
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish recovered cinematic dialogue"
+          git pull --rebase origin main
+          git push origin HEAD:main
