@@ -9,7 +9,35 @@ export function createIntro(legend=LEGENDS.matinta){
  box(wall,0,1.5,-2.8,8,3.4,.2);box(wall,-4,1.5,0,.2,3.4,6);box(wood,0,-.07,0,8,.14,7);
  box(wood,0,.79,-1.05,3.15,.12,1.27);for(const x of [-1.4,1.4])for(const z of [-1.55,-.55])box(wood,x,.39,z,.13,.78,.13);
  box(black,0,.885,-1,1.12,.07,.76);box(metal,0,.925,-1.02,1.06,.025,.68);box(black,0,.944,-1.14,.96,.012,.37);
- for(let i=0;i<5;i++)for(let j=0;j<13;j++)box(metal,(j-6)*.069,.956,-1.29+i*.068,.059,.011,.054);
+ const keys=[];const rows=['1234567890-+=','qwertyuiop[]','asdfghjkl;ç','zxcvbnm,./',' '];const keyMat=material(0x292d30),keyTop=material(0x35393a);
+ for(let i=0;i<5;i++)for(let j=0;j<13;j++){const k=box(keyMat,(j-6)*.069,.956,-1.29+i*.068,.059,.011,.054);keys.push(k);box(keyTop,0,.006,0,.054,.003,.046,k);}
+ // A seated investigator's actual arms and articulated fingers, viewed in first person.
+ const skin=material(0xa77b60),nail=material(0xb38a73),sleeve=material(0x38444a);
+ const hands=[];
+ function segment(parent,mat,start,end,r0,r1){const v=new T.Vector3(...end).sub(new T.Vector3(...start)),obj=new T.Mesh(new T.CylinderGeometry(r1,r0,v.length(),7),mat);obj.position.copy(new T.Vector3(...start).addScaledVector(v,.5));obj.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());parent.add(obj);return obj;}
+ for(const side of [-1,1]){
+ const arm=new T.Group();scene.add(arm);const hand=new T.Group();scene.add(hand);
+ const fore=segment(arm,sleeve,[0,0,0],[0,0,-.40],.074,.045);
+ const wrist=segment(arm,skin,[0,0,-.37],[0,0,-.49],.047,.034);
+ const palm=new T.Mesh(new T.SphereGeometry(1,9,6),skin);palm.scale.set(.062,.028,.073);palm.position.z=-.038;hand.add(palm);
+ const digits=[];for(let i=0;i<4;i++){const root=new T.Group();root.position.set((i-1.5)*.030,.003,-.085-Math.sin(i/3*Math.PI)*.013);hand.add(root);const len=[.059,.071,.066,.051][i];segment(root,skin,[0,0,0],[0,0,-len*.58],.013,.011);
+ const tip=new T.Group();tip.position.z=-len*.58;root.add(tip);segment(tip,skin,[0,0,0],[0,0,-len*.42],.011,.008);const n=box(nail,0,.009,-len*.30,.014,.003,.017,tip);digits.push({root,tip,len});}
+ const thumb=new T.Group();thumb.position.set(-side*.052,-.007,-.015);thumb.rotation.y=-side*.66;hand.add(thumb);segment(thumb,skin,[0,0,0],[0,0,-.052],.016,.011);
+ hands.push({side,arm,hand,digits,thumb});
+ }
+ function typeHands(time,typing,typed,query){
+ for(const k of keys)k.position.y=.956;
+ const active=typing&&typed>0?typed-1:-1,phase=time*11%1,press=Math.sin(Math.PI*phase)**2,ch=active>=0?query[active]||' ':'';
+ let keyIndex=-1;for(let r=0;r<rows.length;r++){const j=rows[r].indexOf(ch.toLowerCase());if(j>=0){keyIndex=r*13+(r===4?6:j);break;}}
+ if(typing&&keyIndex>=0&&keys[keyIndex])keys[keyIndex].position.y=.956-.008*press;
+ for(const {side,arm,hand,digits,thumb} of hands){
+ const use=typing&&keyIndex>=0&&((keyIndex%13<6)===(side<0)),kx=use?keys[keyIndex].position.x:side*.19,kz=use?keys[keyIndex].position.z:-1.11;
+ const hx=side*.20+(kx-side*.20)*(use?.58:0)+Math.sin(time*1.6+side)*.008,hz=-.92+(kz+1.11)*(use?.62:0);
+ hand.position.set(hx,1.001+(typing?.006*Math.sin(time*7+side):.006),hz);hand.rotation.set(.055,side*.10,side*.035);
+ arm.position.set(side*.31,.89,-.40);arm.lookAt(hand.position);arm.rotateY(Math.PI);
+ for(let i=0;i<digits.length;i++){const {root,tip}=digits[i],finger=use&&i===((keyIndex%13)%4);root.rotation.x=finger?-press*.40:.10+Math.sin(time*3+i+side)*.055;tip.rotation.x=finger?-press*.48:.16;root.rotation.y=(i-1.5)*.025;}thumb.rotation.x=typing&&ch===' '?-.38*press:.10;
+ }
+ }
  box(black,0,.942,-.79,.34,.012,.15);
  const lid=new T.Group();lid.position.set(0,.91,-1.36);lid.rotation.x=-.10;scene.add(lid);
  box(black,0,.39,0,1.12,.77,.065,lid);
@@ -41,7 +69,7 @@ export function createIntro(legend=LEGENDS.matinta){
  function tab(s,x,active){rect(x,0,195,38,active?'#f4f4f0':'#c5c9ca');label(s,x+15,25,15);}
  function thumb(x,y,w,h,n){const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,['#304642','#545040','#414d56'][n%3]);g.addColorStop(1,'#141a19');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);for(let i=0;i<9;i++){const xx=x+(i*43+n*12)%w;rect(xx,y,3+i%4,h,'#1a241e');}rect(x+w*.65,y+h*.55,w*.27,h*.34,'#79654a');rect(x+w-47,y+h-20,44,17,'#101310');label(['12:41','08:25','16:08'][n%3],x+w-44,y+h-7,12,'#fff');}
  function draw(stage,typed){
- const code=stage===3?stage*100+typed:stage*100;if(last===code)return;last=code;
+ const code=(stage===3||stage===2)?stage*1000+typed:stage*1000;if(last===code)return;last=code;
  rect(0,0,1024,640,'#f5f5f2');rect(0,0,1024,38,'#b8bec1');tab('Vidiário',10,stage<3);if(stage>=3)tab('Buscai — pesquisa',210,true);
  rect(0,38,1024,44,'#e4e7e7');label('‹   ›   ↻',16,67,23,'#606b72');rect(105,46,899,28,'#fff');label(stage<3?'vidiario.local/canal/rastro-noturno':'buscai.local/pesquisa',120,66,16,'#555e63');
  if(stage<3){
@@ -51,14 +79,16 @@ export function createIntro(legend=LEGENDS.matinta){
  label('Rastro Noturno',204,304,28,'#20292a',true);label('1.284 inscritos  ·  3 vídeos',205,332,18,'#606968');label('Envios recentes',205,377,22,'#303b3d',true);
  ['A casa no fim da estrada','O ruído no matagal','Uma noite sem luz'].forEach((v,i)=>{const x=202+i*270;thumb(x,394,253,135,i);label(v,x,553,17,'#303536',true);label(['6,2 mil visualizações','3,8 mil visualizações','9,1 mil visualizações'][i],x,576,15,'#737a78');});
  if(stage===1){rect(563,150,438,130,'#27352d');label('NOVA MENSAGEM  •  AGORA',582,180,17,'#d9c9a2',true);label('@ribeiro_do_norte',582,212,23,'#fff',true);label('Você conhece a Matinta Pereira?',582,246,19,'#e1e6da');}
- if(stage===2){rect(177,146,847,494,'#202a28');rect(215,176,773,419,'#f2f3ed');label('Mensagens  /  @ribeiro_do_norte',240,215,24,'#27342f',true);label('23:18  •  Pará',240,246,17,'#687471');rect(239,266,715,238,'#e0e6dd');let y=299;for(const line of ['Cara, moro numa comunidade no Pará.','Toda madrugada alguém assobia perto das casas.','Minha mãe diz que é a Matinta Pereira.','Ninguém sai depois que escurece.','Se você vier, posso te indicar o lugar.']){label(line,258,y,22);y+=40;}label('Responder: Vou pesquisar sobre isso.',240,557,22,'#315544',true);}
+ if(stage===2){rect(177,146,847,494,'#202a28');rect(215,176,773,419,'#f2f3ed');label('Mensagens  /  @ribeiro_do_norte',240,215,24,'#27342f',true);label('23:18  •  Pará',240,246,17,'#687471');rect(239,266,715,238,'#e0e6dd');let y=299;for(const line of ['Fala, cara. Acompanho teus vídeos faz um tempo.','Moro aqui no Pará, numa comunidade perto do rio.','Tem um assobio que aparece de madrugada.','Minha mãe jura que é a Matinta. Aqui ninguém sai.','Se animar de vir, te passo o caminho.']){label(line,258,y,22);y+=40;}rect(240,526,714,52,'#fff');label('Eu: '+reply.slice(0,typed)+(typed<reply.length?'|':''),255,558,20,'#315544',false);}
  }else{
- label('Buscai',32,129,36,'#386953',true);rect(210,94,774,51,'#fff');label(legend.query.slice(0,typed||legend.query.length),229,127,24);label('⌕',947,127,25,'#3b6654');label('Todos     Imagens     Notícias     Mapas',32,179,19,'#596c65');rect(30,188,958,2,'#d6dad5');
+ label('Buscai',32,129,36,'#386953',true);rect(210,94,774,51,'#fff');label(legend.query.slice(0,typed),229,127,24);label('⌕',947,127,25,'#3b6654');label('Todos     Imagens     Notícias     Mapas',32,179,19,'#596c65');rect(30,188,958,2,'#d6dad5');
  if(stage>=4){label('Resultados de pesquisa  ·  Tradição oral',32,220,16,'#737b75');const results=[['Arquivo de cultura popular','Matinta Pereira: o assobio da madrugada',legend.facts[0]+' '+legend.facts[1]],['Caderno de causos amazônicos','Por que ninguém responde ao assobio?',legend.facts[2]+' '+legend.facts[3]],['Relatos da região Norte','Comunidades ribeirinhas e suas histórias','Versões diferentes atravessam gerações. Relatos não são comprovação de eventos sobrenaturais.']];let y=259;for(const r of results){label(r[0],32,y,15,'#60746a');label(r[1],32,y+29,24,'#345d89',true);wrap(r[2],32,y+57,580,19);y+=116;}rect(651,210,344,395,'#e6e7df');ctx.drawImage(art,661,220,324,342);label('Matinta Pereira — arte fictícia',662,586,17,'#354138',true);}
  if(stage>=5){rect(30,608,961,26,'#345a45');label('Pesquisa salva • destino confirmado',45,627,15,'#fff',true);}
  }
  tex.needsUpdate=true;
  }
- function update(time){const stage=time<3?0:time<7?1:time<19?2:time<23?3:time<39?4:5;draw(stage,stage===3?Math.max(1,Math.floor((time-19)*12)):legend.query.length);const p=Math.min(1,time/5);const fit=Math.max(.96,1.39/Math.max(.65,camera.aspect));camera.position.set(.10*(1-p),1.46-.05*p,-.12+(.24+(fit-.96)*.76)*p);camera.lookAt(0,1.30,-1.31);}
+ const reply='Valeu pelo toque! Me manda a localização.';
+ function update(time){const stage=time<3?0:time<7?1:time<19?2:time<23?3:time<39?4:5;const typing=stage===3||(stage===2&&time>=13.2&&time<18.6),query=stage===2?reply:legend.query,typed=stage===2?Math.max(0,Math.min(reply.length,Math.floor((time-13.2)*9))):stage===3?Math.max(0,Math.min(legend.query.length,Math.floor((time-19)*11))):legend.query.length;draw(stage,typed);typeHands(time,typing,typed,query);const p=Math.min(1,time/5),fit=Math.max(.96,1.39/Math.max(.65,camera.aspect)),target=typing?1:0;keyboardView+=(target-keyboardView)*.075;camera.position.set(.10*(1-p)+Math.sin(time*.9)*.008,1.46-.05*p+.15*keyboardView,-.12+(.24+(fit-.96)*.76)*p+.10*keyboardView);camera.lookAt(0,1.30-.20*keyboardView,-1.27);}
+ let keyboardView=0;
  return {scene,camera,update};
 }
