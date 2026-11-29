@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {person,matinta} from './characters.js?v=129';
+import {person,matinta} from './characters.js?v=130';
 let seed=321;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function texture(kind){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const colors={wood:['#85735c','#4e4438','#b4a084'],soil:['#746950','#92816a','#423f2e'],roof:['#797e70','#4e554b','#a1a497'],leaf:['#415c35','#344b2c','#718150']};const a=colors[kind];x.fillStyle=a[0];x.fillRect(0,0,128,128);for(let i=0;i<2800;i++){x.fillStyle=a[i%2+1];x.globalAlpha=.12+rand()*.2;x.fillRect(rand()*128,rand()*128,kind==='wood'?2+rand()*19:2+rand()*5,1+rand()*3);}x.globalAlpha=1;if(kind==='wood'||kind==='roof'){for(let i=0;i<128;i+=16){x.fillStyle=a[1];x.fillRect(0,i,128,1);}}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.NearestFilter;return t}
 function organicTexture(kind){
@@ -349,6 +349,12 @@ export function createWorld(){
 
 
  const entity=matinta();scene.add(entity.root);entity.root.visible=false;
+ const clueProps=new T.Group();scene.add(clueProps);const paperOld=m(0xb6aa86),inkOld=m(0x51493a),tapeOld=m(0x353834);
+ for(const [x,z,kind] of [[-7.9,19.2,'paper'],[-8.5,-1.3,'book'],[-14.8,-19.2,'photo'],[10.1,-23,'tape'],[1.8,-35.3,'book']]){box(clueProps,darkWood,x,.27,z,.48,.54,.40);box(clueProps,wood,x,.56,z,.58,.06,.48);const mat=kind==='tape'?tapeOld:paperOld;box(clueProps,mat,x,.615,z,.27,.055,.19);if(kind==='tape'){for(const a of [-1,1])cylinder(clueProps,trim,x+a*.073,.65,z,.033,.033,.009,7);}else for(let j=0;j<4;j++)box(clueProps,inkOld,x,.647,z-.055+j*.031,.20,.003,.006);colliders.push({x,z,w:.46,d:.39,low:true});}
+ const shadow=person({name:'Desconhecido',skin:0x373832,cloth:0x282b26,pants:0x30332e,hair:0x262a24});shadow.root.position.set(3.7,0,7.8);shadow.root.visible=false;scene.add(shadow.root);
+ const curtain=new T.Group();curtain.position.set(-12.68,1.70,16.35);scene.add(curtain);for(let k=0;k<5;k++)box(curtain,m(0x5f6c5d),-.45+k*.19,0,0,.18,.88,.045);curtain.visible=false;
+ const prints=new T.Group();scene.add(prints);const mud=new T.MeshBasicMaterial({color:0x4b4135,transparent:true,opacity:.63,depthWrite:false});for(let k=0;k<5;k++){const o=new T.Mesh(new T.PlaneGeometry(.16,.28),mud);o.rotation.x=-Math.PI/2;o.rotation.z=(k%2?.13:-.12);o.position.set(-11.7+(k%2?.13:-.13),.052,-18.6-k*.39);prints.add(o);}prints.visible=false;
+ const haunt={clear(){shadow.root.visible=false;curtain.visible=false;prints.visible=false;},update(kind,left,t){this.clear();if(kind==='shadow'){shadow.root.visible=left>1.4;shadow.root.rotation.y=.8;shadow.animate(t,0);}if(kind==='window'){curtain.visible=true;curtain.rotation.y=.18*Math.sin(left*3);curtain.position.x=-12.68+.12*Math.sin(left*2);}if(kind==='prints')prints.visible=true;}};
  let isNight=false;
  function lighting(n){isNight=n;scene.background.set(n?0x293b42:0x89958a);scene.fog.color.copy(scene.background);scene.fog.density=n?.041:.032;hemi.intensity=n?.70:.94;hemi.color.set(n?0xa1b6cc:0xdde7d1);sun.intensity=n?.32:1.32;sun.color.set(n?0x8296bd:0xffdfb1);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?4.2:0;l.visible=false;});beacon.intensity=n?8:0;boatLamp.intensity=n?10:0;npcs.forEach(p=>p.root.visible=!n);}
  
@@ -391,5 +397,5 @@ export function createWorld(){
    inst.instanceMatrix.needsUpdate=true;inst.computeBoundingSphere();scene.add(inst);merged+=list.length;
  }
  console.info('Terra Maldita: caixas estáticas agrupadas:',merged);
- return {scene,boat,pilot,npcs,entity,doors,lighting,blocked,animate,syncWater,beacon,boatLamp,landmarks:[...landmarks,{name:'CAPELA',x:0,z:-39,type:'tower'}]};
+ return {scene,boat,pilot,npcs,entity,doors,lighting,blocked,animate,syncWater,beacon,boatLamp,haunt,landmarks:[...landmarks,{name:'CAPELA',x:0,z:-39,type:'tower'}]};
 }

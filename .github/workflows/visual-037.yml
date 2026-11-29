@@ -1,0 +1,29 @@
+name: Retro 0.37 visual and campaign verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/visual-037.yml']
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 >/tmp/terra-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node tools/check_visual_037.mjs
+          node tools/check_campaign.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: visual-037-screenshots
+          path: visual-037/

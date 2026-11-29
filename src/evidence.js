@@ -1,11 +1,11 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {matinta} from './characters.js?v=125';
-import {ps1Scene} from './ps1.js?v=125';
+import {matinta} from './characters.js?v=130';
+import {ps1Scene} from './ps1.js?v=130';
 // In-world recording: a separate real-time 3D scene, not a still picture.
 export function createEvidenceClip(){
  const scene=new T.Scene();scene.background=new T.Color(0x090e0b);scene.fog=new T.FogExp2(0x090e0b,.085);
  const camera=new T.PerspectiveCamera(63,874/386,.05,45);
- const target=new T.WebGLRenderTarget(438,194,{depthBuffer:true,minFilter:T.LinearFilter,magFilter:T.LinearFilter});
+ const target=new T.WebGLRenderTarget(384,170,{depthBuffer:true,minFilter:T.NearestFilter,magFilter:T.NearestFilter});
  const mat=c=>new T.MeshStandardMaterial({color:c,roughness:1,flatShading:true});
  const dirt=mat(0x625242),wood=mat(0x846d50),dark=mat(0x302e26),leaf=mat(0x354331),roof=mat(0x45463f);
  function paint(base,grain){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,64,64);let n=38;for(let j=0;j<500;j++){n=(n*1664525+1013904223)>>>0;const px=n%64,py=(n>>>8)%64;x.fillStyle=j%2?'#16191436':'#d3b58a24';x.fillRect(px,py,grain?13:3,1+j%3);}const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.magFilter=T.NearestFilter;return tx;}
@@ -31,9 +31,9 @@ export function createEvidenceClip(){
  const turn=Math.max(0,Math.min(1,(q-2.2)/1.1));look.x=-2.8+turn*4.4;
  const panic=Math.max(0,Math.min(1,(q-10.8)/1.1));const recoil=Math.max(0,Math.min(1,(q-12.0)/.8));camera.position.set(.12+Math.sin(q*4)*.025+panic*.18,1.56+Math.sin(q*7)*.018-recoil*.32,2.8+panic*.85);
  camera.lookAt(look);camera.rotateZ(Math.sin(q*3.1)*.016+panic*.09*Math.sin(q*13));
- figure.root.visible=q>=2.6&&q<13.7;
+ figure.root.visible=(q>=4.1&&q<6.6)||(q>=10.65&&q<11.12);
  figure.root.position.set(1.6-.20*Math.max(0,q-9),0,-7.8+Math.max(0,q-10)*.62);
- if(q<3.7){figure.setForm('human');figure.animate(q,'idle');}else if(q<12.7){figure.setForm('transform');figure.animate(q,'transform',(q-3.7)/9,.55+.35*Math.sin(q*4));}else{figure.setForm('hybrid');figure.animate(q,'chase');}
+ if(q<9){figure.setForm('human');figure.root.position.x=1.6-.35*Math.max(0,q-4.1);figure.animate(q,'idle');}else{figure.setForm('bird');figure.root.position.set(-4.15,1.2,-2.77);figure.animate(q,'idle');}windowLight.intensity=q>8.7&&q<10.2?.08:.8;
  lamp.intensity=q<13.1?42*(1-.32*panic)*(q>10.8?.82+.18*Math.sin(q*17):1):0;const old=renderer.getRenderTarget();renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(old);}
  return {texture:target.texture,render};
 }
