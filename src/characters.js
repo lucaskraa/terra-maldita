@@ -222,7 +222,7 @@ export function person(opts={}){
  // Eyelids are individual small meshes, separate from the painted face.
  const lids=[];if(o.name!=='Matinta'){for(const side of [-1,1]){const xx=side*.058*(o.faceWidth||1),lid=build(head,m,b=>b.quad([xx-.023,.031,.116],[xx+.023,.031,.116],[xx+.022,.007,.120],[xx-.022,.007,.120],5));lid.visible=false;lids.push(lid);}}
  let speakingPose=false,gestureEnergy=0;
- const seedOffset=[...o.name].reduce((a,c)=>a+c.charCodeAt(0),0)*.017;
+ const seedOffset=[...(o.name||'Morador')].reduce((a,c)=>a+c.charCodeAt(0),0)*.017;
  const cadence=elder?5.8:young?8.0:heavy?6.4:7.1;
  function animate(t,walk=0){const q=t,step=q*cadence,old=elder?1:0,breathe=Math.sin(q*(elder?1.7:2.05)),stride=Math.sin(step),lift=Math.abs(stride);
  hips.position.y=.94+lift*.034*walk+breathe*.004;hips.rotation.y=.045*stride*walk;hips.rotation.z=.032*Math.cos(step)*walk;torso.rotation.x=.035+old*.095+.10*walk+breathe*.009;torso.rotation.y=-.035*stride*walk;torso.rotation.z=-.021*Math.cos(step)*walk+Math.sin(q*.72)*.008;head.rotation.set(-old*.07+Math.sin(q*1.4)*.016-stride*.018*walk,Math.sin(q*.75)*.055,-hips.rotation.z*.55+Math.sin(q*.9)*.013);const blink=(q+seedOffset)% (4.1+seedOffset%2.1);for(const lid of lids){lid.visible=blink<.13;lid.scale.y=blink<.065?blink/.065:(.13-blink)/.065;lid.scale.y=Math.max(.05,lid.scale.y);}jaw.rotation.x=0;jaw.visible=false;if(!jaw.userData.articulate||!speakingPose)jaw.userData.articulate?.(0,0);
@@ -320,7 +320,7 @@ function monsterModel(p){
  return {root,head,animate,pose};
 }
 function birdModel(p){
- const m=atlas({...defaults,name:'Matinta ave',skin:0x6f6955,cloth:0x222723,hair:0x292b24,pants:0x252722,feather:0x555a45,shawl:0x34382c,monster:true});
+ const m=atlas({...defaults,name:'Matinta ave',skin:0x6f6955,cloth:0x222723,hair:0x292b24,pants:0x252722,feather:0x544b39,shawl:0x34382c,monster:true});
  const root=joint(p),body=joint(root,0,.52,0),neck=joint(body,0,.10,.17),head=joint(neck,0,.25,.12);
  // Flight feathers must lie in the XZ plane, not in the vertical plane used for garments.
  function flight(g,base,tip,width,tile=9,bend=.025){const [x,y,z]=base,[tx,ty,tz]=tip,dx=tx-x,dz=tz-z,L=Math.hypot(dx,dz)||1,px=-dz/L,pz=dx/L;const rows=[0,.23,.55,.83,1].map((t,i)=>{const w=width*[.25,.92,1,.70,0][i],a=x+(tx-x)*t,b=y+(ty-y)*t,c=z+(tz-z)*t;return [[a+px*w,b,c+pz*w],[a,b+bend*Math.sin(Math.PI*t),c],[a-px*w,b,c-pz*w]];});for(let i=0;i<4;i++){const a=rows[i],b=rows[i+1],u=1-i/4,v=1-(i+1)/4;if(i===3){g.tri(a[0],a[1],b[1],tile,[[0,u],[.5,u],[.5,v]]);g.tri(a[1],a[2],b[1],tile,[[.5,u],[1,u],[.5,v]]);}else{g.quad(a[0],a[1],b[1],b[0],tile,[[0,u],[.5,u],[.5,v],[0,v]]);g.quad(a[1],a[2],b[2],b[1],tile,[[.5,u],[1,u],[1,v],[.5,v]]);}}}
@@ -346,10 +346,10 @@ function birdModel(p){
  for(const side of [-1,1]){
  const shoulder=joint(body,side*.16,.075,.035),elbow=joint(shoulder,side*.48,0,-.09),wrist=joint(elbow,side*.43,0,-.07);
  build(shoulder,m,g=>{g.rings([[-.07,.115,.10,side*.10,0],[.04,.155,.17,side*.12,0]],8,9);g.quad([0,.045,.13],[side*.48,.03,.035],[side*.48,-.025,-.24],[0,-.04,-.20],9);
- for(let j=0;j<2;j++)for(let i=0;i<7;i++){let x=side*(.02+i*.066);flight(g,[x,.02-j*.026,.09-j*.12],[x+side*.11,-.02-j*.035,-.22-j*.17],.060,9,.021);}});
+ for(let j=0;j<2;j++)for(let i=0;i<7;i++){let x=side*(.02+i*.066);flight(g,[x,.02-j*.026,.09-j*.12],[x+side*.11,-.02-j*.035,-.22-j*.17],.060,j===0?11:9,.021);}});
  build(elbow,m,g=>{g.quad([0,.025,.13],[side*.43,.02,.07],[side*.43,-.025,-.20],[0,-.035,-.24],9);
- for(let j=0;j<2;j++)for(let i=0;i<7;i++){let x=side*i*.062;flight(g,[x,.018-j*.025,.055-j*.10],[x+side*.15,-.04,-.32-j*.13],.055,9,.019);}});
- build(wrist,m,g=>{for(let i=0;i<10;i++){let x=side*i*.025;flight(g,[x,.007,-i*.015],[side*(.66-i*.025),-.03,-.08-i*.062],.050,9,.023);}});
+ for(let j=0;j<2;j++)for(let i=0;i<7;i++){let x=side*i*.062;flight(g,[x,.018-j*.025,.055-j*.10],[x+side*.15,-.04,-.32-j*.13],.055,(i+j)%3===0?15:9,.019);}});
+ build(wrist,m,g=>{for(let i=0;i<10;i++){let x=side*i*.025;flight(g,[x,.007,-i*.015],[side*(.66-i*.025),-.03,-.08-i*.062],.050,i%3===0?11:15,.023);}});
  wings.push({shoulder,elbow,wrist,side});
  const folded=joint(body,side*.15,.035,-.025);build(folded,m,g=>{g.rings([[-.12,.057,.20,0,-.10],[.01,.104,.29,0,-.07],[.09,.075,.22,0,-.03]],8,9);for(let row=0;row<3;row++)for(let j=0;j<6;j++){const x=side*(.015+row*.024),y=.07-j*.027,z=.14-j*.045;flight(g,[x,y,z],[x+side*.05,y-.07,-.40-j*.043],.047,9,.020);}});folds.push(folded);
  // Legs follow body attitude during flight, with separate toes and backward talon.
