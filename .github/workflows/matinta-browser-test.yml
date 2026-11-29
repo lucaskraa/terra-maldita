@@ -1,4 +1,4 @@
-name: Matinta browser smoke test 0.30
+name: Matinta browser smoke test 0.31
 on:
   workflow_dispatch:
   push:
@@ -21,8 +21,11 @@ jobs:
       - run: |
           python3 -m http.server 8765 > /tmp/terra-http.log 2>&1 &
           node tools/check_matinta_browser.mjs
+          node tools/check_campaign.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: attack-preview
-          path: attack-preview.png
+          path: |
+            attack-preview.png
+            campaign-ending.png
