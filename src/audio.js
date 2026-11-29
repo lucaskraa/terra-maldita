@@ -1,5 +1,5 @@
 export class Sound {
- constructor(){this.ctx=null;this.master=null;this.bed=null;this.filter=null;this.night=false;this.timer=0;this.muted=false;this.samples={};this.ambience=null;this.ambientGain=null;this.boating=false;this.loading=false;this.lastCall=-1;this.ambientPause=0;}
+ constructor(){this.ctx=null;this.master=null;this.bed=null;this.filter=null;this.night=false;this.timer=0;this.muted=false;this.samples={};this.ambience=null;this.ambientGain=null;this.boating=false;this.loading=false;this.lastCall=-1;this.ambientPause=0;this.engineLoop=null;}
  async start(){if(!this.ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;const c=this.ctx=new AC();this.master=c.createGain();this.master.gain.value=.55;const limiter=c.createDynamicsCompressor();limiter.threshold.value=-12;limiter.knee.value=12;limiter.ratio.value=8;limiter.attack.value=.004;limiter.release.value=.2;this.master.connect(limiter).connect(c.destination);const b=c.createBuffer(1,c.sampleRate*3,c.sampleRate);const a=b.getChannelData(0);let last=0;for(let i=0;i<a.length;i++){last=.96*last+.04*(Math.random()*2-1);a[i]=last*4}this.buffer=b;const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=this.filter=c.createBiquadFilter();f.type='lowpass';f.frequency.value=950;const v=this.bed=c.createGain();v.gain.value=.13;s.connect(f).connect(v).connect(this.master);s.start()}await this.ctx.resume();if(!this.loading){this.loading=true;this.loadSamples();}}
  async loadSamples(){
  const urls={forest:'https://upload.wikimedia.org/wikipedia/commons/8/87/404114_felix-blume_toucans-singing-in-the-amazonian-rainforest-brazil.ogg',scream:'https://upload.wikimedia.org/wikipedia/commons/e/e6/Nick121087_-_Demonic_Woman_Scream_%28cc0%29_%28freesound%29.mp3'};
@@ -16,7 +16,12 @@ export class Sound {
  wings(p=0){for(let i=0;i<3;i++)this.noise(.32,.32,180,p,i*.25)}
  scare(){if(!this.ctx)return;const recorded=this.sample('scream',.48,.89);this.noise(.46,.36,1450);this.noise(.8,.23,380);this.tone({freq:710,end:125,duration:.62,volume:recorded?.035:.16,type:'sawtooth'});this.tone({freq:92,end:38,duration:.9,volume:.19,type:'triangle'});this.tone({freq:1820,end:510,duration:.34,volume:.09,type:'triangle',delay:.08});}
  step(){this.noise(.17,.12,190);this.noise(.10,.07,1200,0,.035);this.tone({freq:78,end:39,duration:.11,volume:.035,type:'triangle'});}
- motor(){this.tone({freq:54,end:57,duration:1.12,type:'triangle',volume:.07});this.tone({freq:109,end:114,duration:1.12,type:'sawtooth',volume:.018});this.noise(.95,.11,180);this.noise(.62,.10,1200,Math.random()>.5?.6:-.6,.12);}
+ motor(){if(!this.ctx)return;
+ if(!this.engineLoop){const c=this.ctx,now=c.currentTime,base=c.createOscillator(),harm=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain();base.type='triangle';harm.type='sawtooth';base.frequency.value=49;harm.frequency.value=98;lp.type='lowpass';lp.frequency.value=220;g.gain.value=.0001;base.connect(lp);harm.connect(lp);lp.connect(g).connect(this.master);base.start();harm.start();g.gain.setTargetAtTime(.085,now,.4);this.engineLoop={base,harm,g};}
+ const e=this.engineLoop,now=this.ctx.currentTime,f=49+Math.random()*3;e.base.frequency.setTargetAtTime(f,now,.25);e.harm.frequency.setTargetAtTime(f*2,now,.25);
+ this.noise(.65+Math.random()*.65,.07,550+Math.random()*300,Math.random()*1.5-.75);if(Math.random()>.55)this.noise(.23,.045,1500,Math.random()*1.6-.8,.15);
+ }
+ stopMotor(){if(!this.engineLoop||!this.ctx)return;const e=this.engineLoop,now=this.ctx.currentTime;e.g.gain.setTargetAtTime(.0001,now,.15);e.base.stop(now+.7);e.harm.stop(now+.7);this.engineLoop=null;}
  update(dt,quiet=false){if(!this.ctx)return;this.timer-=dt;this.ambientPause=Math.max(0,this.ambientPause-dt);if(this.bed)this.bed.gain.setTargetAtTime(quiet?.025:.10,this.ctx.currentTime,.4);
  if(this.ambientGain)this.ambientGain.gain.setTargetAtTime(this.night||quiet||this.ambientPause>0?0:.055,this.ctx.currentTime,1.2);
  if(this.timer>0||quiet)return;
