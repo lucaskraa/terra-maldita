@@ -1,0 +1,163 @@
+[
+  {
+    "actor": "Dona Amélia",
+    "line": 17,
+    "wer": 0.08333333333333333,
+    "transcript": " Não prometa aquilo que não pode entregar.  Agora vá antes de escorcer.",
+    "duration_seconds": 6.32
+  },
+  {
+    "actor": "Dona Amélia",
+    "line": 20,
+    "wer": 0.09090909090909091,
+    "transcript": " Você me prometeu uma ofrenda esta noite.  Vai cumprir sua palavra.",
+    "duration_seconds": 6.0
+  },
+  {
+    "actor": "Dona Amélia",
+    "line": 21,
+    "wer": 0.08333333333333333,
+    "transcript": " Você esteve procurando algo que não entende.  Ainda pode fazer uma ofrenda.",
+    "duration_seconds": 6.4
+  },
+  {
+    "actor": "Seu Antônio",
+    "line": 13,
+    "wer": 0.11764705882352941,
+    "transcript": " Vi uma ave no telhado, quando eu leia de novo, tinha uma mulher no chão, não sei explicar.",
+    "duration_seconds": 6.64
+  },
+  {
+    "actor": "O assobio",
+    "line": 22,
+    "wer": 0.0,
+    "transcript": " A voz parece esperar uma resposta, o que você faz?",
+    "duration_seconds": 5.84
+  },
+  {
+    "actor": "Dona Celina",
+    "line": 14,
+    "wer": 0.21428571428571427,
+    "transcript": " Quando ela subia, alguns prometem uma oferenda para amanhã seguinte.  Se Prometer, Cumpra!",
+    "duration_seconds": 7.92
+  },
+  {
+    "actor": "Dona Lúcia",
+    "line": 12,
+    "wer": 0.05555555555555555,
+    "transcript": " Pode ficar na hospedagem.  A noite, mantenha a janela fechada.  Se escutar um açubil, não responda por brincadeira.",
+    "duration_seconds": 9.76
+  },
+  {
+    "actor": "Marcos",
+    "line": 15,
+    "wer": 0.0,
+    "transcript": " É só um pássaro cara, mas ontem o rádio desligou sozinho.  Ninguém quer conversar sobre isso.",
+    "duration_seconds": 8.64
+  },
+  {
+    "actor": "Raimundo",
+    "line": 8,
+    "wer": 0.1111111111111111,
+    "transcript": " Tu veio de longe só para procurar a matinta?",
+    "duration_seconds": 3.68
+  },
+  {
+    "actor": "Raimundo",
+    "line": 10,
+    "wer": 0.0,
+    "transcript": " ouvir falar é uma coisa  ouvir ela é outra",
+    "duration_seconds": 5.28
+  },
+  {
+    "actor": "Raimundo",
+    "line": 11,
+    "wer": 0.14285714285714285,
+    "transcript": " Ali, vou te deixar no trapiche.",
+    "duration_seconds": 4.24
+  },
+  {
+    "actor": "Raimundo",
+    "line": 16,
+    "wer": 0.0,
+    "transcript": " ouvir falar é uma coisa, ouvir ela é outra, volto amanhã cedo",
+    "duration_seconds": 6.72
+  },
+  {
+    "actor": "Raimundo",
+    "line": 18,
+    "wer": 0.1111111111111111,
+    "transcript": " Volto amanhã cedo, não invente de responder ao açubio.",
+    "duration_seconds": 5.6
+  },
+  {
+    "actor": "Protagonista",
+    "line": 0,
+    "wer": 0.0,
+    "transcript": " Uma mensagem nova de onde será?",
+    "duration_seconds": 3.76
+  },
+  {
+    "actor": "Protagonista",
+    "line": 1,
+    "wer": 0.0,
+    "transcript": " Matinta Pereira. Nunca ouvi essa história por aqui.",
+    "duration_seconds": 4.8
+  },
+  {
+    "actor": "Protagonista",
+    "line": 2,
+    "wer": 0.0,
+    "transcript": " Deixe-me pesquisar direito.",
+    "duration_seconds": 3.12
+  },
+  {
+    "actor": "Protagonista",
+    "line": 3,
+    "wer": 0.07692307692307693,
+    "transcript": " Uma mulher que se transforma em ave.  O assubio anuncia a chegada dela.",
+    "duration_seconds": 5.84
+  },
+  {
+    "actor": "Protagonista",
+    "line": 4,
+    "wer": 0.1111111111111111,
+    "transcript": " Quem promete uma ofenda precisa cumprir no dia seguinte.",
+    "duration_seconds": 4.16
+  },
+  {
+    "actor": "Protagonista",
+    "line": 5,
+    "wer": 0.0,
+    "transcript": " É no Pará. Vou pegar o barco e conversar com os moradores.",
+    "duration_seconds": 5.52
+  },
+  {
+    "actor": "Protagonista",
+    "line": 6,
+    "wer": 0.07692307692307693,
+    "transcript": " Fala, pessoal. Vim ao Pará investigar uma história que o inscrito me mandou.",
+    "duration_seconds": 5.92
+  },
+  {
+    "actor": "Protagonista",
+    "line": 7,
+    "wer": 0.13333333333333333,
+    "transcript": " Dizem que uma mulher a sabia todas as noites.  Hoje vou tentar descobrir o que é.",
+    "duration_seconds": 6.32
+  },
+  {
+    "actor": "Protagonista",
+    "line": 9,
+    "wer": 0.0,
+    "transcript": " O Senhor já ouviu falar dela?",
+    "duration_seconds": 2.96
+  },
+  {
+    "actor": "Protagonista",
+    "line": 19,
+    "wer": 0.0,
+    "transcript": " Teste de áudio. Aqui é o Rastro Noturno. Você está ouvindo minha voz.",
+    "duration_seconds": 7.2
+  }
+]
