@@ -21,11 +21,29 @@ jobs:
           ffprobe -v error -show_entries format=duration,size -of json assets/sfx/matinta-bird-attack.ogg
           test "$(wc -c < assets/sfx/matinta-bird-attack.ogg)" -gt 3000
           printf '%s\n' 'Bird Scream.wav — SFX by Dan Knoflicek (Macro), CC BY 3.0.' 'Source: https://opengameart.org/content/screaming' 'License: https://creativecommons.org/licenses/by/3.0/' 'Modified: silence trim, EQ, loudness normalization, mono Ogg encoding.' > assets/sfx/matinta-bird-attack.CREDITS.txt
+      - name: Prepare new sustained scream from public CC0 preview
+        continue-on-error: true
+        run: |
+          python - <<'PY'
+          import urllib.request,re,html
+          from pathlib import Path
+          req=urllib.request.Request('https://freesound.org/people/NachtmahrTV/sounds/618112/',headers={'User-Agent':'Mozilla/5.0'})
+          page=html.unescape(urllib.request.urlopen(req,timeout=25).read().decode()).replace('\\/','/')
+          urls=re.findall(r'https://(?:cdn|www)\.freesound\.org/previews/[^"\s<>]+?\.mp3',page)
+          urls=[u for u in urls if '618112_' in u]
+          assert urls, 'Public preview not available'
+          u=next((x for x in urls if 'hq' in x),urls[0])
+          Path('/tmp/long-scream.mp3').write_bytes(urllib.request.urlopen(u,timeout=25).read())
+          PY
+          ffmpeg -v error -y -i /tmp/long-scream.mp3 -af 'highpass=f=90,silenceremove=start_periods=1:start_duration=0.02:start_threshold=-40dB,loudnorm=I=-17:TP=-2:LRA=9' -ac 1 -ar 44100 -c:a libvorbis -q:a 5 assets/sfx/matinta-long-scream.ogg
+          ffprobe -v error -show_entries format=duration,size -of json assets/sfx/matinta-long-scream.ogg
+          printf '%s\n' 'Woman Scream — NachtmahrTV, CC0.' 'https://freesound.org/people/NachtmahrTV/sounds/618112/' 'Edited: EQ, silence trim and normalization.' > assets/sfx/matinta-long-scream.CREDITS.txt
       - name: Publish audio
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add assets/sfx/matinta-bird-attack.*
+          if test -s assets/sfx/matinta-long-scream.ogg && test -s assets/sfx/matinta-long-scream.CREDITS.txt; then git add assets/sfx/matinta-long-scream.*; fi
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Add licensed avian attack scream'
           for i in 1 2 3 4 5; do
