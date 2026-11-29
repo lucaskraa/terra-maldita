@@ -1,0 +1,56 @@
+name: Add performed horror vocals
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/performed-horror-vocals.yml']
+permissions:
+  contents: write
+jobs:
+  vocals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and validate CC0 voice performances
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+          mkdir -p assets/sfx
+          python - <<'PY'
+          import urllib.request,re,html,urllib.parse,subprocess
+          from pathlib import Path
+          base='https://opengameart.org'
+          for slug,name,filename in [('female-scream-1','performed-scream','female_scream_1.ogg'),('female-hurt-grunts-groans','performed-pain','female_hurt_grunts_groans_1.ogg'),('evil-screech-1','performed-screech','evil_screech_1.ogg')]:
+              req=urllib.request.Request(base+'/content/'+slug,headers={'User-Agent':'Mozilla/5.0'})
+              try:
+                  page=urllib.request.urlopen(req,timeout=25).read().decode()
+                  if 'CC0' not in page: raise ValueError('License not found')
+                  links=[urllib.parse.urljoin(base,html.unescape(u)) for u in re.findall(r'href="([^"]+)"',page) if re.search(r'\.(ogg|wav|mp3)(?:\?|$)',u,re.I)]
+                  candidates=[u for u in links if filename.lower() in u.lower()] or [u for u in links if '/sites/default/files/' in u]
+              except Exception:
+                  candidates=[]
+              candidates.append(base+'/sites/default/files/'+filename)
+              for url in dict.fromkeys(candidates):
+                  try:
+                      req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0'})
+                      tmp='/tmp/'+name+'.audio'
+                      Path(tmp).write_bytes(urllib.request.urlopen(req,timeout=30).read())
+                      subprocess.run(['ffmpeg','-v','error','-y','-i',tmp,'-af','highpass=f=65,loudnorm=I=-18:TP=-2:LRA=9','-ac','1','-ar','44100','-c:a','libvorbis','-q:a','5','assets/sfx/'+name+'.ogg'],check=True)
+                      subprocess.run(['ffprobe','-v','error','-show_entries','format=duration,size','assets/sfx/'+name+'.ogg'],check=True)
+                      assert Path('assets/sfx/'+name+'.ogg').stat().st_size>3000
+                      break
+                  except Exception as e:
+                      print(name,e)
+              else:
+                  raise RuntimeError('No valid audio: '+name)
+          PY
+      - name: Commit audio
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/sfx/performed-*.ogg
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Add CC0 AuraVoice performances for Matinta'
+          git pull --rebase origin main
+          git push origin HEAD:main
