@@ -50,9 +50,8 @@ function atlas(o){
  poly([[29,38],[32,40],[36,39],[38,42],[33,44],[27,42]],shade(.77));
  x.fillStyle=shade(.43);x.fillRect(28,41,2,1.5);x.fillRect(35,41,2,1.5);
  const mw=o.mouthWidth||9;
- stain(32,mouthY,12,4,'55','#74433b');
- poly([[32-mw,mouthY],[29,mouthY-1.8],[33,mouthY-1],[36,mouthY-1.5],[32+mw,mouthY],[35,mouthY+1.9],[29,mouthY+1.4]],aged?'#563e36':'#78564d');
- line([32-mw+1,mouthY+.4],[32+mw-1,mouthY+.2],shade(.45),.9);
+ stain(32,mouthY,12,4,'40','#74433b');
+ if(o.name==='Matinta'||o.monster){poly([[32-mw,mouthY],[29,mouthY-1.8],[33,mouthY-1],[36,mouthY-1.5],[32+mw,mouthY],[35,mouthY+1.9],[29,mouthY+1.4]],aged?'#563e36':'#78564d');line([32-mw+1,mouthY+.4],[32+mw-1,mouthY+.2],shade(.45),.9);}
  stain(32,mouthY+3.2,7,2,'50','#d0b697');stain(32,mouthY+9,11,4,'40','#4c382c');
  if(aged){for(let k=0;k<4;k++){let y=11+k*2.3;line([16+k*2,y],[47-k*2,y+.4],shade(.73),.65);line([17+k*2,y+.8],[46-k*2,y+1.2],shade(1.12),.55);}for(let k=0;k<10;k++){let px=15+rand()*34,py=34+rand()*22;stain(px,py,1.1+rand()*1.2,1.3,'40','#583c2e');}}
  if(o.beard){stain(32,52,19,10,'90','#4c463b');for(let k=0;k<460;k++){x.fillStyle=rgb(o.hair,.64+rand()*.62);x.globalAlpha=.42;x.fillRect(16+rand()*32,45+rand()*14,.6,1+rand());}x.globalAlpha=1;}
@@ -162,7 +161,7 @@ function headMesh(head,m,o){
  return [x,y,z];}));
  const uv=v=>[.5+v[0]/(.32*width),(v[1]+.20)/.40];
  for(let r=0;r<points.length-1;r++)for(let k=0;k<angles.length;k++){const n=(k+1)%angles.length,a=points[r][k],c=points[r][n],d=points[r+1][n],e=points[r+1][k],front=Math.abs(angles[k])<=1.04&&Math.abs(angles[n])<=1.04;
- if(o.name!=='Matinta'&&r===2&&k>=6&&k<=9)continue; // real mouth opening, not an overlay on a closed face
+ if(o.name!=='Matinta'&&r===2&&k>=7&&k<=8)continue; // real mouth opening, not an overlay on a closed face
  b.quad(a,c,d,e,front?0:5,front?[a,c,d,e].map(uv):[[k/16,r/11],[(k+1)/16,r/11],[(k+1)/16,(r+1)/11],[k/16,(r+1)/11]]);}
  for(const side of [-1,1]){b.rings([[-.058,.019,.025,side*.132*width,-.005],[-.022,.030,.027,side*.135*width,-.01],[.035,.023,.023,side*.132*width,-.014]],6,5);}
  // Hair is a closed cap with a deliberate hairline, not disconnected rectangles.
@@ -178,10 +177,11 @@ function headMesh(head,m,o){
  const jaw=joint(head,0,-.074,.078);
  build(jaw,m,b=>{b.quad([-.05,-.013,.048],[.05,-.013,.048],[.038,-.046,.045],[-.038,-.046,.045],6);b.rings([[-.062,.050,.028,0,.021],[-.047,.064,.035,0,.025]],8,5);});jaw.visible=false;
  if(o.name!=='Matinta'){
- const cavity=build(head,m,b=>{b.quad([-.047*width,-.070,.087],[.047*width,-.070,.087],[.049*width,-.150,.087],[-.049*width,-.150,.087],6);b.quad([-.025*width,-.078,.099],[.025*width,-.078,.099],[.024*width,-.086,.099],[-.024*width,-.086,.099],7);}); 
- const attr=face.geometry.attributes.position,uvs=face.geometry.attributes.uv,rest=attr.array.slice(),weights=new Float32Array(attr.count);
- for(let i=0;i<attr.count;i++){const x=rest[i*3],y=rest[i*3+1],z=rest[i*3+2],tile=Math.floor(uvs.getX(i)*4)+4*Math.floor((1-uvs.getY(i))*4);if((tile===0||tile===5)&&y<=-.107&&z>.025){weights[i]=clamp((z-.025)/.07,0,1)*clamp(1-Math.abs(x)/(.12*width),0,1);}}
- let last=-1; jaw.userData.articulate=(open=0,round=0)=>{open=clamp(open,0,1);round=clamp(round,0,1);const stamp=Math.round(open*40)*100+Math.round(round*20);if(stamp===last)return;last=stamp;for(let i=0;i<attr.count;i++){const j=i*3,x=rest[j],y=rest[j+1],z=rest[j+2],w=weights[i];const lip=Math.abs(y+.108)<.001?1:0;const seam=lip*clamp((.085*width-Math.abs(x))/(.030*width),0,1);attr.array[j]=x*(1-round*w*.12);attr.array[j+1]=y+seam*.031-open*w*.034;attr.array[j+2]=z+round*w*.009-open*w*.004;}attr.needsUpdate=true;face.geometry.computeVertexNormals();face.geometry.computeBoundingSphere();};jaw.userData.articulate(0,0);
+ const cavity=build(head,m,b=>{b.quad([-.027*width,-.071,.097],[.027*width,-.071,.097],[.027*width,-.132,.097],[-.027*width,-.132,.097],6);b.quad([-.021*width,-.077,.113],[.021*width,-.077,.113],[.020*width,-.086,.113],[-.020*width,-.086,.113],7);});
+ const attr=face.geometry.attributes.position,rest=attr.array.slice(),weights=new Float32Array(attr.count),edges=new Float32Array(attr.count);
+ for(let i=0;i<attr.count;i++){const x=rest[i*3],y=rest[i*3+1],z=rest[i*3+2];if(y<=-.107&&z>.045){weights[i]=clamp((z-.045)/.060,0,1)*clamp(1-Math.abs(x)/(.115*width),0,1);if(Math.abs(y+.108)<.001&&Math.abs(x)<.027*width)edges[i]=1;}}
+ let last=-1; jaw.userData.articulate=(open=0,round=0)=>{open=clamp(open,0,1);round=clamp(round,0,1);const stamp=Math.round(open*24)*100+Math.round(round*12);if(stamp===last)return;last=stamp;for(let i=0;i<attr.count;i++){const j=i*3,x=rest[j],y=rest[j+1],z=rest[j+2],w=weights[i],edge=edges[i];attr.array[j]=x*(1-round*w*.075);attr.array[j+1]=y+edge*(.032-open*.023)-open*w*.013;attr.array[j+2]=z+round*w*.004-open*w*.002;}attr.needsUpdate=true;face.geometry.computeVertexNormals();};jaw.userData.articulate(0,0);
+
  }
  return jaw;
 }
