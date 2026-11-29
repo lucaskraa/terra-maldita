@@ -254,11 +254,11 @@ function monsterModel(p){
  // parent and one on the child are blended at the bend, rather than adding balls.
  const seams=[];
  function skinTube(parent,child,rows,n,tile,axis='y'){
- const vertices=[],weights=[],builder=new Builder();
- const rings=rows.map(([y,rx,rz,w,cx=0,cz=0])=>Array.from({length:n},(_,i)=>{const a=TAU*(i+.5)/n;const x=cx+Math.sin(a)*rx,z=cz+Math.cos(a)*rz;return {p:axis==='x'?[y,x,z]:[x,y,z],w};}));
- for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){const k=(i+1)%n,A=rings[j][i],B=rings[j][k],C=rings[j+1][k],D=rings[j+1][i];const ids=[A,B,C,A,C,D];for(const q of ids){vertices.push(...q.p);weights.push(q.w);}builder.quad(A.p,B.p,C.p,D.p,tile,[[i/n,j/(rows.length-1)],[(i+1)/n,j/(rows.length-1)],[(i+1)/n,(j+1)/(rows.length-1)],[i/n,(j+1)/(rows.length-1)]]);}
- const mesh=builder.mount(parent,m),attr=mesh.geometry.attributes.position;mesh.frustumCulled=false;const p0=new T.Vector3(),p1=new T.Vector3();
- seams.push(()=>{child.updateMatrix();for(let i=0;i<weights.length;i++){const j=i*3,w=weights[i];p0.set(vertices[j],vertices[j+1],vertices[j+2]);p1.copy(p0).applyMatrix4(child.matrix);p0.add(child.position).lerp(p1,w);attr.setXYZ(i,p0.x,p0.y,p0.z);}attr.needsUpdate=true;mesh.geometry.computeVertexNormals();});
+ const vertices=[],weights=[],normalGroups=[],builder=new Builder();
+ const rings=rows.map(([y,rx,rz,w,cx=0,cz=0],r)=>Array.from({length:n},(_,i)=>{const a=TAU*(i+.5)/n;const x=cx+Math.sin(a)*rx,z=cz+Math.cos(a)*rz;return {p:axis==='x'?[y,x,z]:[x,y,z],w,i:r*n+i};}));
+ for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){const k=(i+1)%n,A=rings[j][i],B=rings[j][k],C=rings[j+1][k],D=rings[j+1][i];const ids=[A,B,C,A,C,D];for(const q of ids){vertices.push(...q.p);weights.push(q.w);normalGroups.push(q.i);}builder.quad(A.p,B.p,C.p,D.p,tile,[[i/n,j/(rows.length-1)],[(i+1)/n,j/(rows.length-1)],[(i+1)/n,(j+1)/(rows.length-1)],[i/n,(j+1)/(rows.length-1)]]);}
+ const mesh=builder.mount(parent,m),attr=mesh.geometry.attributes.position;mesh.frustumCulled=false;const p0=new T.Vector3(),p1=new T.Vector3(),sum=new Float32Array(rows.length*n*3);let last=null;
+ seams.push(()=>{child.updateMatrix();const matrix=child.matrix.elements;if(last&&matrix.every((x,i)=>Math.abs(x-last[i])<1e-6))return;last=Array.from(matrix);for(let i=0;i<weights.length;i++){const j=i*3,w=weights[i];p0.set(vertices[j],vertices[j+1],vertices[j+2]);p1.copy(p0).applyMatrix4(child.matrix);p0.add(child.position).lerp(p1,w);attr.setXYZ(i,p0.x,p0.y,p0.z);}attr.needsUpdate=true;mesh.geometry.computeVertexNormals();const normal=mesh.geometry.attributes.normal;sum.fill(0);for(let i=0;i<normal.count;i++){const k=normalGroups[i]*3;sum[k]+=normal.getX(i);sum[k+1]+=normal.getY(i);sum[k+2]+=normal.getZ(i);}for(let i=0;i<normal.count;i++){const k=normalGroups[i]*3,n=Math.hypot(sum[k],sum[k+1],sum[k+2])||1;normal.setXYZ(i,sum[k]/n,sum[k+1]/n,sum[k+2]/n);}normal.needsUpdate=true;});
  return mesh;
  }
  function cheekStrip(side){const b=new Builder(),pts=[[side*.071,-.060,.067],[side*.071,-.092,.104],[side*.047,-.025,.090],[side*.058,-.070,.076]];b.quad(...pts,5);const mesh=b.mount(head,m),attr=mesh.geometry.attributes.position,indices=[0,1,2,0,2,3],p=new T.Vector3();mesh.frustumCulled=false;seams.push(()=>{jaw.updateMatrix();for(let i=0;i<indices.length;i++){const k=indices[i];p.set(...pts[k]);if(k>=2)p.applyMatrix4(jaw.matrix);attr.setXYZ(i,p.x,p.y,p.z);}attr.needsUpdate=true;mesh.geometry.computeVertexNormals();});}
@@ -310,7 +310,7 @@ function monsterModel(p){
  for(const side of [-1,1]){
  const len=side===-1?.57:.50,fore=side===-1?.61:.54;
  const a=joint(spine,side*.247,.38,-.022);
- build(a,m,b=>{b.rings([[-.15,.11,.088,0,-.015],[-.02,.12,.092,0,-.02],[.035,.083,.078]],8,8);for(let j=0;j<6;j++)b.lock((j-2.5)*.03,-.05-j*.021,-.058,side*.12,-.25-j*.021,-.055,.045,9);});
+ build(a,m,b=>{for(let j=0;j<6;j++)b.lock((j-2.5)*.03,-.05-j*.021,-.058,side*.12,-.25-j*.021,-.055,.045,9);});
  const elbow=joint(a,0,-len+.014,0);
  skinTube(a,elbow,[[-fore,.030,.025,1],[-fore*.66,.039,.032,1],[-.14,.053,.044,1],[-.045,.047,.040,.85],[.025,.046,.040,.38],[.11,.051,.043,0],[len*.73,.077,.060,0],[len+.010,.072,.059,0]],8,5);
  const hand=joint(elbow,0,-fore+.014,.015),fingers=[];build(hand,m,b=>{b.rings([[-.105,.066,.031],[-.041,.071,.034],[.012,.036,.027]],8,5);b.wedge([side*.04,-.028,.012],[side*.065,-.036,.013],[side*.12,-.125,.060],[side*.04,-.028,-.014],[side*.065,-.036,-.014],[side*.12,-.125,.045],5);});
