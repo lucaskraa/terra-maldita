@@ -32,26 +32,26 @@ export function createWorld(){
  float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
  float wave(vec2 p){return sin(dot(p,vec2(.81,1.25))+uTime*.95)*.40+sin(dot(p,vec2(-1.8,.45))+uTime*.72)*.26+sin(dot(p,vec2(3.2,2.5))-uTime*1.55)*.15+noise(p*.34+vec2(uTime*.04,0.))*.21;}
  void main(){vec2 p=vWorld.xz;float d=length(cameraPosition-vWorld),a=wave(p),dx=(wave(p+vec2(.08,0.))-a)/.08,dz=(wave(p+vec2(0.,.08))-a)/.08;
- vec3 N=normalize(vec3(-dx*.20,1.,-dz*.20)),V=normalize(cameraPosition-vWorld),R=reflect(-V,N);
- float fresnel=.05+.86*pow(1.-max(dot(N,V),0.),4.);
- vec3 base=mix(vec3(.137,.100,.052),vec3(.012,.021,.020),uNight);
+ vec3 N=normalize(vec3(-dx*.065,1.,-dz*.065)),V=normalize(cameraPosition-vWorld),R=reflect(-V,N);
+ float fresnel=.035+.46*pow(1.-max(dot(N,V),0.),4.);
+ vec3 base=mix(vec3(.105,.077,.040),vec3(.009,.018,.018),uNight);
  float clouds=noise(R.xz*4.5+vec2(.2,uTime*.006));
- vec3 sky=mix(vec3(.27,.38,.42),vec3(.53,.57,.51),smoothstep(.35,.8,clouds));sky=mix(sky,vec3(.022,.038,.052),uNight);
+ vec3 sky=mix(vec3(.16,.21,.18),vec3(.26,.29,.23),smoothstep(.35,.8,clouds));sky=mix(sky,vec3(.022,.038,.052),uNight);
  // Dark forest reflections near each riverbank, distorted by the surface.
  float bank=exp(-max(0.,-p.x-28.)*.075)+exp(-max(0.,p.x+103.)*.075);
  float trees=noise(vec2(p.y*.20+R.z*6.,R.y*9.))+noise(vec2(p.y*.52+R.z*7.,.3))*.35;
  sky=mix(sky,mix(vec3(.038,.065,.033),vec3(.006,.013,.012),uNight),clamp(bank*.68*trees,0.,.82));
- vec3 sunDir=normalize(vec3(-.65,.46,.58));float glint=pow(max(0.,dot(R,sunDir)),48.)*(1.-uNight)*.23;
+ vec3 sunDir=normalize(vec3(-.65,.46,.58));float glint=pow(max(0.,dot(R,sunDir)),76.)*(1.-uNight)*.048;
  float sediment=noise(p*.19+vec2(0.,uTime*.025));
- vec3 c=mix(base*(.81+sediment*.30),sky,fresnel)+a*.008+glint*vec3(1.,.84,.62);
+ float fine=sin(p.y*19.+p.x*4.+uTime*1.8+noise(p*1.7)*3.);vec3 c=mix(base*(.88+sediment*.20),sky,fresnel)+a*.004+fine*.0025+glint*vec3(1.,.84,.62);
  // Kelvin-like wake and aerated water, fading downstream, no extra reflection pass.
  vec2 delta=p-uBoat;float sn=sin(uHeading),cs=cos(uHeading);vec2 local=vec2(cs*delta.x-sn*delta.y,sn*delta.x+cs*delta.y);float back=-local.y-1.7;
- float fade=smoothstep(0.,1.,back)*(1.-smoothstep(5.,17.,back))*uMoving;
+ float hullWidth=local.y>1.35?max(0.,.72*(2.62-local.y)/1.27):local.y<-2.18?max(0.,.68-(abs(local.y)-2.18)*.8):.82;if(abs(local.x)<hullWidth*.72&&local.y>-2.5&&local.y<2.62)discard;float fade=smoothstep(0.,1.,back)*(1.-smoothstep(5.,17.,back))*uMoving;
  float wing=exp(-abs(abs(local.x)-(.65+back*.29))*5.);
  float turbulence=noise(local*vec2(5.,3.)+vec2(0.,-uTime*2.6));
  float foam=fade*(wing*smoothstep(.38,.72,turbulence)*.50+exp(-local.x*local.x*1.6)*smoothstep(.53,.80,turbulence)*.35);
  float shore=exp(-abs(p.x-(-28.+sin(p.y*.17)*1.1))*.9)*smoothstep(.60,.80,noise(p*2.+uTime*.1))*.10;
- c=mix(c,vec3(.55,.57,.48)*(1.-uNight*.7),clamp(foam+shore,0.,.7));
+ c=mix(c,vec3(.35,.35,.27)*(1.-uNight*.7),clamp(foam+shore,0.,.50));
  float fog=1.-exp(-uDensity*uDensity*d*d);c=mix(c,uFog,fog);gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -106,8 +106,8 @@ export function createWorld(){
  for(let i=0;i<5;i++)for(const s of [-1,1])cylinder(g,darkWood,-26+i*1.8,.42,23+s*1.52,.09,.11,1.6);
  const boat=new T.Group();scene.add(boat);
  // A continuous open wooden hull built from longitudinal cross-sections.
- const sections=[[-2.50,.42,.34],[-2.18,.68,.26],[-1.5,.81,.22],[-.6,.86,.21],[.4,.84,.22],[1.35,.72,.27],[2.05,.46,.39],[2.62,.05,.58]];
- const hullPaint=m(0x57726b),inside=m(0x9b8262,wood.map),gunwale=m(0x564333,wood.map),lower=m(0x59463b,wood.map);
+ const sections=[[-2.50,.42,.34],[-2.18,.68,.26],[-1.5,.81,.22],[-.6,.86,.21],[.4,.84,.22],[1.35,.72,.27],[2.05,.46,.39],[2.62,.0,.58]];
+ const hullPaint=m(0x536a60,wood.map),inside=m(0xb39a78,wood.map),gunwale=m(0x66513c,wood.map),lower=m(0x59463b,wood.map);
  for(const side of [-1,1]){
  const rings=sections.map(([z,w,h])=>[[side*w*.48,.055,z],[side*w*.86,.17,z],[side*w,.30+h*.22,z],[side*w*.98,.30+h*.64,z]]);
  for(let level=0;level<3;level++){
@@ -119,10 +119,12 @@ export function createWorld(){
  for(let k=0;k<rings.length-1;k++)rail(rings[k][3],rings[k+1][3],.037,gunwale);
  for(let k=1;k<rings.length-1;k++)rail(rings[k][0],rings[k][3],.027,inside);
  }
+ // Closed stem and triangular foredeck above the waterline, with a real cap at the bow.
+ const bowV=[],bowUV=[];for(let k=5;k<sections.length-1;k++){const [z,w,h]=sections[k],[zz,ww,hh]=sections[k+1];for(const p of [[-w*.98,.30+h*.64,z],[w*.98,.30+h*.64,z],[ww*.98,.30+hh*.64,zz],[-w*.98,.30+h*.64,z],[ww*.98,.30+hh*.64,zz],[-ww*.98,.30+hh*.64,zz]]){bowV.push(...p);bowUV.push(p[0]*.8,p[2]*.5);}}const bowGeo=new T.BufferGeometry();bowGeo.setAttribute('position',new T.Float32BufferAttribute(bowV,3));bowGeo.setAttribute('uv',new T.Float32BufferAttribute(bowUV,2));bowGeo.computeVertexNormals();const bowMat=inside.clone();bowMat.side=T.DoubleSide;boat.add(new T.Mesh(bowGeo,bowMat));box(boat,gunwale,0,.48,2.60,.085,.38,.10);
  const bottomV=[],bottomUV=[];for(let k=0;k<sections.length-1;k++){const [z,w]=sections[k],[zz,ww]=sections[k+1];for(const p of [[-w*.52,.062,z],[w*.52,.062,z],[ww*.52,.062,zz],[-w*.52,.062,z],[ww*.52,.062,zz],[-ww*.52,.062,zz]]){bottomV.push(...p);bottomUV.push(p[0],p[2]);}}
  const bottomGeo=new T.BufferGeometry();bottomGeo.setAttribute('position',new T.Float32BufferAttribute(bottomV,3));bottomGeo.setAttribute('uv',new T.Float32BufferAttribute(bottomUV,2));bottomGeo.computeVertexNormals();const bottomMat=inside.clone();bottomMat.side=T.DoubleSide;boat.add(new T.Mesh(bottomGeo,bottomMat));
  for(let n=0;n<17;n++){const z=-2.12+n*.25,half=.67-Math.max(0,Math.abs(z)-1.2)*.24;box(boat,inside,0,.148,z,half*2,.035,.235);}
- for(const z of [-1.55,-.38,.92]){box(boat,inside,0,.38,z,1.40,.078,.36);for(const side of [-1,1])box(boat,gunwale,side*.48,.25,z,.075,.23,.10);}
+ for(const z of [-1.55,-.38,.92]){box(boat,inside,0,.38,z,z>.8?1.26:1.40,.078,.36);for(const side of [-1,1])box(boat,gunwale,side*.48,.25,z,.075,.23,.10);}
  box(boat,gunwale,0,.28,-2.48,.84,.47,.07);
  const engine=new T.Group();engine.position.set(0,.36,-2.50);boat.add(engine);box(engine,black,0,.17,0,.40,.32,.38);box(engine,m(0x67716b),0,.35,0,.39,.08,.35);box(engine,m(0x7e8580),0,-.16,0,.11,.47,.12);box(engine,black,0,-.40,-.04,.17,.14,.21);const tiller=box(engine,black,.08,.20,.36,.055,.06,.62);tiller.rotation.y=.23;
  for(let n=0;n<9;n++){const r=new T.Mesh(new T.TorusGeometry(.12+n*.009,.014,5,15),m(0x9c8768));r.rotation.x=Math.PI/2;r.position.set(.35,.20+n*.009,1.48);boat.add(r);}
