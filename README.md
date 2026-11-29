@@ -146,3 +146,7 @@ Próximos marcos: testes em navegador, refinamento artístico dos modelos e inte
 - Transformação de 5,6 segundos com penas emergentes, contorções, crescimento, troca de malha e expansão das asas. Registro da evidência só após a sequência. Estúdio reproduz animação e efeitos sonoros. Não é morph contínuo.
 - Trilha de transformação com gritos da amostra externa quando disponível, alternativa procedural, ruídos de esforço e estalos. Dublagem existente e menu preservados.
 - Verificações de sintaxe e geometria em ambiente simulado; aparência, áudio real e FPS ainda não validados em navegador WebGL. Modelos procedurais, não arquivos de captura 3D.
+
+
+## 0.13.0
+Cabeças com topologia anatômica integrada, penteados contínuos, proporções específicas por morador, tecidos e pele repintados. Matinta encapuzada com asas mais visíveis e olhos escuros avermelhados. Transformação de oito segundos, nove poses interpoladas, gritos em três momentos quando a amostra está disponível, alternativa sintetizada. A troca de malha ainda ocorre na metade da sequência. Testados sintaxe e poses em ambiente JS simulado; avaliação visual e sonora real pendente. Modelos de moradores entre 1538 e 1712 triângulos; híbrida 3151. Menu e falas preservados.
