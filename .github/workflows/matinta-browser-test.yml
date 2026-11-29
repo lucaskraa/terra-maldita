@@ -1,4 +1,4 @@
-name: Matinta browser smoke test 0.29
+name: Matinta browser smoke test 0.30
 on:
   workflow_dispatch:
   push:
