@@ -1,0 +1,51 @@
+[
+  {
+    "actor": "Seu Antônio",
+    "line": 13,
+    "wer": 0.11764705882352941,
+    "transcript": " Vi uma ave no telhado, quando eu leia de novo, tinha uma mulher no chão, não sei explicar.",
+    "duration_seconds": 6.64
+  },
+  {
+    "actor": "Dona Lúcia",
+    "line": 12,
+    "wer": 0.05555555555555555,
+    "transcript": " Pode ficar na hospedagem.  A noite, mantenha a janela fechada.  Se escutar um açubil, não responda por brincadeira.",
+    "duration_seconds": 9.76
+  },
+  {
+    "actor": "Raimundo",
+    "line": 8,
+    "wer": 0.1111111111111111,
+    "transcript": " Tu veio de longe só para procurar a matinta?",
+    "duration_seconds": 3.68
+  },
+  {
+    "actor": "Raimundo",
+    "line": 10,
+    "wer": 0.0,
+    "transcript": " ouvir falar é uma coisa  ouvir ela é outra",
+    "duration_seconds": 5.28
+  },
+  {
+    "actor": "Raimundo",
+    "line": 11,
+    "wer": 0.14285714285714285,
+    "transcript": " Ali, vou te deixar no trapiche.",
+    "duration_seconds": 4.24
+  },
+  {
+    "actor": "Raimundo",
+    "line": 16,
+    "wer": 0.0,
+    "transcript": " ouvir falar é uma coisa, ouvir ela é outra, volto amanhã cedo",
+    "duration_seconds": 6.72
+  },
+  {
+    "actor": "Raimundo",
+    "line": 18,
+    "wer": 0.1111111111111111,
+    "transcript": " Volto amanhã cedo, não invente de responder ao açubio.",
+    "duration_seconds": 5.6
+  }
+]
