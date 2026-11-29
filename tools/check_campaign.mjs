@@ -23,5 +23,5 @@ try{
   return {report,ending:q.state()};
  });
  if(errors.length)throw Error(errors.join('\n'));
- console.log(JSON.stringify({campaign:report,pageErrors:errors}));await page.screenshot({path:'campaign-ending.png'});
+ console.log(JSON.stringify({campaign:report,pageErrors:errors}));await page.evaluate(()=>window.__terraQA.release());await page.locator('#again').waitFor({state:'visible'});
 }finally{await browser.close();}
