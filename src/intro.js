@@ -1,6 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createEvidenceClip} from './evidence.js?v=122';
-export const LEGENDS={matinta:{name:'Matinta Pereira',region:'Pará · Amazônia',query:'matinta pereira lenda pará assobio',image:'https://upload.wikimedia.org/wikipedia/commons/d/d3/Matinta_Perera.png',credit:'Victor Maya · CC BY-SA 4.0',facts:['Em versões da tradição oral paraense, a Matinta assume forma humana ou de ave durante a noite.','Seu assobio noturno anuncia sua presença; a origem nem sempre é visível.','Em alguns relatos, oferece-se fumo ou café para que o assobio cesse.','Uma mulher pode cobrar a promessa na manhã seguinte.']}};
+import {createEvidenceClip} from './evidence.js?v=123';
+export const LEGENDS={matinta:{name:'Matinta Pereira',region:'Pará · Amazônia',query:'matinta pereira lenda pará assobio',image:'https://upload.wikimedia.org/wikipedia/commons/d/d3/Matinta_Perera.png',credit:'Victor Maya · CC BY-SA 4.0',facts:['Em versões da tradição oral paraense, a Matinta assume forma humana ou de ave durante a noite.','Em alguns relatos, o chamado tem uma dobra peculiar; nem todo assobio noturno é atribuído à Matinta.','Em alguns relatos, oferece-se fumo ou café para que o assobio cesse.','Uma mulher pode cobrar a promessa na manhã seguinte.']}};
 export function createIntro(legend=LEGENDS.matinta){
  const scene=new T.Scene();scene.background=new T.Color(0x141c1c);scene.fog=new T.FogExp2(0x141c1c,.035);
  const camera=new T.PerspectiveCamera(48,1,.04,35);
@@ -116,18 +116,18 @@ export function createIntro(legend=LEGENDS.matinta){
  tex.needsUpdate=true;
  }
  const reply='Me manda o endereço.';
- function update(time){if(time<.05){keyboardView=0;for(const h of hands){h.lastX=h.side*.17;h.lastZ=-1.0;}}const stage=time<3?0:time<7?1:time<19?2:time<34?6:time<40?3:time<46?4:time<64?8:7;
+ function update(time){if(time<.05){keyboardView=0;lastUpdate=time;for(const h of hands){h.lastX=h.side*.17;h.lastZ=-1.0;}}const stage=time<3?0:time<7?1:time<19?2:time<34?6:time<40?3:time<46?4:time<64?8:7;
  const typing=(stage===3&&time<34+legend.query.length/6)||(stage===2&&time>=13.2&&time<13.2+reply.length/5.5),query=stage===2?reply:legend.query,typed=stage===2?Math.max(0,Math.min(reply.length,Math.floor((time-13.2)*5.5))):stage===3?Math.max(0,Math.min(legend.query.length,Math.floor((time-34)*6))):stage===6?Math.floor((time-19)*5):legend.query.length;
  draw(stage,stage===4?legend.query.length:typed);video.visible=stage===6;videoMat.uniforms.time.value=time-19;typeHands(time,typing,typed,query,Math.max(0,stage===2?(time-13.2)*5.5:(time-34)*6)%1);
  const smooth=(a,b)=>{const p=Math.max(0,Math.min(1,(time-a)/(b-a)));return p*p*(3-2*p);};
- const approach=smooth(0,3),typingView=typing?1:0;keyboardView+=(typingView-keyboardView)*.11;
- const read=(smooth(7,8.8)*(1-smooth(13,14)))+.8*smooth(19,21)*(1-smooth(32,34))+smooth(40,42)*(1-smooth(64,65));
+ const approach=smooth(0,3),typingView=typing?1:0,dt=Math.max(0,Math.min(.1,time-lastUpdate));lastUpdate=time;keyboardView+=(typingView-keyboardView)*(1-Math.exp(-dt*7));
+ const read=(smooth(7,8.8)*(1-smooth(13,14)))+.66*smooth(19,21)*(1-smooth(32,34))+.82*smooth(40,42)*(1-smooth(64,65));
  const close=smooth(69,72.2),reach=smooth(67.5,69),take=smooth(74,75.5),lift=smooth(75.5,77.8);
- const fit=Math.max(.96,1.39/Math.max(.65,camera.aspect));const lookGear=smooth(72.4,74);
- camera.position.set(.22*(1-approach)+Math.sin(time*.7)*.006+.28*lookGear,1.55-.12*approach+.14*keyboardView+.15*lookGear,.48-(.33-(fit-.96)*.6)*approach+.15*keyboardView-.34*read+.16*lookGear);
- camera.lookAt(.82*lookGear,1.30-.28*keyboardView-.34*close-.10*lookGear,-1.30+.33*lookGear);
+ const fit=Math.max(.96,1.39/Math.max(.65,camera.aspect));const lookGear=smooth(72.4,74),stand=smooth(77.8,79.5);
+ camera.position.set(.22*(1-approach)+Math.sin(time*.7)*.006+.28*lookGear,1.55-.12*approach+.14*keyboardView+.15*lookGear+.27*stand,.48-(.33-(fit-.96)*.6)*approach+.15*keyboardView-.34*read+.16*lookGear+.30*stand);
+ camera.lookAt(.82*lookGear,1.30-.28*keyboardView-.34*close-.10*lookGear+.22*stand,-1.30+.33*lookGear);
  lid.rotation.x=-.10+close*(Math.PI/2+.10);
- camcorder.position.set(1.0-.54*lift,.96+.34*lift,-1.17+.87*lift);camcorder.rotation.set(-.16*lift,-.38*lift,0);camcorder.visible=true;
+ camcorder.position.set(1.0-.54*lift,.96+.34*lift,-1.17+.87*lift);camcorder.rotation.set(-.16*lift,-.38*lift,0);camcorder.visible=time<78.8;
  light.intensity=1.15*(1-close);flash.intensity=0;
  for(const h of hands){h.hand.visible=h.arm.visible=typing;
  if(h.side===1&&time>=67.5&&time<73.2){h.hand.visible=h.arm.visible=true;const angle=lid.rotation.x,weight=reach;const topY=.91+.76*Math.cos(angle),topZ=-1.36+.76*Math.sin(angle);h.hand.position.set(.20+.10*weight,1.04+(topY-1.04)*weight,-.80+(topZ+.80)*weight);h.hand.rotation.set(-.35+angle*.65,-.08,0);for(const d of h.digits){d.root.rotation.x=-.3;d.tip.rotation.x=-.45;}}
@@ -135,6 +135,6 @@ export function createIntro(legend=LEGENDS.matinta){
  if(!typing&&h.hand.visible){h.arm.position.set(.40,.90,-.35);h.arm.lookAt(h.hand.position);h.arm.rotateY(Math.PI);h.arm.scale.z=h.arm.position.distanceTo(h.hand.position)/.49;}}
 
  }
- let keyboardView=0;
+ let keyboardView=0,lastUpdate=0;
  return {scene,camera,update,renderEvidence(renderer,time){if(video.visible)clip.render(renderer,Math.max(0,time-19));}};
 }
