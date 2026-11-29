@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {person,matinta} from './characters.js?v=030';
+import {person,matinta} from './characters.js?v=040';
 let seed=321;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function texture(kind){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const colors={wood:['#85735c','#4e4438','#b4a084'],soil:['#746950','#92816a','#423f2e'],roof:['#797e70','#4e554b','#a1a497'],leaf:['#415c35','#344b2c','#718150']};const a=colors[kind];x.fillStyle=a[0];x.fillRect(0,0,128,128);for(let i=0;i<2800;i++){x.fillStyle=a[i%2+1];x.globalAlpha=.12+rand()*.2;x.fillRect(rand()*128,rand()*128,kind==='wood'?2+rand()*19:2+rand()*5,1+rand()*3);}x.globalAlpha=1;if(kind==='wood'||kind==='roof'){for(let i=0;i<128;i+=16){x.fillStyle=a[1];x.fillRect(0,i,128,1);}}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.NearestFilter;return t}
 const m=(c,map=null)=>new T.MeshStandardMaterial({color:c,map,roughness:1,flatShading:true});
@@ -89,6 +89,21 @@ export function createWorld(){
  const palmLeaf=m(0x49603d);const palmMat=m(0x6d654a);for(const [px,pz] of [[-17,12],[-16,-13],[18,15],[18,-18],[-18,-34],[17,-39]]){cylinder(g,palmMat,px,3.2,pz,.105,.19,6.4,9);for(let j=0;j<9;j++){const a=j*Math.PI*2/9;const leaf=ell(g,palmLeaf,px+Math.sin(a)*1.1,6.25,pz+Math.cos(a)*1.1,.28,.09,1.65);leaf.rotation.y=a;leaf.rotation.x=.24;}}
  const barrel=m(0x6c6658);for(const [x,z] of [[-16,18],[-7,-1],[7,16],[15,-4],[-8,-20]]){cylinder(g,barrel,x,.45,z,.32,.34,.9,12);for(const y of [.2,.65])cylinder(g,black,x,y,z,.348,.348,.065,12);}
  for(const [x,z] of [[-15,18],[14,17],[-14,-.5]]){box(g,darkWood,x,1.2,z,.08,2.4,.08);box(g,darkWood,x+3,1.2,z,.08,2.4,.08);box(g,black,x+1.5,2.16,z,3.1,.02,.02);for(let j=0;j<3;j++)box(g,m([0xa99a76,0x7c9187,0xa46f57][j]),x+.55+j*.85,1.78,z,.63,.75,.025,.05*j);}
+ // Pequeno ponto de desembarque e convivência, com objetos agrupáveis por material.
+ const plank=m(0xb0a08a,wood.map),rust=m(0x725140),rope=m(0x9c8a63);
+ for(let i=0;i<9;i++){const x=-19+i*.62;box(g,plank,x,.075,23,.59,.15,2.55);for(const side of [-1,1])box(g,darkWood,x,.025,23+side*1.05,.59,.10,.10);}
+ for(const x of [-20,-16,-12]){box(g,darkWood,x,.7,24.5,.15,1.4,.15);box(g,darkWood,x,.7,21.5,.15,1.4,.15);}
+ for(let i=0;i<4;i++){const x=-16+(i%2)*.72,z=25+Math.floor(i/2)*.72;box(g,wood,x,.32,z,.65,.64,.65);for(const side of [-1,1])box(g,darkWood,x+side*.25,.34,z+.33,.07,.63,.025);}
+ const shelter=new T.Group();shelter.position.set(-8,0,23);g.add(shelter);
+ for(const side of [-1,1])for(const depth of [-1,1])box(shelter,darkWood,side*1.35,1.25,depth*.85,.12,2.5,.12);
+ const shelterRoof=box(shelter,roof,0,2.58,0,3.2,.12,2.4);shelterRoof.rotation.x=.13;
+ box(shelter,wood,0,.48,-.55,2.45,.12,.43);
+ for(const x of [-1.05,1.05])box(shelter,darkWood,x,.24,-.55,.13,.48,.18);
+ // Ponto de pesca, canoa encalhada, postes e iluminação de referência.
+ const canoe=new T.Group();canoe.position.set(-22,.01,-5);canoe.rotation.y=.25;g.add(canoe);
+ const cgeo=new T.SphereGeometry(1,12,5,0,Math.PI*2,Math.PI/2,Math.PI/2);const ch=new T.Mesh(cgeo,darkWood);ch.scale.set(.6,.24,2.3);ch.position.y=.24;canoe.add(ch);box(canoe,plank,0,.23,0,.94,.07,.46);
+ for(let i=0;i<4;i++){const x=-20+i*.7;box(g,wood,x,.12,-3,.65,.2,1.5);}
+ for(const [x,z] of [[-4,19],[4,4],[-4,-15],[4,-32]]){box(g,darkWood,x,1.65,z,.13,3.3,.13);box(g,darkWood,x-.30,3.18,z,.68,.09,.09);const bulb=box(g,glass,x-.55,3.1,z,.18,.14,.18);const light=new T.PointLight(0xffbb76,0,8,2);light.position.set(x-.55,3,z);scene.add(light);lights.push(light);}
  const npcData=[
  ['Dona Lúcia',6,16,{gender:'f',cloth:0x997f5c,skin:0x966c50},'Pode ficar na hospedagem. À noite, mantenha a janela fechada. Se escutar um assobio, não responda por brincadeira.'],
  ['Seu Antônio',7,-3,{old:true,cloth:0x7b8772,hair:0x99958c},'Vi uma ave no telhado. Quando olhei de novo, tinha uma mulher no chão. Não sei explicar.'],
@@ -96,7 +111,7 @@ export function createWorld(){
  ['Marcos',1.8,8,{cloth:0x8e7654,skin:0x936c4c},'É só um pássaro, cara. Mas ontem o rádio desligou sozinho. Ninguém quer conversar sobre isso.'],
  ['Seu Raimundo',-15.5,23,{old:true,cloth:0x617b76,hair:0x5c5749},'Ouvir falar é uma coisa. Ouvir ela é outra. Volto amanhã cedo.'],
  ['Dona Amélia',8,-22,{old:true,gender:'f',cloth:0x403c34,hair:0xa39f96},'Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer.']
- ];const npcs=npcData.map(([name,x,z,opts,line])=>{const p=person(opts);p.root.position.set(x,0,z);scene.add(p.root);const cv=document.createElement('canvas');cv.width=384;cv.height=80;const cx=cv.getContext('2d');cx.fillStyle='rgba(17,24,20,.82)';cx.fillRect(5,8,374,64);cx.fillStyle='#e8e1cd';cx.font='bold 27px Arial';cx.textAlign='center';cx.fillText(name,192,49);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const marker=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:true}));marker.position.y=2.12;marker.scale.set(2,.42,1);p.root.add(marker);return {...p,name,line,x,z,marker};});
+ ];const npcs=npcData.map(([name,x,z,opts,line])=>{const p=person(opts);const stature={'Dona Lúcia':[1.08,.90,1.03],'Seu Antônio':[.90,1.04,.91],'Dona Celina':[1.12,.94,1.07],'Marcos':[.92,1.02,.92],'Seu Raimundo':[.91,1,.90],'Dona Amélia':[.89,.92,.91]}[name];p.root.scale.set(...stature);if(name==='Seu Antônio'){const hm=m(0x9e8f6c);cylinder(p.head,hm,0,.17,0,.13,.15,.10,12);cylinder(p.head,hm,0,.13,0,.25,.25,.035,16);}p.root.position.set(x,0,z);scene.add(p.root);const cv=document.createElement('canvas');cv.width=384;cv.height=80;const cx=cv.getContext('2d');cx.fillStyle='rgba(17,24,20,.82)';cx.fillRect(5,8,374,64);cx.fillStyle='#e8e1cd';cx.font='bold 27px Arial';cx.textAlign='center';cx.fillText(name,192,49);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const marker=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:true}));marker.position.y=2.22;marker.scale.set(2,.42,1);p.root.add(marker);return {...p,name,line,x,z,marker};});
  // Espuma leve no rastro do barco, em coordenadas locais.
  const wake=new T.Group();boat.add(wake);const wakeMat=new T.MeshBasicMaterial({color:0xd8d8c2,transparent:true,opacity:.25,depthWrite:false});
  for(let i=0;i<12;i++){for(const side of [-1,1]){const line=box(wake,wakeMat,side*(.55+i*.18),-.10,-2.2-i*.48,.34+i*.065,.009,.035);line.rotation.y=side*.22;}}
