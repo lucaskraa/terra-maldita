@@ -1,0 +1,39 @@
+name: Recover validated recordings and enrich stable manifest
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/recover-voices.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46311620976
+          pattern: dialogue-v125-*
+          path: recovered125
+          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46310909597
+          pattern: dialogue-v124-*
+          path: recovered124
+          merge-multiple: true
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: python3 tools/recover_voices.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/voices
+          git diff --cached --quiet && exit 0
+          git commit -m 'Recover independently verified voice recordings and record hashes'
+          git pull --rebase origin main
+          git push origin HEAD:main
