@@ -117,3 +117,10 @@ Próximos marcos: testes em navegador, refinamento artístico dos modelos e inte
 - `tools/generate_cinematic_voices.py` e workflow `Render cinematic cast`: gera referências próprias, reutiliza-as para consistência e valida duração, sinal e inteligibilidade por transcrição Whisper, com até três tentativas por fala. Não comprova naturalidade nem sotaque por audição humana.
 - Publica `assets/voices/cinematic.json` apenas após reunir todas as 23 falas validadas. O jogo prefere esse pacote e preserva o anterior até a publicação. Não há SpeechSynthesis nem inferência neural na gameplay. O menu indica qual pacote está carregado.
 - A revisão só deve ser considerada aprovada artisticamente após escuta do elenco; a publicação de código não significa que a geração do novo pacote terminou.
+
+
+## Versão 0.9 — elenco low-poly
+- Reconstrução de todos os moradores, piloto e três formas da Matinta em `src/characters.js`. Malhas explicitamente trianguladas, UVs, atlas 256×256, roupas, rostos pintados e geometria articulada. Os modelos são gerados no código, não são sprites planos ou arquivos GLB importados.
+- Aproximadamente 920–1060 triângulos por morador, 1060 na Matinta humana, 1214 na híbrida e 352 na ave, sem acessórios externos. 10–19 malhas por modelo ativo, com materiais em cache. Animação humana/híbrida amostrada a 15 Hz, voo a 20 Hz; o renderizador mantém FPS independente.
+- Estúdio de personagens: seleção dos moradores, formas da Matinta, repouso, caminhada/voo, fala simulada, transformação e ataque, com rotação da câmera. Os modelos adicionais são criados somente ao selecioná-los.
+- Áudio e campanha preservados. Teste estrutural de malhas, UVs e poses realizado em ambiente JS simulado; visual em WebGL, FPS e aparência final ainda precisam ser conferidos no navegador real.
