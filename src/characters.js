@@ -385,7 +385,7 @@ export function matinta(){
  const emergence=clamp((p-.29)/.20,0,1);for(const {arm,side} of sprouts){arm.scale.set(.15+.85*emergence,.12+.88*emergence,.35+.65*emergence);arm.rotation.set(.16+twitch,side*(-.75+emergence*.38),side*(-.65+emergence*.9));}
  for(const {a,elbow,hand,s} of human.arms){const clutch=p>.08&&p<.33?Math.sin((p-.08)/.25*Math.PI):0;a.rotation.set(armX+twitch*s-(s===-1?clutch*.45:0),s*clutch*.72,s*(armZ-clutch*.38));elbow.rotation.x=elbowX-clutch*.40;hand.rotation.x=twitch*3+clutch*.35;a.scale.y=1+p*.65;elbow.scale.y=1+p*.29;hand.scale.y=1+p*.83;}
  for(const {l,knee,s} of human.legs){const buckle=Math.sin(Math.PI*clamp((p-.09)/.34,0,1));l.rotation.x=-.66*buckle+(s===-1?.18:-.12)*pain;l.rotation.z=s*.15*buckle;knee.rotation.x=1.14*buckle+(s===-1?.16:0)*pain;}
- human.head.position.y=.72+.12*clamp((p-.28)/.20,0,1);
+ human.head.position.y=.72+.055*clamp((p-.28)/.20,0,1);
  }else{
  const emerge=(p-split)/(1-split),grow=1-Math.pow(1-emerge,3);
  monster.root.scale.set(.91+.09*grow,.91+.09*grow,.91+.09*grow);const recoil=Math.sin(Math.PI*clamp(emerge/.72,0,1));monster.root.position.set(-.10*recoil,0,-.13*recoil);monster.root.rotation.y=-.17*recoil;
