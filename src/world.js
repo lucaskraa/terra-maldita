@@ -84,5 +84,23 @@ export function createWorld(){
  function lighting(n){scene.background.set(n?0x121e25:0xadc1c1);scene.fog.color.copy(scene.background);scene.fog.density=n?.042:.021;hemi.intensity=n?.48:1.55;hemi.color.set(n?0x849db4:0xdde7c9);sun.intensity=n?.25:2.4;sun.color.set(n?0x8296bd:0xffe3ba);lights.forEach(l=>l.intensity=n?8:0);npcs.forEach(p=>p.root.visible=!n);}
  function blocked(x,z,r=.29){if(x< -24||x>25||z< -46||z>34)return true;return colliders.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)||doors.some(d=>!d.open&&Math.abs(x-d.x)<.58+r&&Math.abs(z-d.z)<.16+r);}
  function animate(t){waveTex.offset.x=t*.007;waveTex.offset.y=t*.004;ripples.position.z=Math.sin(t*.4)*.35;waterMat.roughness=.5+Math.sin(t*.4)*.04;npcs.forEach((p,i)=>p.animate(t+i));doors.forEach(d=>{d.root.rotation.y+=( (d.open?-Math.PI*.52:0)-d.root.rotation.y)*.13;});pilot.animate(t);}
+ // Agrupa caixas estáticas por material: mantém portas e luzes móveis separadas.
+ scene.updateMatrixWorld(true);
+ const staticBatches=new Map(), movable=new Set(doors.map(d=>d.root));
+ g.traverse(o=>{
+   if(!o.isMesh||o.geometry!==boxGeo||Array.isArray(o.material))return;
+   for(let p=o.parent;p&&p!==g;p=p.parent){if(movable.has(p))return;}
+   const id=o.material.uuid;
+   if(!staticBatches.has(id))staticBatches.set(id,[]);
+   staticBatches.get(id).push(o);
+ });
+ let merged=0;
+ for(const list of staticBatches.values()){
+   if(list.length<4)continue;
+   const inst=new T.InstancedMesh(boxGeo,list[0].material,list.length);
+   for(let i=0;i<list.length;i++){inst.setMatrixAt(i,list[i].matrixWorld);list[i].removeFromParent();}
+   inst.instanceMatrix.needsUpdate=true;inst.computeBoundingSphere();scene.add(inst);merged+=list.length;
+ }
+ console.info('Terra Maldita: caixas estáticas agrupadas:',merged);
  return {scene,boat,pilot,npcs,entity,doors,lighting,blocked,animate};
 }
