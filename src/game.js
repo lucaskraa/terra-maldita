@@ -257,7 +257,7 @@ let testStepping=false;
 if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('qa'))window.__terraQA={
  prepare(){testStepping=true;voices.setEnabled(false);reset();hidePanel();mode='play';player.set(-11,1.65,18.1);interviews=new Set(['Dona Lúcia','Seu Antônio','Marcos']);setPhase('day1');},
  rest,step(seconds){for(let q=0;q<seconds;q+=.05){t+=.05;w.animate(t,camera.position,false);if(mode==='rest')restLoop(.05);else if(mode==='rescue')rescueLoop(.05);else if(mode==='play'&&!dialog)nightLogic(.05);}renderer.render(w.scene,camera);ui();},
- aim(){const e=events[phase]?.[manifest];if(!e)throw Error('no event');player.set(e.x+2.5,1.65,e.z+2);camera.position.copy(player);entity.root.position.set(e.x,e.y,e.z);camera.lookAt(e.x,e.y+(e.form==='bird'?.9:1.45),e.z);camera.updateMatrixWorld(true);return {visible:visible(e),event:e.name};},
+ aim(){const e=events[phase]?.[manifest];if(!e)throw Error('no event');const q=t+.05,fly=e.form==='bird'&&phase==='night2',x=e.x+(fly?Math.cos(q*.48)*2.5:0),z=e.z+(fly?Math.sin(q*.48)*2.5:0),y=e.y+(fly?Math.sin(q*.75)*.65:0);entity.root.position.set(x,y,z);for(const [dx,dz] of [[0,7],[5,5],[-5,5],[7,0],[-7,0],[0,-7]]){player.set(e.x+dx,1.65,e.z+dz);if(w.blocked(player.x,player.z))continue;camera.position.copy(player);camera.lookAt(x,y+(e.form==='bird'?.9:1.45),z);camera.updateMatrixWorld(true);if(visible(e))return {visible:true,event:e.name};}return {visible:false,event:e.name};},
  capture(v){captureDown=v;},transformed(){transTime=10;},
  day2(){secondTalk=true;clues.add('Rádio');clues.add('Capela');player.set(-11,1.65,18.1);},
  promise(){closeDialog();promised=true;offeringDelivered=true;},
