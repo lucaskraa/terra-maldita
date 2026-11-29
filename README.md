@@ -131,3 +131,11 @@ Próximos marcos: testes em navegador, refinamento artístico dos modelos e inte
 - Menu noturno com fundo 3D do próprio mapa, Matinta no cenário e iluminação exclusiva do menu. Sem segundo passe de renderização. Estúdio com enquadramento ajustado.
 - Áudio: redução temporária de volume ambiental enquanto houver fala, tratamento de falhas de carregamento e suporte aos arquivos v091. As 13 falas cinematográficas já publicadas foram preservadas; workflow Finish protagonist dialogue gera as 10 restantes, com normalização da variante de transcrição deixe-me/deixa eu. A nova geração não equivale a aprovação artística; exige audição.
 - Validação visual, FPS e qualidade sonora ainda pendentes em navegador real.
+
+
+## Versão 0.11.0 — personagens de survival horror
+- Atlas 512×512 (face de 128×128), pintura de olhos, rugas, sombras de pele e figurinos individuais. Normais suavizadas apenas entre superfícies com ângulos compatíveis, conservando silhuetas low-poly.
+- Matinta híbrida reconstruída com crânio assimétrico, mandíbula com interior e dentes modelados, garras segmentadas, manto em camadas e poses de ataque. Forma humana discreta; ave com cauda longa e asas articuladas.
+- Geometria ativa: moradores aproximadamente 1078–1279 triângulos, humana 1245, híbrida 2031, ave 544 (sem acessórios externos). Testes de vértices, normais, UVs e poses em ambiente JS simulado passaram. Menu e resolução adaptativa preservados.
+- Confirmado manifesto completo cinematográfico de 23 falas. Player não usa Kokoro nem SpeechSynthesis como fallback. Web Audio com mix separado, pré-carregamento limitado, cache dos áudios e sincronização das falas. Os MP3 existentes não foram substituídos; naturalidade e pronúncia ainda requerem avaliação auditiva.
+- Aparência e desempenho em WebGL real ainda não verificados nesta revisão.
