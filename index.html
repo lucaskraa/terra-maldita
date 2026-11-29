@@ -104,8 +104,10 @@ html,body{overflow:hidden}
 #hud.travel #caption,#hud:not(.intro) #caption{font-size:clamp(12px,1.4vw,15px);background:#0a0c0acc;bottom:8%;max-width:min(740px,85%)}
 #hud:not(.intro) #objective{background:#0a110dc0;max-width:300px;font:12px/1.5 system-ui,sans-serif}
 #hud:not(.intro) #cross{display:none}
+#stage.scaring::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:rgba(2,5,4,var(--attack-dark,0));}
+#stage.scaring canvas{filter:saturate(.72) contrast(1.14) brightness(.91)}
 </style></head><body>
-<div id="stage"></div><div id="build-version">TM / 0.25.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
+<div id="stage"></div><div id="build-version">TM / 0.26.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
 <div id="hud"><div id="objective"><small>EP. 01 / investigação</small><span id="goal"></span></div><div id="cross">·</div><div id="prompt"></div><div id="caption"></div><div id="camera"><div class="left"><span id="rec">● STBY</span><br><span id="timecode">00:00</span></div><div class="right" id="battery"></div><div class="bottom" id="evidence"></div><div class="date">CAM 01 · SP / DV<br>20 AGO 2014 · PARÁ</div></div></div>
 <div id="panel" class="main-menu"><div id="card">
 <section id="homePage"><div class="series-mark">RASTRO NOTURNO APRESENTA</div><h1 class="logo"><img src="./assets/terra-wordmark.svg?v=101" alt="Terra Maldita" width="448" height="230"></h1><p class="series-caption">CRÔNICAS DO FOLCLORE BRASILEIRO</p>
@@ -117,5 +119,5 @@ html,body{overflow:hidden}
 </div></div>
 <div id="dialog"></div><div id="touch"><div class="pad"><button data-key="KeyW">↑</button><br><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div><button data-action="KeyE">E</button><button data-action="KeyC">C</button><button data-action="KeyR">REC</button><button data-action="KeyV">NV</button></div></div>
 <script type="module">
-import('./src/game.js?v=117').catch(e=>{console.error(e);const d=document.getElementById('loaderror');document.getElementById('homePage').hidden=true;document.getElementById('extrasPage').hidden=false;d.classList.add('menu-error');d.textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
+import('./src/game.js?v=118').catch(e=>{console.error(e);const d=document.getElementById('loaderror');document.getElementById('homePage').hidden=true;document.getElementById('extrasPage').hidden=false;d.classList.add('menu-error');d.textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
 </script></body></html>
