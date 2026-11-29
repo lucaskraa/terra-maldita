@@ -56,108 +56,108 @@
     "duration_seconds": 8.64
   },
   {
-    "actor": "Raimundo",
-    "line": 8,
-    "wer": 0.1111111111111111,
-    "transcript": " Tu veio de longe só para procurar a matinta?",
-    "duration_seconds": 3.68
-  },
-  {
-    "actor": "Raimundo",
-    "line": 10,
-    "wer": 0.0,
-    "transcript": " ouvir falar é uma coisa  ouvir ela é outra",
-    "duration_seconds": 5.28
-  },
-  {
-    "actor": "Raimundo",
-    "line": 11,
-    "wer": 0.14285714285714285,
-    "transcript": " Ali, vou te deixar no trapiche.",
-    "duration_seconds": 4.24
-  },
-  {
-    "actor": "Raimundo",
-    "line": 16,
-    "wer": 0.0,
-    "transcript": " ouvir falar é uma coisa, ouvir ela é outra, volto amanhã cedo",
-    "duration_seconds": 6.72
-  },
-  {
-    "actor": "Raimundo",
-    "line": 18,
-    "wer": 0.1111111111111111,
-    "transcript": " Volto amanhã cedo, não invente de responder ao açubio.",
-    "duration_seconds": 5.6
-  },
-  {
     "actor": "Protagonista",
     "line": 0,
     "wer": 0.0,
     "transcript": " Uma mensagem nova de onde será?",
-    "duration_seconds": 3.76
+    "duration_seconds": 3.52
   },
   {
     "actor": "Protagonista",
     "line": 1,
     "wer": 0.0,
-    "transcript": " Matinta Pereira. Nunca ouvi essa história por aqui.",
-    "duration_seconds": 4.8
+    "transcript": " Matinta Pereira? Nunca ouvi essa história por aqui.",
+    "duration_seconds": 4.64
   },
   {
     "actor": "Protagonista",
     "line": 2,
     "wer": 0.0,
     "transcript": " Deixe-me pesquisar direito.",
-    "duration_seconds": 3.12
+    "duration_seconds": 2.56
   },
   {
     "actor": "Protagonista",
     "line": 3,
-    "wer": 0.07692307692307693,
-    "transcript": " Uma mulher que se transforma em ave.  O assubio anuncia a chegada dela.",
-    "duration_seconds": 5.84
+    "wer": 0.15384615384615385,
+    "transcript": " Uma mulher que se transforma em ave, o assubiu a anuncia a chegada dela.",
+    "duration_seconds": 6.08
   },
   {
     "actor": "Protagonista",
     "line": 4,
-    "wer": 0.1111111111111111,
-    "transcript": " Quem promete uma ofenda precisa cumprir no dia seguinte.",
-    "duration_seconds": 4.16
+    "wer": 0.0,
+    "transcript": " Quem promete uma oferenda precisa cumprir no dia seguinte.",
+    "duration_seconds": 3.28
   },
   {
     "actor": "Protagonista",
     "line": 5,
     "wer": 0.0,
     "transcript": " É no Pará. Vou pegar o barco e conversar com os moradores.",
-    "duration_seconds": 5.52
+    "duration_seconds": 4.72
   },
   {
     "actor": "Protagonista",
     "line": 6,
-    "wer": 0.07692307692307693,
-    "transcript": " Fala, pessoal. Vim ao Pará investigar uma história que o inscrito me mandou.",
-    "duration_seconds": 5.92
+    "wer": 0.0,
+    "transcript": " Fala, pessoal.  Vim ao para investigar uma história que um inscrito me mandou.",
+    "duration_seconds": 6.0
   },
   {
     "actor": "Protagonista",
     "line": 7,
     "wer": 0.13333333333333333,
-    "transcript": " Dizem que uma mulher a sabia todas as noites.  Hoje vou tentar descobrir o que é.",
-    "duration_seconds": 6.32
+    "transcript": " Dizem que uma mulher a subia todas as noites.  Hoje vou tentar descobrir o que é.",
+    "duration_seconds": 5.44
   },
   {
     "actor": "Protagonista",
     "line": 9,
     "wer": 0.0,
     "transcript": " O Senhor já ouviu falar dela?",
-    "duration_seconds": 2.96
+    "duration_seconds": 2.88
   },
   {
     "actor": "Protagonista",
     "line": 19,
     "wer": 0.0,
     "transcript": " Teste de áudio. Aqui é o Rastro Noturno. Você está ouvindo minha voz.",
-    "duration_seconds": 7.2
+    "duration_seconds": 6.56
+  },
+  {
+    "actor": "Raimundo",
+    "line": 8,
+    "wer": 0.1111111111111111,
+    "transcript": " Tu veio de longe só para procurar a Matinta?",
+    "duration_seconds": 3.04
+  },
+  {
+    "actor": "Raimundo",
+    "line": 10,
+    "wer": 0.0,
+    "transcript": " Ouvir falar é uma coisa. Ouvir ela é outra.",
+    "duration_seconds": 4.24
+  },
+  {
+    "actor": "Raimundo",
+    "line": 11,
+    "wer": 0.0,
+    "transcript": " É ali. Vou-te deixar no trapiche.",
+    "duration_seconds": 4.0
+  },
+  {
+    "actor": "Raimundo",
+    "line": 16,
+    "wer": 0.0,
+    "transcript": " Ouvir falar é uma coisa. Ouvir ela é outra. Volto amanhã cedo.",
+    "duration_seconds": 7.12
+  },
+  {
+    "actor": "Raimundo",
+    "line": 18,
+    "wer": 0.1111111111111111,
+    "transcript": " Volto amanhã cedo. Não invente de responder ao assubio.",
+    "duration_seconds": 5.2
   }
 ]
