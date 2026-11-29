@@ -1,0 +1,149 @@
+[
+  {
+    "actor": "Dona Lúcia",
+    "line": 0,
+    "wer": 0.1,
+    "transcript": " Pode ficar lá em casa.  Só fecha a janela antes de escurecer, viu?  Se ouvir alguém é subindo.  Deixa pra lá.",
+    "duration_seconds": 8.56
+  },
+  {
+    "actor": "Dona Celina",
+    "line": 2,
+    "wer": 0.058823529411764705,
+    "transcript": " Minha mãe oferecia fumo para ela parar, mas tinha que entregar no outro dia.  Não era brincadeira.",
+    "duration_seconds": 7.76
+  },
+  {
+    "actor": "Protagonista",
+    "line": 14,
+    "wer": 0.0,
+    "transcript": " Opa! Chegou uma mensagem!",
+    "duration_seconds": 2.24
+  },
+  {
+    "actor": "Protagonista",
+    "line": 15,
+    "wer": 0.0,
+    "transcript": " Matinta Pereira, que história é essa?",
+    "duration_seconds": 2.96
+  },
+  {
+    "actor": "Protagonista",
+    "line": 16,
+    "wer": 0.0,
+    "transcript": " Tá, deixa eu ver isso melhor.",
+    "duration_seconds": 2.32
+  },
+  {
+    "actor": "Protagonista",
+    "line": 17,
+    "wer": 0.0,
+    "transcript": " Fala, pessoal. Tô aqui no Pará por causa de um vídeo que me mandaram.",
+    "duration_seconds": 4.4
+  },
+  {
+    "actor": "Protagonista",
+    "line": 18,
+    "wer": 0.0,
+    "transcript": " O Senhor já escutou esse assobio.",
+    "duration_seconds": 2.08
+  },
+  {
+    "actor": "Protagonista",
+    "line": 19,
+    "wer": 0.0,
+    "transcript": " Pera, o tio dele sumiu?",
+    "duration_seconds": 2.0
+  },
+  {
+    "actor": "Protagonista",
+    "line": 20,
+    "wer": 0.07142857142857142,
+    "transcript": " Quero conversar com quem conhecia o Ilias, ver se alguém sabe o que aconteceu.",
+    "duration_seconds": 4.8
+  },
+  {
+    "actor": "Protagonista",
+    "line": 22,
+    "wer": 0.0,
+    "transcript": " É igualzinho ao vídeo. Que estranho, cara!",
+    "duration_seconds": 2.88
+  },
+  {
+    "actor": "Marcos",
+    "line": 3,
+    "wer": 0.0,
+    "transcript": " Ah, deve ser um pássaro, né?  Só que o rádio desligou sozinho. Aí eu já não sei.",
+    "duration_seconds": 7.84
+  },
+  {
+    "actor": "Dona Amélia",
+    "line": 5,
+    "wer": 0.14285714285714285,
+    "transcript": " Não promete nada que não possa dar. Vai embora. Mino. Já está ficando tarde.",
+    "duration_seconds": 7.28
+  },
+  {
+    "actor": "João",
+    "line": 7,
+    "wer": 0.06666666666666667,
+    "transcript": " Escutei dois assubios, o primeiro vinha do rio.  O outro, rapaz, veio debaixo do trapiche.",
+    "duration_seconds": 10.0
+  },
+  {
+    "actor": "Dona Irene",
+    "line": 6,
+    "wer": 0.11764705882352941,
+    "transcript": " O rádio pegou uma voz depois das duas.  Pareceu Elias, mas o Elias já tinha sumido.",
+    "duration_seconds": 7.12
+  },
+  {
+    "actor": "Raimundo",
+    "line": 4,
+    "wer": 0.125,
+    "transcript": " O povo fala muita coisa, mas ouvir aquilo de perto é outra história, a manhã eu volto.",
+    "duration_seconds": 7.92
+  },
+  {
+    "actor": "Raimundo",
+    "line": 9,
+    "wer": 0.0,
+    "transcript": " Não olha pra trás, rapaz",
+    "duration_seconds": 3.2
+  },
+  {
+    "actor": "Raimundo",
+    "line": 10,
+    "wer": 0.1111111111111111,
+    "transcript": " Tu veio de longe só para procurar a Matinta?",
+    "duration_seconds": 3.68
+  },
+  {
+    "actor": "Raimundo",
+    "line": 11,
+    "wer": 0.0,
+    "transcript": " Uma coisa é ouvir falar, outra é escutar aquilo no escuro.",
+    "duration_seconds": 6.48
+  },
+  {
+    "actor": "Raimundo",
+    "line": 12,
+    "wer": 0.0,
+    "transcript": " É ali, ó, vou te deixar no trapiche",
+    "duration_seconds": 5.6
+  },
+  {
+    "actor": "Raimundo",
+    "line": 13,
+    "wer": 0.2,
+    "transcript": " Amanhã cedo eu volto. Não vai responder aquele a subiu, não.",
+    "duration_seconds": 5.04
+  },
+  {
+    "actor": "Seu Antônio",
+    "line": 1,
+    "wer": 0.05555555555555555,
+    "transcript": " Tinha um bicho no telhado. Quando eu olhei de novo, era uma mulher. Eu não estou inventando isso.",
+    "duration_seconds": 6.56
+  }
+]
