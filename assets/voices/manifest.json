@@ -367,46 +367,46 @@
     {
       "id": "event_04",
       "character": "Protagonista",
-      "text": "O segundo assobio veio de trás...",
-      "file": null,
+      "text": "Veio de trás de mim. Que estranho.",
+      "file": "v127-002.mp3",
       "scriptKey": "Protagonista|O segundo assobio veio de trás...",
       "scene": "fala direta",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 4.08,
+      "sha256": "47d5af2a3ec84d26a12a285272623c8220c4c2fedd9cd92f861bfadfdc4699c0",
+      "version": "v127"
     },
     {
       "id": "event_05",
       "character": "Protagonista",
-      "text": "O assobio vem dela.",
-      "file": null,
+      "text": "É ela. O som veio dela.",
+      "file": "v127-003.mp3",
       "scriptKey": "Protagonista|O assobio vem dela.",
       "scene": "fala direta",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 3.92,
+      "sha256": "d40ae8e6553b6a32dc572e9df56c13595199d76329f317227b2b0e3a13b3239c",
+      "version": "v127"
     },
     {
       "id": "rest_01",
       "character": "Protagonista",
-      "text": "Caramba... já escureceu. Tá tudo quieto.",
-      "file": null,
+      "text": "Nossa, já ficou de noite. Tá tudo quieto.",
+      "file": "v127-004.mp3",
       "scriptKey": "Protagonista|Caramba... já escureceu. Tá tudo quieto.",
       "scene": "descanso",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 5.04,
+      "sha256": "48593901e441528da715774c3b74129009345399b248e6dedc155902f2db5a19",
+      "version": "v127"
     },
     {
       "id": "rest_02",
       "character": "Protagonista",
-      "text": "Já amanheceu. Preciso voltar lá fora.",
-      "file": null,
+      "text": "Já é de manhã. Preciso sair.",
+      "file": "v127-005.mp3",
       "scriptKey": "Protagonista|Já amanheceu. Preciso voltar lá fora.",
       "scene": "descanso",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 4.24,
+      "sha256": "d443d19c06a35bf2c242f475eed2d99ed6c99f586ce4784c27926d027f18312c",
+      "version": "v127"
     },
     {
       "id": "night_choice_01",
