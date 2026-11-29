@@ -2,7 +2,7 @@
 
 > Nem toda história merece ser gravada.
 
-**EP. 01 — O Último Assobio** · v0.3 — protótipo, validação em navegador pendente.
+**EP. 01 — O Último Assobio** · v0.4 — protótipo, validação em navegador pendente.
 
 Um criador de vídeos investiga a Matinta Pereira em uma comunidade ribeirinha fictícia do Pará, em 2014. A narrativa e a criatura são interpretações ficcionais do folclore.
 
@@ -75,3 +75,12 @@ Próximos marcos: testes em navegador, refinamento artístico dos modelos e inte
 - **Toucans singing in the Amazonian rainforest (Brazil)**, Felix Blume, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:404114_felix-blume_toucans-singing-in-the-amazonian-rainforest-brazil.ogg), CC0 1.0; gravação de 2017 utilizada como efeito de ambientação.
 - **Demonic Woman Scream**, nick121087, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nick121087_-_Demonic_Woman_Scream_(cc0)_(freesound).mp3), CC0 1.0; efeito sonoro de 2016, reprodução com volume e velocidade ajustados no jogo.
 - Pesquisa folclórica: [Imagens da Matinta Perera em contexto amazônico](https://ojs.uel.br/revistas/uel/index.php/boitata/article/view/30706), [O mito da Matinta Perera (UFPA)](https://periodicos.ufpa.br/index.php/amazonica/article/download/1878/2275), [cartilha Museu Paraense Emílio Goeldi](https://livrozilla.com/doc/805890/cartilha---museu-paraense-em%C3%ADlio-goeldi). As variantes e oferendas não constituem uma regra universal da tradição.
+
+
+## Versão 0.4
+- Abertura: plataforma fictícia Vidiário, canal Rastro Noturno, mensagem, digitação de pesquisa no buscador fictício Buscai e resultados com ilustração autoral sombria. Não usa logotipos de plataformas reais.
+- Vozes em português via SpeechSynthesis (`src/voices.js`), com timbres e ritmos por personagem. Dependem de uma voz portuguesa instalada/disponível no navegador; não são dublagens gravadas. As legendas continuam disponíveis. B ativa/desativa as vozes; M silencia todos os sons. H ou C recentraliza a câmera.
+- Redução de polígonos, rostos com texturas pintadas e renderização de resolução limitada para estilo PS1; novas estruturas no porto e iluminação das trilhas.
+- Correções preventivas de mouse ao capturar cursor, alinhamento automático nas conversas, tremor sem rotação acumulada nos sustos e pausas variadas no ambiente sonoro.
+- A imagem externa da Matinta da v0.3 foi substituída por arte procedural própria nesta versão. As amostras de áudio externas continuam com fallback.
+- Verificar identificador TM / 0.4.0 e recarregar com Ctrl+F5. Teste visual, disponibilidade de vozes e desempenho no navegador ainda pendentes.
