@@ -190,3 +190,7 @@ Revisão do modelo híbrido: pele com variação violácea, cabelo grisalho, tec
 
 ## 0.24.0
 Abertura com relógio independente da voz, digitação em ritmo reduzido, câmera aproxima a tela durante leitura, quadro de anotações texturizado, janela com silhueta urbana, página fictícia Arquivo do Norte com relato de 2008. Fechamento do notebook entre 69 e 72,2 s, pegada da câmera entre 74 e 77,8 s e saída após 79,5 s. Seis falas inéditas com pacote neural separado v116; legendas novas funcionam sem as gravações. Margem com palafitas decorativas, raízes e pedras instanciadas, clareira e deck de pesca. Testes de sintaxe e 2389 quadros simulados da introdução passaram. Não houve validação visual, auditiva ou WebGL real, pois o ambiente não resolve o domínio GitHub Pages. A dublagem nova depende da conclusão do workflow de geração.
+
+
+## 0.25.0
+Preserva a paleta e silhueta híbrida, acrescenta dedos com duas articulações e garras, mechas mais finas, relevos faciais, tecido rasgado e penas secundárias. Forma híbrida com 4264 triângulos; pico de transformação 4516. Testes estruturais de 1089 poses passaram. A sequência de transformação deixa de carregar e tocar o pacote de gemidos, e usa apenas gravações existentes de gritos humanos/monstruosos, pausas e ruído de tecido. Quatro caminhos de áudio simulados passaram (dois tipos de gravação presentes, apenas um ou nenhum). Não foram realizadas novas gravações nem inspeção visual/auditiva em navegador real.
