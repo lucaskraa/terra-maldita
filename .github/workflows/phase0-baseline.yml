@@ -1,0 +1,76 @@
+name: Terra Maldita phase 0 baseline
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/phase0-baseline.yml']
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright prettier@3.6.2
+      - run: npx playwright install --with-deps chromium
+      - name: Format working copy only, capture baseline
+        shell: bash
+        run: |
+          mkdir -p phase0-artifacts/baseline phase0-artifacts/candidate
+          git rev-parse HEAD | tee phase0-artifacts/commit.txt
+          npx prettier --write 'src/**/*.js' 'tools/**/*.mjs' index.html | tee phase0-artifacts/prettier.log
+          git diff --stat | tee phase0-artifacts/format-diff.txt
+          python3 -m http.server 8765 > phase0-artifacts/http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          set +e
+          node tools/check_campaign.mjs >phase0-artifacts/baseline/campaign.log 2>&1
+          baseline=$?
+          echo "$baseline" > phase0-artifacts/baseline/exit-code.txt
+          cat phase0-artifacts/baseline/campaign.log
+          node tools/phase0_capture.mjs phase0-artifacts/baseline >phase0-artifacts/baseline/capture.log 2>&1
+          capture=$?
+          echo "$capture" > phase0-artifacts/baseline/capture-exit-code.txt
+          cat phase0-artifacts/baseline/capture.log
+          set -e
+          # Only test the known shader fix if baseline reproduces the failure.
+          if [ "$baseline" -eq 0 ]; then
+            echo 'Baseline already passes; no candidate edit applied.'
+            exit "$capture"
+          fi
+          if ! grep -Eq 'terraPx.*redefinition|terraDither.*redefinition' phase0-artifacts/baseline/campaign.log; then
+            echo 'Different blocker; stop phase 0.'
+            exit 1
+          fi
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('src/ps1.js')
+          s=p.read_text()
+          assert 'const styled = new WeakSet();' in s
+          s=s.replace('const styled = new WeakSet();','const styled = Symbol.for("terra-maldita.ps1-styled");')
+          assert 'styled.has(m)' in s and 'styled.add(m)' in s
+          s=s.replace('styled.has(m)','m[styled]').replace('styled.add(m);','m[styled] = true;')
+          p.write_text(s)
+          PY
+          npx prettier --write src/ps1.js
+          git diff -- src/ps1.js > phase0-artifacts/candidate/shader.diff
+          set +e
+          node tools/check_campaign.mjs >phase0-artifacts/candidate/campaign.log 2>&1
+          result=$?
+          echo "$result" >phase0-artifacts/candidate/exit-code.txt
+          cat phase0-artifacts/candidate/campaign.log
+          node tools/phase0_capture.mjs phase0-artifacts/candidate >phase0-artifacts/candidate/capture.log 2>&1
+          capture=$?
+          echo "$capture" >phase0-artifacts/candidate/capture-exit-code.txt
+          cat phase0-artifacts/candidate/capture.log
+          set -e
+          if [ "$result" -ne 0 ] || [ "$capture" -ne 0 ]; then exit 1; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: phase0-evidence
+          path: phase0-artifacts/
+          if-no-files-found: error
