@@ -67,7 +67,7 @@ def main():
  items=[(i,x) for i,x in enumerate(lines) if canonical(x['name'])==name]
  asr=WhisperModel('small',device='cpu',compute_type='int8',cpu_threads=2)
  design=model('Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign')
- reference='Eu lembro bem daquele dia. A gente estava conversando perto de casa, quando ouviu um barulho do outro lado.'
+ reference='Eu lembro bem daquele dia. A gente estava conversando perto de casa, quando ouviu falar da Matinta Pereira.'
  instruction=persona+' Native Brazilian Portuguese pronunciation, realistic breaths, clear diction, subtle emotion, no singing, no artificial voice effects, no background music.'
  ref=None
  for attempt in range(5):
