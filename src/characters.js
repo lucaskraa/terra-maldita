@@ -329,19 +329,26 @@ function monsterModel(p){
  if(trans){spine.rotation.x=.48-burst*.89+Math.sin(q*16)*.12*burst;spine.rotation.z=Math.sin(q*13)*.16*burst;neck.rotation.x=-.25-burst*.49;head.rotation.z=-.10+Math.sin(q*17)*.28*burst;jaw.rotation.x=.22+.86*burst;throat.visible=jaw.rotation.x>.29;for(const {a,elbow,hand,side} of arms){a.rotation.z=side*(.2+burst*.87);a.rotation.x=-.3-burst*.62;elbow.rotation.x=-.3-burst*.55;hand.rotation.x=.2+burst*.5;}}
  }
  // Choreographed attack: crouch, lead with one claw, seize the camera, then recoil.
+ // Attack-only animation. All other poses and transformations remain untouched.
  function attack(sec){
- const ease=(a,b)=>{const x=clamp((sec-a)/(b-a),0,1);return x*x*(3-2*x);};
- const coil=ease(0,.30),strike=ease(.30,.68),grip=ease(.68,.91),swipe=ease(1.35,1.67),release=ease(1.70,2.15);
- const tension=(1-release),q=sec;
- animate(q,'idle');
- pelvis.position.y=1.04-.30*coil+.29*strike-.13*release;pelvis.rotation.y=-.38*coil+.55*strike-.42*swipe;pelvis.rotation.z=.13*coil-.18*strike;
- spine.rotation.set(.57+.52*coil-.78*strike+.44*release,-.28*coil+.45*strike-.55*swipe,.16*coil-.24*strike+.18*swipe);
- neck.rotation.set(-.48-.24*strike,.18*coil-.26*strike,.15+.12*Math.sin(q*16)*grip*tension);head.rotation.set(-.12-.16*strike+.24*release,-.25*coil+.30*strike,-.18-.24*grip+.48*swipe);
- jaw.rotation.x=.09+(.98*strike+.14*Math.sin(q*19)*grip)*tension;throat.visible=jaw.rotation.x>.29;
- for(const {a,elbow,hand,side,fingers} of arms){const lead=side===-1;const reach=lead?strike:ease(.53,.87),pull=lead?swipe:ease(1.48,1.80);a.rotation.set(-.23-.48*coil-1.04*reach+.89*pull,side*(.10+.25*reach),side*(.34+.49*coil-.42*reach+.60*pull));elbow.rotation.set(-.30-.73*coil+.77*reach-.38*grip,0,side*.09);hand.rotation.set(-.12+.45*grip,side*.28*pull,side*(.13+.44*pull));for(const {digit,tip,i} of fingers){const curl=.18-.45*reach+.90*grip-.52*pull;digit.rotation.set(curl,0,(i-1.5)*(.07+.07*reach));tip.rotation.x=curl*.85;}}
- for(const {l,knee,side} of legs){l.rotation.x=-.60*coil+.69*strike+side*.17*swipe;knee.rotation.x=1.02*coil-.88*strike+.38*release;}
- for(const {wing,tip,side} of wings){const spread=.32+.54*coil+.13*strike-.68*release;wing.rotation.set(-.15-.25*strike,side*(-.45+spread*.48),side*(-1.48+spread*1.70));tip.rotation.set(.12+.18*grip,side*(-.25+spread*.28),side*(-.4+spread*.45));}
- cloth(q,.35+.65*strike,.45*(coil-strike),.6*(swipe-strike),.72*strike*tension);
+ const e=(a,b)=>{const x=clamp((sec-a)/(b-a),0,1);return x*x*(3-2*x);};
+ const notice=e(.04,.23),launch=e(.29,.52),snap=e(.45,.58),swipe=e(.68,.93),settle=e(.94,1.24);
+ animate(sec,'idle');
+ pelvis.position.y=1.04-.14*notice+.12*launch;pelvis.rotation.set(0,-.16*notice+.12*launch,.055*notice-.06*launch);
+ spine.rotation.set(.60+.13*notice-.35*launch,.13*notice-.14*launch,.08*notice-.08*launch);
+ neck.rotation.set(-.61-.08*snap,-.07*notice,.04+.05*Math.sin(sec*16)*snap);
+ head.rotation.set(.08-.19*snap,-.20*notice+.20*launch,-.16*notice+.08*launch-.12*swipe);
+ jaw.rotation.x=.07+.82*snap-.35*settle;throat.visible=jaw.rotation.x>.29;
+ for(const {a,elbow,hand,side,fingers} of arms){
+ const lead=side===1,reach=lead?swipe:launch*.28;
+ a.rotation.set(-.23-.91*reach,side*.09,side*(.24+.17*notice+.24*launch-.10*reach));
+ elbow.rotation.set(-.30-.22*notice-.20*launch+.32*reach,0,side*.04);
+ hand.rotation.set(-.07+.24*reach,0,side*.10);
+ for(const {digit,tip,i} of fingers){const curl=.25-.30*launch+.40*swipe;digit.rotation.set(curl,0,(i-1.5)*(.045+.07*launch));tip.rotation.x=curl*.72;}
+ }
+ for(const {l,knee,side} of legs){l.rotation.x=-.32*notice+(side===1?.25:-.12)*launch;knee.rotation.x=.57*notice-.40*launch;}
+ for(const {wing,tip,side} of wings){const spread=.36+.15*notice+.48*launch-.20*settle;wing.rotation.set(-.12-.10*launch,side*(-.42+spread*.3),side*(-1.48+spread*1.70));tip.rotation.set(.12+.16*launch,side*(-.25+spread*.22),side*(-.40+spread*.40));}
+ cloth(sec,.25+.70*launch,.24*(notice-launch),.25*swipe,.60*launch);
  }
  function pose(k){pelvis.position.y=k.height;pelvis.rotation.y=k.twist*.30;pelvis.rotation.z=k.twist*.18;spine.rotation.set(k.bend,k.twist*.6,k.twist+k.twitch);neck.rotation.x=-.22-k.pain*.28;neck.scale.y=1+k.stretch*.19;spine.scale.set(1+.09*k.stretch,1+.12*k.stretch,1-.06*k.stretch);head.rotation.set(k.headX,k.twitch,k.headZ+k.twitch);jaw.rotation.x=.03+k.voice*1.26;throat.visible=jaw.rotation.x>.29;for(const {a,elbow,hand,side,fingers} of arms){a.rotation.set(k.armX+k.twitch*side,0,side*k.armZ);elbow.rotation.x=k.elbowX;hand.rotation.x=k.pain*.45;for(const {digit,tip,i} of fingers){const curl=k.pain*(.72+.20*Math.sin(k.time*11+i*1.4))+k.twitch;digit.rotation.set(curl,0,(i-1.5)*(.04+.09*k.spread));tip.rotation.x=curl*.85;}}for(const {wing,tip,side} of wings){wing.rotation.set(-.12,side*(-.42+k.spread*.3),side*(-1.48+k.spread*1.70));tip.rotation.set(.12,side*(-.25+k.spread*.22),side*(-.40+k.spread*.40));}for(const {l,knee,side} of legs){l.rotation.x=-.38*k.pain+side*k.twist*.30;knee.rotation.x=.72*k.pain;l.rotation.z=side*.12*k.pain;}cloth(k.time,k.pain,k.lagBend,k.lagTwist,k.spread*k.pain);}
  return {root,head,animate,pose,attack};
