@@ -425,5 +425,5 @@ export function matinta(){
  monster.pose?.({height:height-pulse*pain*.065,bend:bend+pulse*pain*.14,twist,headX:headX-pulse*pain*.13,headZ,armZ,armX,elbowX,pain,voice,time:q,lagBend,lagTwist,stretch:clamp((p-.50)/.16,0,1)*(1-clamp((p-.78)/.22,0,1)),twitch,spread:.28+.72*Math.sin(Math.PI*clamp((p-.50)/.42,0,1))});
  }
  }
- setForm('human');return {root,setForm,animate};
+ setForm('human');return {root,setForm,animate,hybridHead:monster.head};
 }
