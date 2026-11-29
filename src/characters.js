@@ -51,6 +51,7 @@ function wing(p,s){const a=joint(p,s*.13,.09,0),b=joint(a,s*.62,0,0);
 }
 export function matinta(){
  const root=new T.Group();const human=person({skin:0xa38973,cloth:0x38352f,hair:0xa4a099,old:true,gender:'f'});root.add(human.root);
+ const emerging=human.arms.map(({a},i)=>{const q=joint(a,(i===0?-1:1)*.03,-.06,-.08);feathers(q,6,.52,.25);q.visible=false;return q;});
  const hybrid=new T.Group();root.add(hybrid);hybrid.visible=false;
  const skin=mat(0x776f61), dress=mat(0x272823),hair=mat(0x77756f),mouth=mat(0x151510);
  const trunk=joint(hybrid,0,1.43,0);trunk.rotation.x=.24;
@@ -90,10 +91,10 @@ export function matinta(){
  if(form==='human'||form==='transform')human.animate(t,mode==='walk'?1:0);
  if(form==='transform'){
  const p=Math.max(0,Math.min(1,progress));human.root.visible=p<.5;hybrid.visible=p>=.5;
- human.root.scale.set(1+.12*p,1+.22*p,1);human.torso.rotation.x=.1+p*.45;human.head.rotation.z=Math.sin(t*22)*p*.24;
- hybrid.scale.set(.8+.2*p,.75+.25*p,.8+.2*p);
- }else{human.torso.rotation.x=.09;human.head.rotation.z=0;}
- if(hybrid.visible){const attack=mode==='chase'?1:0;trunk.rotation.x=.25+attack*.35+.04*Math.sin(t*2);neck.rotation.x=-.13+.15*Math.sin(t*1.7);skull.rotation.z=.18*Math.sin(t*2.2);jaw.rotation.x=.12+.18*Math.max(0,Math.sin(t*3));arms.forEach(({a,el,s},i)=>{a.rotation.z=s*(.25+(mode==='transform'?.65:0));a.rotation.x=Math.sin(t*(attack?10:2)+i*Math.PI)*(.12+attack*.7);el.rotation.x=-.2-attack*.35;});legs.forEach(({l,k},i)=>{l.rotation.x=Math.sin(t*10+i*Math.PI)*attack*.65;k.rotation.x=Math.max(0,-Math.sin(t*10+i*Math.PI))*attack*.8;});}
+ human.root.scale.set(1+.12*p,1+.22*p,1);human.torso.rotation.x=.1+p*.65;human.head.rotation.z=Math.sin(t*22)*p*.4;human.head.rotation.y=.6*p*Math.sin(t*8);human.arms.forEach(({a,elbow,hand},i)=>{const side=i===0?-1:1;a.rotation.z=side*p*.9;a.scale.y=1+p*.65;elbow.rotation.z=side*p*.45;hand.scale.y=1+p*1.2;emerging[i].visible=p>.12;emerging[i].scale.setScalar(Math.max(.05,p*1.7));});
+ hybrid.scale.set(.75+.25*p,.70+.30*p,.75+.25*p);
+ }else{human.torso.rotation.x=.09;human.head.rotation.z=0;human.arms.forEach(({a,elbow,hand},i)=>{a.scale.setScalar(1);a.rotation.z=0;elbow.rotation.z=0;hand.scale.setScalar(1);emerging[i].visible=false;});}
+ if(hybrid.visible){const attack=mode==='chase'?1:0;trunk.rotation.x=.25+attack*.35+.04*Math.sin(t*2);neck.rotation.x=-.13+.15*Math.sin(t*1.7);skull.rotation.z=.18*Math.sin(t*2.2);jaw.rotation.x=.12+.18*Math.max(0,Math.sin(t*3));arms.forEach(({a,el,s},i)=>{a.rotation.z=s*(.25+(mode==='transform'?.65*(1-progress):0));a.rotation.x=Math.sin(t*(attack?10:2)+i*Math.PI)*(.12+attack*.7);el.rotation.x=-.2-attack*.35;});legs.forEach(({l,k},i)=>{l.rotation.x=Math.sin(t*10+i*Math.PI)*attack*.65;k.rotation.x=Math.max(0,-Math.sin(t*10+i*Math.PI))*attack*.8;});}
  if(bird.visible){let flying=mode==='fly';bt.position.y=.8+(flying?Math.sin(t*6)*.12:0);bh.rotation.y=.35*Math.sin(t*1.9);wings.forEach(({a,b,s})=>{a.rotation.z=s*(flying?Math.sin(t*8)*.75:-1.12);b.rotation.z=s*(flying?Math.sin(t*8-.6)*.28:-.72);});}
  }
  setForm('human');return {root,setForm,animate};
