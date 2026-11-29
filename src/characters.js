@@ -137,7 +137,7 @@ function headMesh(head,m,o){
  b.quad(a,c,d,e,front?0:5,front?[a,c,d,e].map(uv):[[k/16,r/11],[(k+1)/16,r/11],[(k+1)/16,(r+1)/11],[k/16,(r+1)/11]]);}
  for(const side of [-1,1]){b.rings([[-.058,.019,.025,side*.132*width,-.005],[-.022,.030,.027,side*.135*width,-.01],[.035,.023,.023,side*.132*width,-.014]],6,5);}
  // Hair is a closed cap with a deliberate hairline, not disconnected rectangles.
- const style=o.hairStyle||'short',hairRows=[[.093,.142,.130,-.012],[.151,.140,.121,-.015],[.192,.097,.092,-.018],[.208,.044,.042,-.020]];
+ const style=o.hairStyle||'short',hairRows=[[.093,.142,.130,0,-.012],[.151,.140,.121,0,-.015],[.192,.097,.092,0,-.018],[.208,.044,.042,0,-.020]];
  b.rings(hairRows,12,3);
  const n=14,lo=style==='long'?-.25:style==='bob'?-.122:.035;
  const strands=Array.from({length:n+1},(_,k)=>{const a=.83+k*(TAU-1.66)/n;return [Math.sin(a)*.143,.113,Math.cos(a)*.124-.024];});
@@ -263,7 +263,8 @@ function monsterModel(p){
  for(const {wing,tip,side} of wings){const spread=scare?.93:run?.43+Math.sin(stride)*.10:trans?.15+.85*burst:.08;wing.rotation.set(-.12+breath*.025,side*(-.42+spread*.30),side*(-1.23+spread*1.45));tip.rotation.set(.12,side*(-.25+spread*.22),side*(-.40+spread*.40));}
  if(trans){spine.rotation.x=.48-burst*.89+Math.sin(q*16)*.12*burst;spine.rotation.z=Math.sin(q*13)*.16*burst;neck.rotation.x=-.25-burst*.49;head.rotation.z=-.10+Math.sin(q*17)*.28*burst;jaw.rotation.x=.22+.86*burst;throat.visible=jaw.rotation.x>.29;for(const {a,elbow,hand,side} of arms){a.rotation.z=side*(.2+burst*.87);a.rotation.x=-.3-burst*.62;elbow.rotation.x=-.3-burst*.55;hand.rotation.x=.2+burst*.5;}}
  }
- return {root,head,animate};
+ function pose(k){pelvis.position.y=k.height;spine.rotation.set(k.bend,k.twist*.6,k.twist+k.twitch);neck.rotation.x=-.22-k.pain*.28;head.rotation.set(k.headX,k.twitch,k.headZ+k.twitch);jaw.rotation.x=.14+k.pain*.88;throat.visible=jaw.rotation.x>.29;for(const {a,elbow,hand,side} of arms){a.rotation.set(k.armX+k.twitch*side,0,side*k.armZ);elbow.rotation.x=k.elbowX;hand.rotation.x=k.pain*.45;}for(const {wing,tip,side} of wings){wing.rotation.set(-.12,side*(-.42+k.spread*.3),side*(-1.23+k.spread*1.45));tip.rotation.set(.12,side*(-.25+k.spread*.22),side*(-.40+k.spread*.40));}for(const {l,knee} of legs){l.rotation.x=-.12*k.pain;knee.rotation.x=.24*k.pain;}}
+ return {root,head,animate,pose};
 }
 function birdModel(p){
  const m=atlas({...defaults,name:'Matinta ave',skin:0x6d6253,cloth:0x292b27,hair:0x292c2b,pants:0x252722,feather:0x44453c,shawl:0x2b2e28});
@@ -295,10 +296,35 @@ export function matinta(){
  if(form==='bird'){bird.animate(t,mode);return;}
  if(form==='hybrid'){monster.animate(t,mode);return;}
  const p=clamp(progress,0,1),q=Math.floor(t*18)/18;
- const split=.49;
- human.root.visible=p<split;monster.root.visible=p>=split;growth.visible=p>.12&&p<split;
- if(p<split){const k=p/split,convulse=Math.sin(k*Math.PI),snap=Math.sin(q*25)*convulse;human.animate(t);const emergence=clamp((p-.12)/.30,0,1);for(const {arm,side} of sprouts){arm.scale.set(.15+.85*emergence,.12+.88*emergence,.35+.65*emergence);arm.rotation.set(.16+snap*.09,side*(-.75+emergence*.38),side*(-.65+emergence*.9));}human.hips.position.y=.94-.22*Math.sin(k*Math.PI*.85);human.torso.rotation.x=.16+.75*Math.sin(k*Math.PI*1.2);human.torso.rotation.z=snap*.17;human.head.rotation.z=-.12+snap*.30;human.head.rotation.x=-.18-k*.63;human.root.scale.set(1+k*.06,1+k*.12,1);human.speak(t);human.head.rotation.x=-.18-k*.63;human.head.rotation.z=-.12+snap*.30;for(const {a,elbow,hand,s} of human.arms){a.rotation.z=s*(.08+k*.84);a.rotation.x=-.35-convulse*.9;elbow.rotation.x=-.3-convulse*.96;hand.rotation.x=snap*.35;a.scale.y=1+k*.19;hand.scale.y=1+k*.30;}for(const {l,knee} of human.legs){l.rotation.x=-.3*convulse;knee.rotation.x=.60*convulse;}}
- else{const k=(p-split)/(1-split),grow=1-Math.pow(1-k,3);monster.root.scale.set(.89+.11*grow,.88+.12*grow,.89+.11*grow);monster.animate(t,'transform',k);}
+ // Pose curves follow a deliberate eight-second arc: pain, collapse, wrench, emergence, scream.
+ const poses=[
+ [0,.94,.15,0,-.06,0,.10,-.10,-.20,0],
+ [.12,.87,.37,.10,-.25,.08,.35,-.65,-.92,.25],
+ [.25,.66,.94,-.20,.35,-.32,.56,-1.20,-1.35,.62],
+ [.36,.70,.56,.26,-.48,.37,.82,-.80,-1.10,.83],
+ [.48,.91,-.30,-.16,-.73,-.22,1.12,-.60,-.48,1],
+ [.55,1.00,-.22,.12,-.56,.19,1.25,-.78,-.45,1],
+ [.73,1.05,.14,-.09,-.30,-.13,.95,-.40,-.34,.73],
+ [.88,1.04,.29,.05,-.15,-.08,.42,-.20,-.20,.27],
+ [1,1.04,.32,.04,-.10,-.10,.18,-.12,-.17,0]];
+ let idx=0;while(idx<poses.length-2&&p>=poses[idx+1][0])idx++;
+ const A=poses[idx],B=poses[idx+1],u=clamp((p-A[0])/(B[0]-A[0]),0,1),v=u*u*(3-2*u),k=A.map((x,i)=>x+(B[i]-x)*v);
+ const [,height,bend,twist,headX,headZ,armZ,armX,elbowX,pain]=k;
+ const twitch=Math.sin(q*29)*pain*.085,split=.50;
+ human.root.visible=p<split;monster.root.visible=p>=split;growth.visible=p>.10&&p<split;
+ if(p<split){
+ human.animate(t);human.hips.position.y=height;human.torso.rotation.set(bend,twist*.64,twist+twitch);
+ human.head.rotation.set(headX,twitch,headZ+twitch);human.root.scale.set(1+p*.12,1+p*.22,1);
+ human.jaw.visible=p>.10;human.jaw.rotation.x=.1+pain*.55;
+ const emergence=clamp((p-.10)/.37,0,1);for(const {arm,side} of sprouts){arm.scale.set(.15+.85*emergence,.12+.88*emergence,.35+.65*emergence);arm.rotation.set(.16+twitch,side*(-.75+emergence*.38),side*(-.65+emergence*.9));}
+ for(const {a,elbow,hand,s} of human.arms){a.rotation.set(armX+twitch*s,0,s*armZ);elbow.rotation.x=elbowX;hand.rotation.x=twitch*3;a.scale.y=1+p*.45;hand.scale.y=1+p*.65;}
+ for(const {l,knee} of human.legs){l.rotation.x=-.47*pain;knee.rotation.x=.88*pain;}
+ }else{
+ const emerge=(p-split)/(1-split),grow=1-Math.pow(1-emerge,3);
+ monster.root.scale.set(.91+.09*grow,.91+.09*grow,.91+.09*grow);
+ monster.animate(t,'transform',clamp(.18+emerge*.82,0,1));
+ monster.pose?.({height,bend,twist,headX,headZ,armZ,armX,elbowX,pain,twitch,spread:Math.sin(Math.PI*clamp((p-.46)/.45,0,1))});
+ }
  }
  setForm('human');return {root,setForm,animate};
 }
