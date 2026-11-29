@@ -9,13 +9,16 @@ function box(p,mat,x,y,z,w,h,d,rot=0){const o=new T.Mesh(boxGeo,mat);o.scale.set
 function cylinder(p,mat,x,y,z,rt,rb,h,n=7){const o=new T.Mesh(new T.CylinderGeometry(rt,rb,h,n),mat);o.position.set(x,y,z);p.add(o);return o}
 function ell(p,mat,x,y,z,w,h,d){const o=new T.Mesh(leafGeo,mat);o.position.set(x,y,z);o.scale.set(w,h,d);p.add(o);return o}
 export function createWorld(){
- const scene=new T.Scene(),sky=new T.Color(0xa3b3a4);scene.background=sky;scene.fog=new T.FogExp2(sky,.026);
- const hemi=new T.HemisphereLight(0xdde7c9,0x575444,2.1);scene.add(hemi);const sun=new T.DirectionalLight(0xffe3ba,2);sun.position.set(-20,28,18);scene.add(sun);
+ const scene=new T.Scene(),sky=new T.Color(0xadc1c1);scene.background=sky;scene.fog=new T.FogExp2(sky,.021);
+ const hemi=new T.HemisphereLight(0xdde9e0,0x575444,1.55);scene.add(hemi);const sun=new T.DirectionalLight(0xffe5c2,2.4);sun.position.set(-20,28,18);scene.add(sun);
  const colliders=[],doors=[],lights=[];const g=new T.Group();scene.add(g);
  const ground=box(g,grass,9,-.2,-8,72,.4,100);ground.material.map.repeat.set(12,12);
  const pathMat=soil.clone();pathMat.map=soil.map.clone();pathMat.map.repeat.set(2,12);pathMat.map.needsUpdate=true;
  box(g,pathMat,0,.015,-4,6,.035,77);box(g,soil,-12,.02,23,23,.04,4);box(g,soil,12,.018,-10,26,.04,3.5);box(g,soil,10,.018,-33,25,.04,3.5);
  const waterMat=new T.MeshStandardMaterial({color:0x586c62,roughness:.5,metalness:.12});const water=box(scene,waterMat,-58,-.39,-8,68,.1,160);
+ const waveCanvas=document.createElement('canvas');waveCanvas.width=256;waveCanvas.height=128;const wx=waveCanvas.getContext('2d');wx.fillStyle='#67736a';wx.fillRect(0,0,256,128);for(let i=0;i<520;i++){wx.strokeStyle=i%3?'#7b8b80':'#4e6259';wx.globalAlpha=.2+rand()*.25;const x=rand()*256,y=rand()*128;wx.beginPath();wx.moveTo(x,y);wx.bezierCurveTo(x+8,y-2,x+17,y+3,x+30+rand()*35,y);wx.stroke();}const waveTex=new T.CanvasTexture(waveCanvas);waveTex.colorSpace=T.SRGBColorSpace;waveTex.wrapS=waveTex.wrapT=T.RepeatWrapping;waveTex.repeat.set(12,18);waterMat.map=waveTex;waterMat.needsUpdate=true;
+ const bankMat=m(0x726650,texture('soil'));box(g,bankMat,-24.2,-.14,-7,1.6,.32,98);
+
  const ripples=new T.Group();scene.add(ripples);const rippleMat=new T.MeshBasicMaterial({color:0x99a99a,transparent:true,opacity:.19});
  for(let i=0;i<85;i++)box(ripples,rippleMat,-25-rand()*53,-.329,-80+rand()*150,1+rand()*4,.007,.022);
  function wall(p,x,z,w,d,y=1.47,h=2.7,mat=wood){box(p,mat,x,y,z,w,h,d);colliders.push({x:p.position.x+x,z:p.position.z+z,w,d});}
@@ -26,14 +29,22 @@ export function createWorld(){
  const dw=1.15,side=(w-dw)/2;
  wall(h,-(dw+side)/2,front,side,.18,1.47,2.7,m(color,wood.map));wall(h,(dw+side)/2,front,side,.18,1.47,2.7,m(color,wood.map));
  box(h,wood,0,2.65,front,dw,.35,.18);
+ for(const side of [-1,1]){box(h,darkWood,side*(w/2-.13),1.47,front+.13,.16,2.65,.18);for(let k=0;k<7;k++)box(h,darkWood,side*(w/2+.02),.37+k*.39,0,.035,.04,d);}
+ for(let k=0;k<7;k++){const yy=.32+k*.35;box(h,darkWood,-(dw+side)/2,yy,front+.125,side,.025,.025);box(h,darkWood,(dw+side)/2,yy,front+.125,side,.025,.025);}
+ for(let i=0;i<9;i++){const xx=-w/2+i*w/8;box(h,darkWood,xx,.03,front+.52,.09,.36,.09);}
+
  const door=new T.Group();door.position.set(-dw/2,.16,front+.11);h.add(door);box(door,darkWood,dw/2,1.08,0,dw,2.15,.1);box(door,trim,dw-.12,1.08,.075,.06,.06,.06);
  doors.push({root:door,x,z:z+front,open:false,name});
  const rSlope=Math.atan2(1.0,w/2+.42),rWidth=Math.hypot(w/2+.42,1.0);
- for(const s of [-1,1]){const r=box(h,roof,s*(w/4+.18),3.05,0,rWidth,.14,d+.9);r.rotation.z=-s*rSlope;}
+ for(const s of [-1,1]){const r=box(h,roof,s*(w/4+.18),3.05,0,rWidth,.14,d+.9);r.rotation.z=-s*rSlope;for(let i=0;i<12;i++){const rib=box(h,darkWood,s*(w/4+.18),3.14,-d/2+i*(d+.6)/11,rWidth,.023,.026);rib.rotation.z=-s*rSlope;}}
  for(let i=0;i<7;i++)box(h,darkWood,-w/2+.5+i*(w-1)/6,.14,front+.97,.075,.24,.075);
  for(const s of [-1,1]){box(h,black,s*w*.28,1.65,front+.115,1.08,.85,.04);box(h,glass,s*w*.28,1.65,front+.14,.88,.65,.025);box(h,darkWood,s*w*.28,1.65,front+.17,.045,.7,.05);box(h,darkWood,s*w*.28,1.65,front+.17,.9,.045,.05);}
  box(h,wood,-w/2+.8,.73,-d/2+.9,1.1,.12,.65);for(const s of [-1,1])box(h,darkWood,-w/2+.8+s*.42,.39,-d/2+.9,.09,.7,.09);
  box(h,darkWood,w/2-.65,.4,-d/2+1,.85,.8,.55);box(h,cloth,w/2-.65,.83,-d/2+1,.8,.09,.5);
+ const chairX=-w/2+.9,chairZ=-d/2+1.95;box(h,darkWood,chairX,.48,chairZ,.47,.09,.46);box(h,wood,chairX,.77,chairZ-.21,.43,.54,.08);for(const a of [-1,1])for(const b of [-1,1])box(h,darkWood,chairX+a*.18,.24,chairZ+b*.18,.055,.48,.055);
+ const mattress=m(0xb5ad91),blanket=m(0x5e6a5b);box(h,wood,w/2-.7,.27,.25,.95,.4,1.8);box(h,mattress,w/2-.7,.51,.25,.94,.12,1.75);box(h,blanket,w/2-.7,.59,.55,.96,.06,1.13);box(h,mattress,w/2-.7,.6,-.4,.65,.12,.34);
+ const pot=m(0x66594b);cylinder(h,pot,-w/2+.8,.88,-d/2+.9,.1,.08,.21,12);
+
  const lamp=new T.PointLight(0xffba72,0,9,2);lamp.position.set(0,2.35,front-.4);h.add(lamp);lights.push(lamp);
  const sign=document.createElement('canvas');sign.width=256;sign.height=64;const ctx=sign.getContext('2d');ctx.fillStyle='#39362c';ctx.fillRect(0,0,256,64);ctx.fillStyle='#d1c6a5';ctx.font='bold 24px Georgia';ctx.textAlign='center';ctx.fillText(name,128,41);const tex=new T.CanvasTexture(sign);tex.colorSpace=T.SRGBColorSpace;const sg=new T.Mesh(new T.PlaneGeometry(1.9,.48),new T.MeshBasicMaterial({map:tex}));sg.position.set(0,2.87,front+.23);h.add(sg);
  }
@@ -57,18 +68,21 @@ export function createWorld(){
  scene.add(trunks,crowns);
  const bushes=new T.InstancedMesh(leafGeo,m(0x526440),160);for(let i=0;i<160;i++){let x=(rand()>.5?1:-1)*(16+rand()*5),z=-48+rand()*80;dummy.position.set(x,.3,z);dummy.scale.set(.3+rand()*.8,.3+rand()*.5,.4+rand()*.8);dummy.rotation.set(0,rand()*6,0);dummy.updateMatrix();bushes.setMatrixAt(i,dummy.matrix);}scene.add(bushes);
  for(let i=0;i<12;i++){let x=(i%2?-1:1)*4.4,z=25-i*5.4;box(g,darkWood,x,.8,z,.11,1.6,.11);box(g,wood,x,.65,z-1.4,.07,.12,2.5);}
+ const palmLeaf=m(0x49603d);const palmMat=m(0x6d654a);for(const [px,pz] of [[-17,12],[-16,-13],[18,15],[18,-18],[-18,-34],[17,-39]]){cylinder(g,palmMat,px,3.2,pz,.105,.19,6.4,9);for(let j=0;j<9;j++){const a=j*Math.PI*2/9;const leaf=ell(g,palmLeaf,px+Math.sin(a)*1.1,6.25,pz+Math.cos(a)*1.1,.28,.09,1.65);leaf.rotation.y=a;leaf.rotation.x=.24;}}
+ const barrel=m(0x6c6658);for(const [x,z] of [[-16,18],[-7,-1],[7,16],[15,-4],[-8,-20]]){cylinder(g,barrel,x,.45,z,.32,.34,.9,12);for(const y of [.2,.65])cylinder(g,black,x,y,z,.348,.348,.065,12);}
+ for(const [x,z] of [[-15,18],[14,17],[-14,-.5]]){box(g,darkWood,x,1.2,z,.08,2.4,.08);box(g,darkWood,x+3,1.2,z,.08,2.4,.08);box(g,black,x+1.5,2.16,z,3.1,.02,.02);for(let j=0;j<3;j++)box(g,m([0xa99a76,0x7c9187,0xa46f57][j]),x+.55+j*.85,1.78,z,.63,.75,.025,.05*j);}
  const npcData=[
- ['Dona Lúcia',9,17,{gender:'f',cloth:0x997f5c,skin:0x966c50},'Pode ficar na hospedagem. À noite, mantenha a janela fechada. Se escutar um assobio, não responda por brincadeira.'],
- ['Seu Antônio',12,-3,{old:true,cloth:0x7b8772,hair:0x99958c},'Vi uma ave no telhado. Quando olhei de novo, tinha uma mulher no chão. Não sei explicar.'],
- ['Dona Celina',-10,-.3,{gender:'f',cloth:0x76664e},'Quando ela assobia, alguns prometem uma oferenda para a manhã seguinte. Se prometer, cumpra.'],
- ['Marcos',4,4,{cloth:0x8e7654,skin:0x936c4c},'É só um pássaro, cara. Mas ontem o rádio desligou sozinho. Ninguém quer conversar sobre isso.'],
- ['Seu Raimundo',-19,23,{old:true,cloth:0x617b76,hair:0x5c5749},'Ouvir falar é uma coisa. Ouvir ela é outra. Volto amanhã cedo.'],
- ['Dona Amélia',12,-23,{old:true,gender:'f',cloth:0x403c34,hair:0xa39f96},'Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer.']
- ];const npcs=npcData.map(([name,x,z,opts,line])=>{const p=person(opts);p.root.position.set(x,0,z);scene.add(p.root);return {...p,name,line,x,z};});
+ ['Dona Lúcia',6,16,{gender:'f',cloth:0x997f5c,skin:0x966c50},'Pode ficar na hospedagem. À noite, mantenha a janela fechada. Se escutar um assobio, não responda por brincadeira.'],
+ ['Seu Antônio',7,-3,{old:true,cloth:0x7b8772,hair:0x99958c},'Vi uma ave no telhado. Quando olhei de novo, tinha uma mulher no chão. Não sei explicar.'],
+ ['Dona Celina',-7,-.3,{gender:'f',cloth:0x76664e},'Quando ela assobia, alguns prometem uma oferenda para a manhã seguinte. Se prometer, cumpra.'],
+ ['Marcos',1.8,8,{cloth:0x8e7654,skin:0x936c4c},'É só um pássaro, cara. Mas ontem o rádio desligou sozinho. Ninguém quer conversar sobre isso.'],
+ ['Seu Raimundo',-15.5,23,{old:true,cloth:0x617b76,hair:0x5c5749},'Ouvir falar é uma coisa. Ouvir ela é outra. Volto amanhã cedo.'],
+ ['Dona Amélia',8,-22,{old:true,gender:'f',cloth:0x403c34,hair:0xa39f96},'Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer.']
+ ];const npcs=npcData.map(([name,x,z,opts,line])=>{const p=person(opts);p.root.position.set(x,0,z);scene.add(p.root);const cv=document.createElement('canvas');cv.width=384;cv.height=80;const cx=cv.getContext('2d');cx.fillStyle='rgba(17,24,20,.82)';cx.fillRect(5,8,374,64);cx.fillStyle='#e8e1cd';cx.font='bold 27px Arial';cx.textAlign='center';cx.fillText(name,192,49);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;const marker=new T.Sprite(new T.SpriteMaterial({map:tx,transparent:true,depthTest:true}));marker.position.y=2.12;marker.scale.set(2,.42,1);p.root.add(marker);return {...p,name,line,x,z,marker};});
  const pilot=person({old:true,cloth:0x617b76,hair:0x5c5749});pilot.root.position.set(0,.16,1.45);pilot.root.rotation.y=Math.PI;boat.add(pilot.root);
  const entity=matinta();scene.add(entity.root);entity.root.visible=false;
- function lighting(n){scene.background.set(n?0x182723:0xa3b3a4);scene.fog.color.copy(scene.background);scene.fog.density=n?.048:.026;hemi.intensity=n?.40:2.1;hemi.color.set(n?0x849db4:0xdde7c9);sun.intensity=n?.20:2;sun.color.set(n?0x8296bd:0xffe3ba);lights.forEach(l=>l.intensity=n?8:0);npcs.forEach(p=>p.root.visible=!n);}
+ function lighting(n){scene.background.set(n?0x121e25:0xadc1c1);scene.fog.color.copy(scene.background);scene.fog.density=n?.042:.021;hemi.intensity=n?.48:1.55;hemi.color.set(n?0x849db4:0xdde7c9);sun.intensity=n?.25:2.4;sun.color.set(n?0x8296bd:0xffe3ba);lights.forEach(l=>l.intensity=n?8:0);npcs.forEach(p=>p.root.visible=!n);}
  function blocked(x,z,r=.29){if(x< -24||x>25||z< -46||z>34)return true;return colliders.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)||doors.some(d=>!d.open&&Math.abs(x-d.x)<.58+r&&Math.abs(z-d.z)<.16+r);}
- function animate(t){ripples.position.z=Math.sin(t*.4)*.35;waterMat.roughness=.5+Math.sin(t*.4)*.04;npcs.forEach((p,i)=>p.animate(t+i));doors.forEach(d=>{d.root.rotation.y+=( (d.open?-Math.PI*.52:0)-d.root.rotation.y)*.13;});pilot.animate(t);}
+ function animate(t){waveTex.offset.x=t*.007;waveTex.offset.y=t*.004;ripples.position.z=Math.sin(t*.4)*.35;waterMat.roughness=.5+Math.sin(t*.4)*.04;npcs.forEach((p,i)=>p.animate(t+i));doors.forEach(d=>{d.root.rotation.y+=( (d.open?-Math.PI*.52:0)-d.root.rotation.y)*.13;});pilot.animate(t);}
  return {scene,boat,pilot,npcs,entity,doors,lighting,blocked,animate};
 }
