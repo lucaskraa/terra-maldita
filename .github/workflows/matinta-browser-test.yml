@@ -1,4 +1,4 @@
-name: Matinta browser smoke test 0.31
+name: Matinta browser smoke test 0.31 final
 on:
   workflow_dispatch:
   push:
@@ -28,4 +28,3 @@ jobs:
           name: attack-preview
           path: |
             attack-preview.png
-            campaign-ending.png
