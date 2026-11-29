@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151b17"><title>Terra Maldita — O Último Assobio</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151b17"><title>Terra Maldita</title>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101611;color:#e9e4d8;font:15px system-ui,sans-serif}canvas{display:block}button{font:inherit;color:inherit;background:#202923;border:1px solid #73786a;padding:12px 20px;cursor:pointer}button:hover,button:focus-visible{background:#414d3a;outline:1px solid #d4d3b7}#stage{position:absolute;inset:0}#hud{position:absolute;inset:0;pointer-events:none;display:none}#hud.active{display:block}#objective{position:absolute;top:24px;left:24px;max-width:min(420px,70vw);text-shadow:0 2px 5px #000;background:#101611b8;padding:12px 15px;border-left:2px solid #b6a778;line-height:1.5}#objective small{display:block;color:#b7bda9;letter-spacing:2px;font-size:10px;text-transform:uppercase}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;opacity:.75}#prompt{position:absolute;bottom:24%;width:100%;text-align:center;text-shadow:0 2px 5px #000}#caption{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);max-width:720px;width:90%;text-align:center;text-shadow:0 2px 4px black;line-height:1.5;font-size:17px}#camera{position:absolute;inset:4%;border:1px solid #d5dfca65;display:none;font:14px monospace;color:#e7efdb}#camera.on{display:block}#camera .left{position:absolute;top:14px;left:14px}#camera .right{position:absolute;top:14px;right:14px;text-align:right}#camera .bottom{position:absolute;bottom:14px;left:14px}#rec{color:#ea6b59}#noise{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 3px,#0003 3px 4px);opacity:0}#noise.on{opacity:.32}#vignette{position:absolute;inset:0;box-shadow:inset 0 0 140px 35px #0009;pointer-events:none}#panel{position:absolute;inset:0;background:radial-gradient(ellipse at 60% 38%,#223025cc,#101611f5 75%);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}#panel.hidden{display:none}#card{width:min(660px,100%);padding:20px 0}#card h1{font:clamp(44px,9vw,95px)/.85 Georgia,serif;letter-spacing:-3px;margin:18px 0;color:#e7dfcb;text-shadow:3px 4px #000}#card h2{font:32px Georgia,serif}#card p{line-height:1.65;color:#c5c7b7}#card .kicker{font-size:11px;letter-spacing:4px;color:#b1b798}#card .buttons{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}#card .primary{background:#b7b797;color:#141b13;border:0;font-weight:700}#card .muted{font-size:12px;color:#9da491}#dialog{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);width:min(640px,92%);background:#141a16f5;border:1px solid #767e69;padding:20px;display:none}#dialog.on{display:block}#dialog h3{margin:0 0 10px;color:#c1b385}#dialog p{line-height:1.65}#dialog button{margin:5px 8px 0 0}#flash{position:absolute;inset:0;background:#d7deca;opacity:0;pointer-events:none;transition:opacity .2s}#touch{display:none;position:absolute;bottom:12px;left:10px;right:10px;pointer-events:none;justify-content:space-between}#touch button{pointer-events:auto;padding:12px;margin:2px;background:#111a15a8}#touch .pad{width:150px;text-align:center}@media(pointer:coarse){#touch.active{display:flex}#caption{bottom:24%}#prompt{bottom:33%}#objective{top:8px;left:8px;font-size:12px}#camera{inset:2%}#dialog{bottom:18%}}
 
@@ -44,49 +44,48 @@
 #build-version{color:#e1e4d0b0}
 
 
-/* Main title screen — cinematic layout, not an application dashboard. */
+/* Terra Maldita — anthology title screen */
 html,body{overflow:hidden}
-#panel.main-menu{position:fixed;inset:0;overflow:hidden;isolation:isolate;align-items:center;justify-content:flex-start;padding:0 0 0 8vw;background:linear-gradient(90deg,#030403 0%,#050705f8 21%,#080a07c4 38%,#080a0720 65%,#03040332 100%),linear-gradient(0deg,#020302b8,transparent 25%,transparent 85%,#02030290)}
-#panel.main-menu::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.18;background:repeating-linear-gradient(0deg,transparent 0 3px,#080a08 3px 4px)}
-#panel.main-menu #card{position:relative;width:min(540px,55vw);padding:0;margin:0;max-height:100%;background:none}
-#panel.main-menu .menu-eyebrow{font:10px monospace;color:#b0a58c;letter-spacing:.28em;margin-bottom:20px}
-#panel.main-menu h1{margin:0;font:700 clamp(48px,7.2vw,106px)/.82 Georgia,serif;letter-spacing:-.075em;text-shadow:1px 2px #100d09;color:#d7d0bd}
-#panel.main-menu h1 span{display:block;color:#d7d0bd}
-#panel.main-menu .episode-title{margin:24px 0 0;color:#ad8d78;font:12px monospace;letter-spacing:.42em}
-#panel.main-menu .buttons{display:flex;flex-direction:column;gap:2px;align-items:stretch;width:min(310px,100%);margin:36px 0 0}
-#panel.main-menu button{position:relative;display:block;width:100%;background:none;border:0;border-left:1px solid transparent;text-align:left;padding:10px 18px;color:#a6a59a;font:15px Georgia,serif;letter-spacing:.035em;transition:background .16s,color .16s}
-#panel.main-menu button::before{content:'';position:absolute;left:0;top:50%;width:5px;height:5px;transform:translateY(-50%) rotate(45deg);background:transparent}
-#panel.main-menu button.primary,#panel.main-menu button:hover,#panel.main-menu button:focus-visible{background:linear-gradient(90deg,#6c35274a,transparent);border-left-color:#ac5d47;outline:none;color:#f0e6d3;font-weight:400}
-#panel.main-menu button.primary::before,#panel.main-menu button:hover::before,#panel.main-menu button:focus-visible::before{background:#bb755b}
-#panel.main-menu button[hidden]{display:none}
-#panel.main-menu button:disabled{opacity:.35;cursor:wait}
-#panel.main-menu .menu-footer{position:fixed;left:8vw;bottom:4vh;display:flex;gap:15px;align-items:center;color:#72766d;font:10px monospace;letter-spacing:.12em}
-#panel.main-menu .menu-tape{position:fixed;right:4vw;top:5vh;text-align:right;font:11px monospace;line-height:1.8;letter-spacing:.18em;color:#a39b837d;pointer-events:none}
-#panel.main-menu .rec-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:#b04a3f;margin-right:6px}
-#panel.main-menu #loaderror{display:none}
-#panel.main-menu #loaderror.menu-error{display:block;color:#cba495;font:11px monospace;max-width:350px;line-height:1.4}
-#panel.main-menu details{width:min(310px,100%);margin-top:10px;color:#87897e;font:12px monospace}
-#panel.main-menu details summary{cursor:pointer;padding:9px 18px;list-style:none}
-#panel.main-menu details summary::-webkit-details-marker{display:none}
-#panel.main-menu details[open]{background:#090c09d9;max-height:155px;overflow:auto;border-left:1px solid #4a4335}
-#panel.main-menu details button{font-size:13px;padding:8px 18px}
-#panel.main-menu details p{font:10px/1.4 monospace;padding:0 18px;color:#999789}
-#panel.main-menu details[open] #loaderror{display:block}
-@media(max-height:580px){#panel.main-menu .menu-eyebrow{margin-bottom:10px}#panel.main-menu h1{font-size:clamp(36px,10vh,65px)}#panel.main-menu .episode-title{margin-top:12px}#panel.main-menu .buttons{margin-top:18px}#panel.main-menu button{padding:7px 18px}#panel.main-menu .menu-footer{bottom:2vh}}
-@media(max-width:700px){#panel.main-menu{padding-left:7vw;align-items:flex-end;padding-bottom:9vh;background:linear-gradient(0deg,#030403 0%,#050705ee 34%,#080a0770 60%,transparent 85%)}#panel.main-menu #card{width:86vw}#panel.main-menu h1{font-size:clamp(44px,13vw,76px)}#panel.main-menu .buttons{margin-top:22px}#panel.main-menu .menu-footer{left:7vw;bottom:3vh}#panel.main-menu .menu-tape{right:5vw;top:3vh;font-size:9px}}
+#panel.main-menu{position:fixed;inset:0;isolation:isolate;overflow:hidden;justify-content:flex-start;align-items:center;padding:0 7vw;background:linear-gradient(90deg,#080908 0%,#080908f5 24%,#080908b0 42%,#08090812 68%,#08090866 100%),linear-gradient(0deg,#050605bc,transparent 28%,transparent 85%,#05060590)}
+#panel.main-menu::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#000 3px 4px);opacity:.10}
+#panel.main-menu #card{width:min(470px,46vw);padding:0;margin:0;background:none;position:relative}
+#panel.main-menu [hidden]{display:none!important}
+#panel.main-menu .series-mark{font:10px monospace;letter-spacing:.26em;color:#918c7a;text-transform:uppercase;margin:0 0 22px}
+#panel.main-menu .logo{font:600 clamp(48px,6.3vw,94px)/.84 Georgia,serif;letter-spacing:-.072em;color:#ded6c3;margin:0;text-shadow:1px 2px #100e0b}
+#panel.main-menu .logo span{display:block}
+#panel.main-menu .logo::after{content:'';display:block;width:40px;height:2px;background:#8f4c38;margin:25px 0 0}
+#panel.main-menu .series-caption{font:10px/1.7 monospace;letter-spacing:.19em;color:#a69d88;margin:15px 0 0}
+#panel.main-menu .buttons{display:grid;gap:1px;width:min(280px,100%);margin:30px 0 0}
+#panel.main-menu button{font:15px Georgia,serif;letter-spacing:.045em;color:#a5a297;background:none;border:0;text-align:left;position:relative;padding:11px 20px;width:100%;border-left:1px solid transparent}
+#panel.main-menu button:hover,#panel.main-menu button:focus-visible,#panel.main-menu button.primary{color:#e9dfcd;background:linear-gradient(90deg,#673d2b50,transparent);border-left-color:#a75f48;outline:none;font-weight:400}
+#panel.main-menu button:hover::before,#panel.main-menu button:focus-visible::before,#panel.main-menu button.primary::before{content:'';position:absolute;left:5px;top:50%;width:4px;height:4px;background:#c08064;transform:translateY(-50%) rotate(45deg)}
+#panel.main-menu button:disabled{opacity:.40;cursor:default}
+#panel.main-menu .menu-footer{position:fixed;left:7vw;right:4vw;bottom:3.5vh;display:flex;justify-content:space-between;gap:12px;color:#77786c;font:10px monospace;letter-spacing:.14em;pointer-events:none}
+#panel.main-menu .archive-mark{position:fixed;top:5vh;right:4vw;color:#aa9d83;font:10px monospace;letter-spacing:.2em;opacity:.67;pointer-events:none}
+#panel.main-menu .archive-mark::before{content:'';display:inline-block;width:5px;height:5px;background:#ad5344;border-radius:50%;margin-right:8px;vertical-align:2px}
+#panel.main-menu h2{font:400 clamp(28px,3.2vw,45px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:0 0 22px;color:#e0d8c6}
+#panel.main-menu .case-file{border-top:1px solid #6e64504d;border-bottom:1px solid #6e64504d;padding:18px 0 20px;margin:0 0 18px}
+#panel.main-menu .case-meta{font:10px monospace;color:#b88d71;letter-spacing:.14em}
+#panel.main-menu .case-file h3{font:400 24px Georgia,serif;margin:10px 0;color:#e0d8c6}
+#panel.main-menu .case-file p,#panel.main-menu .menu-sub p{font:13px/1.55 system-ui,sans-serif;color:#a4a295;margin:8px 0}
+#panel.main-menu .menu-sub .buttons{margin-top:16px}
+#panel.main-menu #loaderror{font:11px/1.5 monospace;color:#a5a095;margin:12px 0}
+#panel.main-menu #loaderror.menu-error{color:#d2a491}
+#panel.main-menu .unavailable{font:10px monospace;letter-spacing:.12em;color:#7c7a6e;margin:20px 0}
+@media(max-height:560px){#panel.main-menu .logo{font-size:clamp(32px,10vh,65px)}#panel.main-menu .series-mark{margin-bottom:10px}#panel.main-menu .logo::after{margin-top:15px}#panel.main-menu .buttons{margin-top:15px}#panel.main-menu button{padding:7px 20px}#panel.main-menu .menu-footer{bottom:2vh}}
+@media(max-width:700px){#panel.main-menu{padding:0 7vw 10vh;align-items:flex-end;background:linear-gradient(0deg,#080908 0%,#080908ef 29%,#08090883 58%,transparent 90%)}#panel.main-menu #card{width:86vw}#panel.main-menu .logo{font-size:clamp(48px,12vw,76px)}#panel.main-menu .buttons{margin-top:20px}#panel.main-menu .menu-footer{font-size:9px;letter-spacing:.06em}#panel.main-menu .archive-mark{top:3vh}}
 </style></head><body>
-<div id="stage"></div><div id="build-version">TM / 0.9.2</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
+<div id="stage"></div><div id="build-version">TM / 0.10.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
 <div id="hud"><div id="objective"><small>EP. 01 / investigação</small><span id="goal"></span></div><div id="cross">·</div><div id="prompt"></div><div id="caption"></div><div id="camera"><div class="left"><span id="rec">● STBY</span><br><span id="timecode">00:00</span></div><div class="right" id="battery"></div><div class="bottom" id="evidence"></div><div class="date">CAM 01 · HD<br>PARÁ / BRASIL · 2014</div></div></div>
 <div id="panel" class="main-menu"><div id="card">
-<div class="menu-eyebrow">UMA HISTÓRIA DE FOLCLORE BRASILEIRO</div>
-<h1>TERRA<span>MALDITA</span></h1>
-<div class="episode-title">O ÚLTIMO ASSOBIO</div>
-<div class="buttons"><button class="primary" id="start" disabled>Carregando…</button><button id="resume" hidden>Continuar</button><button id="lab" disabled>Estúdio de personagens</button></div>
-<details id="menuExtras"><summary>Extras / áudio</summary><button id="voiceTest">Ouvir elenco</button><button id="menuSound">Ativar ambiente</button><p id="loaderror" aria-live="polite"></p></details>
-<div class="menu-footer"><span>PARÁ, 2014</span><span>•</span><span>FONES RECOMENDADOS</span></div>
-<div class="menu-tape"><span class="rec-dot"></span>REC<br>FITA 01 / RECUPERADA</div>
+<section id="homePage"><div class="series-mark">RASTRO NOTURNO APRESENTA</div><h1 class="logo">TERRA<span>MALDITA</span></h1><p class="series-caption">CRÔNICAS DO FOLCLORE BRASILEIRO</p>
+<nav class="buttons" aria-label="Menu principal"><button id="start" class="primary" disabled>Jogar</button><button id="resume" hidden>Continuar</button><button id="settings">Opções</button><button id="extras">Extras</button></nav></section>
+<section class="menu-sub" id="episodePage" hidden><div class="series-mark">TERRA MALDITA / ARQUIVOS</div><h2>Escolher episódio</h2><div class="case-file"><div class="case-meta">01 / PARÁ, 2014</div><h3>O Último Assobio</h3><p>Uma mensagem anônima leva a uma comunidade ribeirinha. Ao cair da noite, o assobio começa.</p><div class="buttons"><button id="episodePlay" class="primary">Iniciar episódio</button></div></div><div class="unavailable">DEMAIS ARQUIVOS AINDA INDISPONÍVEIS</div><div class="buttons"><button id="episodeBack">Voltar</button></div></section>
+<section class="menu-sub" id="settingsPage" hidden><div class="series-mark">TERRA MALDITA</div><h2>Opções</h2><div class="buttons"><button id="menuSound">Ambiente do menu: desligado</button><button id="menuVoices">Dublagem: ligada</button><button id="menuQuality">Gráficos: automático</button><button id="settingsBack">Voltar</button></div><p>WASD · Mouse · E interagir · ESC pausar</p></section>
+<section class="menu-sub" id="extrasPage" hidden><div class="series-mark">TERRA MALDITA</div><h2>Extras</h2><div class="buttons"><button id="lab" disabled>Estúdio de personagens</button><button id="voiceTest">Ouvir elenco</button><button id="extrasBack">Voltar</button></div><p id="loaderror" aria-live="polite"></p></section>
+<div class="archive-mark">ARQUIVO DE CAMPO</div><div class="menu-footer"><span>FONES RECOMENDADOS</span><span>UMA ANTOLOGIA DE TERROR</span></div>
 </div></div>
 <div id="dialog"></div><div id="touch"><div class="pad"><button data-key="KeyW">↑</button><br><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div><button data-action="KeyE">E</button><button data-action="KeyC">C</button><button data-action="KeyR">REC</button><button data-action="KeyV">NV</button></div></div>
 <script type="module">
-import('./src/game.js?v=092').catch(e=>{console.error(e);const d=document.getElementById('loaderror');document.getElementById('menuExtras').open=true;d.classList.add('menu-error');d.textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
+import('./src/game.js?v=100').catch(e=>{console.error(e);const d=document.getElementById('loaderror');document.getElementById('homePage').hidden=true;document.getElementById('extrasPage').hidden=false;d.classList.add('menu-error');d.textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
 </script></body></html>
