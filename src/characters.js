@@ -79,6 +79,18 @@ function atlas(o){
  for(let k=0;k<32;k++){let y=k*2.1;line([1,y-5],[32,y+5],rgb(col,.57+k%3*.12),.54);line([32,y+5],[63,y-4],rgb(col,.67+k%3*.11),.55);}line([32,0],[32,64],rgb(col,1.36),.85);
  const tip=x.createLinearGradient(0,0,0,64);tip.addColorStop(0,'#00000000');tip.addColorStop(.76,'#00000000');tip.addColorStop(1,'#080b0966');x.fillStyle=tip;x.fillRect(0,0,64,64);
  });
+ // Baked shadows on exposed skin, seams and aged fabric. Keep the PS1 texture budget.
+ for(const i of [1,2,8,12])tile(i,()=>{const col=colors[i];let g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'#11160f55');g.addColorStop(.18,'#10120c00');g.addColorStop(.75,'#10120c00');g.addColorStop(1,'#0e100b70');x.fillStyle=g;x.fillRect(0,0,64,64);
+ for(let k=0;k<10;k++){const px=rand()*64,py=rand()*64,r=3+rand()*11;const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,o.monster?'#101b1460':'#493e2925');g.addColorStop(1,'#171a1200');x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2);}
+ for(let k=0;k<5;k++){const xx=4+k*13;line([xx,59],[xx+4,63],rgb(col,.48),.6);}
+ });
+ if(o.monster){
+ tile(5,()=>{const col=o.skin;const g=x.createLinearGradient(0,0,64,0);g.addColorStop(0,'#393b2d');g.addColorStop(.24,rgb(col,.68));g.addColorStop(.49,rgb(col,1.04));g.addColorStop(.74,rgb(col,.73));g.addColorStop(1,'#33372c');x.fillStyle=g;x.fillRect(0,0,64,64);
+ for(let k=0;k<16;k++){const px=rand()*64,py=rand()*64;line([px,py],[px+Math.sin(k)*3,py+9+rand()*11],'#42493b80',.7);line([px+.8,py],[px+Math.sin(k)*3+.8,py+9+rand()*11],'#a69b773b',.45);}
+ for(let k=0;k<420;k++){x.fillStyle=k%2?'#211d1628':'#c0b18b28';x.fillRect(rand()*64,rand()*64,.5,1.1);}
+ });
+ tile(13,()=>{x.fillStyle='#341e18';x.fillRect(0,0,64,64);const g=x.createRadialGradient(32,32,3,32,32,35);g.addColorStop(0,'#b27042');g.addColorStop(.35,'#75402b');g.addColorStop(1,'#18130f');x.fillStyle=g;x.fillRect(0,0,64,64);});
+ }
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestMipmapNearestFilter;
  const m=new T.MeshStandardMaterial({map:tex,roughness:1,flatShading:false,side:T.DoubleSide});cache.set(key,m);return m;
 }
@@ -177,29 +189,29 @@ export function person(opts={}){
 }
 function monsterModel(p){
  // Asymmetric, avian old woman: no giant generic skull, no cartoon eyes.
- const m=atlas({...defaults,name:'Matinta híbrida',skin:0x91836e,cloth:0x273229,pants:0x292e26,hair:0x5d685c,shawl:0x485039,feather:0x62664a,old:true,monster:true,hairStyle:'long',eyeSep:12,eyeY:24});
+ const m=atlas({...defaults,name:'Matinta híbrida',skin:0x817e62,cloth:0x252d27,pants:0x292e26,hair:0x4d534a,shawl:0x3f4634,feather:0x555b3d,old:true,monster:true,hairStyle:'long',eyeSep:12,eyeY:24});
  const root=joint(p),pelvis=joint(root,0,1.04,0),spine=joint(pelvis,0,.16,-.04);
- const skirt=build(pelvis,m,b=>{b.rings([[-.90,.34,.255,0,0,.040],[-.65,.33,.24],[-.33,.29,.205],[-.06,.22,.155],[.13,.19,.125]],14,2);
+ const skirt=build(pelvis,m,b=>{b.rings([[-.92,.33,.245,0,-.08,.053],[-.68,.28,.22,0,-.06],[-.33,.24,.183],[-.06,.18,.145],[.13,.18,.125]],14,2);
  for(let i=0;i<10;i++){const a=i*TAU/10,x=Math.sin(a)*.31,z=Math.cos(a)*.23;b.lock(x,-.68,z,x*.15,-.23-(i%3)*.025,z*.10,.045,2);}
  });
  build(spine,m,b=>{b.rings([[-.10,.18,.12],[.11,.205,.154,0,-.02],[.32,.27,.187,0,-.075],[.48,.25,.16,0,-.035],[.57,.14,.09,0,.035]],12,1);
  // Torn shawl, sculpted folds around neck, feathers gathered at the back.
- b.rings([[.11,.34,.25,0,-.043,.037],[.27,.37,.25,0,-.055],[.46,.32,.20,0,-.045],[.55,.16,.10,0,.02]],14,8);
+ b.rings([[.02,.30,.23,0,-.053,.048],[.22,.37,.25,0,-.065],[.46,.35,.22,0,-.075],[.55,.16,.10,0,.02]],14,8);for(let i=0;i<10;i++){const a=.55+i*(TAU-1.10)/9,x=Math.sin(a)*.30,z=Math.cos(a)*.21-.07;b.plume([x,.33,z],[x*1.20,-.15-(i%3)*.07,z-.13],.083,9,.033);}
  for(let i=0;i<12;i++){const a=(.22+i/11*(TAU-.44)),x=Math.sin(a)*.32,z=Math.cos(a)*.22-.045;b.lock(x,.19,z,x*.22,-.18-(i%4)*.028,z*.12,.060,8);}
  for(let i=0;i<11;i++){const a=1.18+i/10*(TAU-2.36),x=Math.sin(a)*.30,z=Math.cos(a)*.19-.08;b.lock(x,.38,z,x*.42,-.42-(i%3)*.05,z*.43,.060,9);}
  });
  const neck=joint(spine,0,.50,.09);build(neck,m,b=>b.rings([[-.045,.102,.093],[.08,.086,.076,0,.035],[.22,.065,.071,0,.105],[.29,.072,.075,0,.12]],10,5));
- const head=joint(neck,0,.26,.12);head.scale.set(1.02,1.08,1.04);
+ const head=joint(neck,0,.26,.12);head.scale.set(.91,1.09,.96);
  build(head,m,b=>{
  // Upper head without a closed lower jaw: the mouth opens into a dark interior.
  b.rings([[-.087,.097,.106,0,.028],[-.035,.127,.139,0,.012],[.040,.149,.133,-.008,-.006],[.10,.139,.121,-.009,-.016],[.158,.119,.108,-.008,-.024],[.205,.074,.069,-.006,-.035]],12,5,true);
  // Hollow eyes painted into a recessed, angular orbital region.
  for(const side of [-1,1]){const xx=side*.064,yy=side===1?.030:.041;
- b.quad([xx-.043,yy+.024,.123],[xx+.041,yy+.025,.126],[xx+.036,yy-.019,.138],[xx-.037,yy-.017,.139],6);
+ b.quad([xx-.042,yy+.022,.132],[xx+.041,yy+.014,.134],[xx+.028,yy-.019,.145],[xx-.029,yy-.014,.145],6);
  b.wedge([xx-.039,yy+.020,.136],[xx+.040,yy+.025,.130],[xx+.019,yy+.044,.119],[xx-.039,yy+.020,.105],[xx+.040,yy+.025,.108],[xx+.019,yy+.044,.109],5);
  // Tiny dull iris under the brow; the silhouette remains human at a distance.
- b.quad([xx-.009,yy+.006,.141],[xx+.009,yy+.006,.141],[xx+.007,yy-.008,.141],[xx-.007,yy-.008,.141],13);
- b.quad([xx-.004,yy+.006,.143],[xx+.004,yy+.006,.143],[xx+.003,yy-.008,.143],[xx-.003,yy-.008,.143],6);
+ b.quad([xx-.006,yy+.003,.147],[xx+.006,yy+.003,.147],[xx+.005,yy-.005,.147],[xx-.005,yy-.005,.147],13);
+ b.quad([xx-.002,yy+.002,.149],[xx+.002,yy+.002,.149],[xx+.002,yy-.004,.149],[xx-.002,yy-.004,.149],6);
  // angular cheekbone blending into the exposed upper face.
  b.wedge([side*.082,-.012,.126],[side*.141,-.024,.094],[side*.076,-.074,.145],[side*.074,-.015,.108],[side*.122,-.024,.082],[side*.068,-.074,.129],5);
  }
@@ -208,7 +220,7 @@ function monsterModel(p){
  b.tri([-.023,-.056,.169],[.027,-.057,.169],[.006,-.089,.216],6);
  // Upper palate and teeth, attached to the skull.
  b.quad([-.078,-.079,.148],[.078,-.079,.148],[.065,-.095,.092],[-.065,-.095,.092],6);
- for(let j=0;j<7;j++){let x=(j-3)*.019,y=-.087-(j%3)*.003,z=.150-Math.abs(j-3)*.006;b.wedge([x-.008,y,z],[x+.008,y,z],[x+.002,y-.031-(j%2)*.008,z+.006],[x-.008,y,z-.010],[x+.008,y,z-.010],[x+.002,y-.031-(j%2)*.008,z-.004],7);}
+ for(const j of [0,1,3,4,6]){let x=(j-3)*.019,y=-.087-(j%3)*.005,z=.143-Math.abs(j-3)*.006;b.wedge([x-.008,y,z],[x+.008,y,z],[x+.002,y-.018-(j%2)*.012,z+.006],[x-.008,y,z-.010],[x+.008,y,z-.010],[x+.002,y-.018-(j%2)*.012,z-.004],7);}
  // Hair as overlapping broad strips with an uneven hairline.
  b.rings([[.093,.151,.132,0,-.025],[.167,.142,.118,-.007,-.031],[.225,.075,.070,-.008,-.046]],12,3);
  for(let i=0;i<13;i++){const a=.80+i*(TAU-1.60)/12,xx=Math.sin(a)*.15,zz=Math.cos(a)*.13-.034;b.lock(xx,.138,zz,xx*.20,-.30-(i%4)*.039,-.046,.045,3);}
@@ -220,18 +232,18 @@ function monsterModel(p){
  for(let j=0;j<rows.length-1;j++)for(let i=0;i<n;i++){b.quad(rows[j][i],rows[j][i+1],rows[j+1][i+1],rows[j+1][i],12,[[i/n,j/5],[(i+1)/n,j/5],[(i+1)/n,(j+1)/5],[i/n,(j+1)/5]]);}
  for(const i of [0,n])for(let j=0;j<rows.length-1;j++){const p=rows[j][i],q=rows[j+1][i];b.quad(p,q,[q[0]*.93,q[1]-.008,q[2]-.018],[p[0]*.93,p[1]-.008,p[2]-.018],8);}
  // hood brow overhang, with a dark lining beneath.
- b.quad([-.164,.166,.125],[.155,.171,.133],[.096,.263,.15],[-.10,.253,.16],12);
- b.quad([-.164,.166,.125],[.155,.171,.133],[.135,.146,.105],[-.14,.146,.105],6);
+ b.quad([-.164,.146,.172],[.155,.154,.169],[.096,.263,.175],[-.10,.253,.182],12);
+ b.quad([-.164,.146,.172],[.155,.154,.169],[.135,.135,.105],[-.14,.135,.105],6);
  });
  const jaw=joint(head,0,-.083,.032);
  build(jaw,m,b=>{b.rings([[-.133,.034,.047,0,.049],[-.087,.065,.074,0,.064],[-.019,.079,.063,0,.058]],10,5);b.quad([-.068,-.018,.024],[.068,-.018,.024],[.063,-.019,.119],[-.063,-.019,.119],6);
- for(let i=0;i<6;i++){const x=(i-2.5)*.018,y=-.026,z=.119-Math.abs(i-2.5)*.006;b.wedge([x-.007,y,z],[x+.007,y,z],[x,y+.024+(i%2)*.006,z-.003],[x-.007,y,z-.008],[x+.007,y,z-.008],[x,y+.024+(i%2)*.006,z-.011],7);}
+ for(const i of [0,2,3,5]){const x=(i-2.5)*.018,y=-.026,z=.113-Math.abs(i-2.5)*.006;b.wedge([x-.007,y,z],[x+.007,y,z],[x,y+.024+(i%2)*.006,z-.003],[x-.007,y,z-.008],[x+.007,y,z-.008],[x,y+.024+(i%2)*.006,z-.011],7);}
  });
  // Flexible dark membrane keeps the jaw from looking detached when screaming.
  const throat=build(head,m,b=>{b.quad([-.058,-.075,.059],[.058,-.075,.059],[.051,-.208,.068],[-.051,-.208,.068],6);});throat.visible=false;
  const arms=[],legs=[],wings=[];
  for(const side of [-1,1]){
- const len=side===-1?.46:.43,fore=side===-1?.49:.46;
+ const len=side===-1?.50:.46,fore=side===-1?.54:.50;
  const a=joint(spine,side*.247,.38,-.022);humanPart(a,m,len,.100,.058,5);
  build(a,m,b=>{b.rings([[-.15,.11,.088,0,-.015],[-.02,.12,.092,0,-.02],[.035,.083,.078]],8,8);for(let j=0;j<6;j++)b.lock((j-2.5)*.03,-.05-j*.021,-.058,side*.12,-.25-j*.021,-.055,.045,9);});
  const elbow=joint(a,0,-len+.014,0);humanPart(elbow,m,fore,.069,.036,5);
@@ -242,25 +254,25 @@ function monsterModel(p){
  }
  // Independent folded wings, two articulated segments per side.
  for(const side of [-1,1]){
- const wing=joint(spine,side*.255,.43,-.095),tip=joint(wing,side*.46,-.05,-.02);
+ const wing=joint(spine,side*.255,.43,-.095),tip=joint(wing,side*.51,-.05,-.02);
  build(wing,m,b=>{b.quad([0,.12,0],[side*.46,.06,-.02],[side*.43,-.30,-.04],[side*.04,-.25,0],9);
  for(let row=0;row<3;row++)for(let i=0;i<6;i++){const x=side*(.04+i*.075),y=.07-row*.105;b.plume([x,y,-.015-row*.018],[x+side*(.10+i*.018),y-.27-row*.09,-.035-row*.018],.065-row*.007,9,.026);}
  });
- build(tip,m,b=>{for(let i=0;i<9;i++){const x=side*(i*.055),y=.02-i*.020;b.plume([x,y,-.02],[x+side*(.34+i*.022),y-.48+i*.014,-.06-i*.005],.077-i*.002,9,.025);}for(let i=0;i<7;i++)b.plume([side*i*.057,.06-i*.013,.008],[side*(.16+i*.07),-.25-i*.017,-.012],.054,9,.022);});
+ build(tip,m,b=>{for(let i=0;i<9;i++){const x=side*(i*.055),y=.02-i*.020;b.plume([x,y,-.02],[x+side*(.43+i*.026),y-.63+i*.013,-.06-i*.005],.077-i*.002,9,.025);}for(let i=0;i<7;i++)b.plume([side*i*.057,.06-i*.013,.008],[side*(.16+i*.07),-.25-i*.017,-.012],.054,9,.022);});
  wings.push({wing,tip,side});
  }
  function animate(t,mode='idle',progress=0){
  const run=mode==='chase',scare=mode==='scare',trans=mode==='transform',q=Math.floor(t*(run?18:12))/(run?18:12),stride=q*11;
  const twitch=Math.pow(Math.max(0,Math.sin(q*1.57+Math.sin(q*.51)*2)),16),breath=Math.sin(q*1.7),burst=trans?Math.sin(Math.PI*clamp(progress,0,1)):0;
  pelvis.position.y=1.04+(run?Math.abs(Math.sin(stride))*.052:breath*.009);pelvis.rotation.z=run?Math.sin(stride)*.045:0;
- spine.rotation.set(.32+(run?.32:0)+(scare?-.22:0)+breath*.017,Math.sin(q*.77)*.028,scare?Math.sin(q*15)*.10:.045+Math.sin(q*1.22)*.018);
- neck.rotation.x=-.29+(scare?-.16:Math.sin(q*1.8)*.045);neck.rotation.z=.065+twitch*.12;
- head.rotation.set(-.10+(scare?-.15:0)+twitch*.11,Math.sin(q*(scare?12:1.03))*(scare?.10:.16),-.10-twitch*.28+(scare?Math.sin(q*11)*.08:0));
- jaw.rotation.x=scare?1.06:run?.42:trans?.50+.18*Math.sin(q*12):.13+.05*breath+twitch*.08;throat.visible=jaw.rotation.x>.29;
+ spine.rotation.set(.43+(run?.35:0)+(scare?-.16:0)+breath*.012,Math.sin(q*.77)*.028,scare?Math.sin(q*15)*.10:.045+Math.sin(q*1.22)*.018);
+ neck.rotation.x=-.40+(scare?-.17:Math.sin(q*1.8)*.032);neck.rotation.z=.10+twitch*.19;
+ head.rotation.set(-.13+(scare?-.15:0)+twitch*.12,scare?Math.sin(q*12)*.08:Math.sin(q*.64)*.065,-.17-twitch*.33+(scare?Math.sin(q*11)*.08:0));
+ jaw.rotation.x=scare?1.17:run?.34:trans?.50+.18*Math.sin(q*12):.025+.026*breath+twitch*.07;throat.visible=jaw.rotation.x>.29;
  for(const {a,elbow,hand,side} of arms){const step=Math.sin(stride+side*Math.PI/2);
- a.rotation.set(scare?-1.39+Math.sin(q*13+side)*.12:run?-.52+step*.64:-.12+Math.sin(q*1.5+side)*.035,side*.04,side*(scare?.59:run?.25:.18+twitch*.065));elbow.rotation.set(scare?-.34:run?-.55-.18*step:-.17+(side===-1?-.10:0),0,side*.045);hand.rotation.set(scare?.38:run?.12:Math.sin(q*3+side)*.055,0,side*(.07+twitch*.09));}
+ a.rotation.set(scare?-1.39+Math.sin(q*13+side)*.12:run?-.78+step*.52:side===-1?-.34:-.08+Math.sin(q*1.5+side)*.025,side*.04,side*(scare?.69:run?.32:.25+twitch*.065));elbow.rotation.set(scare?-.34:run?-.55-.18*step:-.17+(side===-1?-.10:0),0,side*.045);hand.rotation.set(scare?.38:run?.12:Math.sin(q*3+side)*.055,0,side*(.07+twitch*.09));}
  for(const {l,knee,side} of legs){const step=Math.sin(stride+side*Math.PI/2);l.rotation.x=run?step*.58:0;knee.rotation.x=run?Math.max(0,-step)*.75:0;}skirt.rotation.z=run?Math.sin(stride)*.042:breath*.004;
- for(const {wing,tip,side} of wings){const spread=scare?.93:run?.43+Math.sin(stride)*.10:trans?.15+.85*burst:.08;wing.rotation.set(-.12+breath*.025,side*(-.42+spread*.30),side*(-1.23+spread*1.45));tip.rotation.set(.12,side*(-.25+spread*.22),side*(-.40+spread*.40));}
+ for(const {wing,tip,side} of wings){const spread=scare?1:run?.52+Math.sin(stride)*.14:trans?.15+.85*burst:.30+(side===-1?.08:0);wing.rotation.set(-.12+breath*.025,side*(-.42+spread*.30),side*(-1.23+spread*1.45));tip.rotation.set(.12,side*(-.25+spread*.22),side*(-.40+spread*.40));}
  if(trans){spine.rotation.x=.48-burst*.89+Math.sin(q*16)*.12*burst;spine.rotation.z=Math.sin(q*13)*.16*burst;neck.rotation.x=-.25-burst*.49;head.rotation.z=-.10+Math.sin(q*17)*.28*burst;jaw.rotation.x=.22+.86*burst;throat.visible=jaw.rotation.x>.29;for(const {a,elbow,hand,side} of arms){a.rotation.z=side*(.2+burst*.87);a.rotation.x=-.3-burst*.62;elbow.rotation.x=-.3-burst*.55;hand.rotation.x=.2+burst*.5;}}
  }
  function pose(k){pelvis.position.y=k.height;spine.rotation.set(k.bend,k.twist*.6,k.twist+k.twitch);neck.rotation.x=-.22-k.pain*.28;head.rotation.set(k.headX,k.twitch,k.headZ+k.twitch);jaw.rotation.x=.14+k.pain*.88;throat.visible=jaw.rotation.x>.29;for(const {a,elbow,hand,side} of arms){a.rotation.set(k.armX+k.twitch*side,0,side*k.armZ);elbow.rotation.x=k.elbowX;hand.rotation.x=k.pain*.45;}for(const {wing,tip,side} of wings){wing.rotation.set(-.12,side*(-.42+k.spread*.3),side*(-1.23+k.spread*1.45));tip.rotation.set(.12,side*(-.25+k.spread*.22),side*(-.40+k.spread*.40));}for(const {l,knee} of legs){l.rotation.x=-.12*k.pain;knee.rotation.x=.24*k.pain;}}
