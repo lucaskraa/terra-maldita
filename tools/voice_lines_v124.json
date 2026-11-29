@@ -1,0 +1,177 @@
+[
+  {
+    "name": "Dona Lúcia",
+    "old": "Pode ficar na hospedagem. À noite, mantenha a janela fechada. Se escutar um assobio, não responda por brincadeira.",
+    "text": "Pode ficar lá em casa. Só fecha a janela antes de escurecer, viu? Se ouvir alguém assobiando... deixa pra lá."
+  },
+  {
+    "name": "Seu Antônio",
+    "old": "Vi uma ave no telhado. Quando olhei de novo, tinha uma mulher no chão. Não sei explicar.",
+    "text": "Tinha um bicho no telhado. Quando eu olhei de novo, era uma mulher. Eu não tô inventando isso."
+  },
+  {
+    "name": "Dona Celina",
+    "old": "Quando ela assobia, alguns prometem uma oferenda para a manhã seguinte. Se prometer, cumpra.",
+    "text": "Minha mãe oferecia fumo pra ela parar. Mas tinha que entregar no outro dia. Não era brincadeira."
+  },
+  {
+    "name": "Marcos",
+    "old": "É só um pássaro, cara. Mas ontem o rádio desligou sozinho. Ninguém quer conversar sobre isso.",
+    "text": "Ah, deve ser um pássaro, né? Só que o rádio desligou sozinho. Aí eu já não sei."
+  },
+  {
+    "name": "Seu Raimundo",
+    "old": "Ouvir falar é uma coisa. Ouvir ela é outra. Volto amanhã cedo.",
+    "text": "O povo fala muita coisa. Mas ouvir aquilo de perto... é outra história. Amanhã eu volto."
+  },
+  {
+    "name": "Dona Amélia",
+    "old": "Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer.",
+    "text": "Não promete nada que não possa dar. Vai embora, menino. Já tá ficando tarde."
+  },
+  {
+    "name": "Dona Irene",
+    "old": "O rádio pegou uma voz depois das duas. Parecia o Elias, mas o Elias já tinha sumido.",
+    "text": "O rádio pegou uma voz depois das duas. Parecia o Elias, mas o Elias já tinha sumido."
+  },
+  {
+    "name": "João",
+    "old": "Escutei dois assobios. O primeiro vinha do rio. O outro, rapaz, veio debaixo do trapiche.",
+    "text": "Escutei dois assobios. O primeiro vinha do rio. O outro, rapaz, veio debaixo do trapiche."
+  },
+  {
+    "name": "Raimundo",
+    "old": "Ei! Pro trapiche! Corre!",
+    "text": "Ei! Pro trapiche! Corre!"
+  },
+  {
+    "name": "Raimundo",
+    "old": "Não olha pra trás, rapaz!",
+    "text": "Não olha pra trás, rapaz!"
+  },
+  {
+    "name": "Raimundo",
+    "old": "Tu veio de longe só pra procurar a Matinta?",
+    "text": "Tu veio de longe só pra procurar a Matinta?"
+  },
+  {
+    "name": "Raimundo",
+    "old": "Ouvir falar é uma coisa. Ouvir ela é outra.",
+    "text": "Uma coisa é ouvir falar. Outra é escutar aquilo no escuro."
+  },
+  {
+    "name": "Raimundo",
+    "old": "É ali. Vou te deixar no trapiche.",
+    "text": "É ali, ó. Vou te deixar no trapiche."
+  },
+  {
+    "name": "Seu Raimundo",
+    "old": "Volto amanhã cedo. Não invente de responder ao assobio.",
+    "text": "Amanhã cedo eu volto. Não vai responder aquele assobio, não."
+  },
+  {
+    "name": "Protagonista",
+    "old": "Uma mensagem nova... de onde será?",
+    "text": "Opa. Chegou uma mensagem."
+  },
+  {
+    "name": "Protagonista",
+    "old": "Matinta Pereira? Nunca ouvi essa história por aqui.",
+    "text": "Matinta Pereira? Que história é essa?"
+  },
+  {
+    "name": "Protagonista",
+    "old": "Deixa eu pesquisar direito.",
+    "text": "Tá. Deixa eu ver isso melhor."
+  },
+  {
+    "name": "Protagonista",
+    "old": "Fala, pessoal. Vim ao Pará investigar uma história que um inscrito me mandou.",
+    "text": "Fala, pessoal. Tô aqui no Pará por causa de um vídeo que me mandaram."
+  },
+  {
+    "name": "Protagonista",
+    "old": "O senhor já ouviu falar dela?",
+    "text": "O senhor já escutou esse assobio?"
+  },
+  {
+    "name": "Protagonista",
+    "old": "O tio dele sumiu? Que história é essa?",
+    "text": "Pera... o tio dele sumiu?"
+  },
+  {
+    "name": "Protagonista",
+    "old": "O sobrinho de Elias me mandou aquele vídeo. Quero ouvir o que o pessoal daqui tem pra contar.",
+    "text": "Quero conversar com quem conhecia o Elias. Ver se alguém sabe o que aconteceu."
+  },
+  {
+    "name": "Protagonista",
+    "old": "Pera aí... o assobio tava dentro da casa?",
+    "text": "Pera aí... o assobio tava dentro da casa?"
+  },
+  {
+    "name": "Protagonista",
+    "old": "É a mesma coisa que aparece no vídeo. Isso não pode ser coincidência.",
+    "text": "É igualzinho ao vídeo. Que estranho, cara."
+  },
+  {
+    "name": "Dona Amélia",
+    "old": "Você me prometeu uma oferenda esta noite. Vai cumprir sua palavra?",
+    "text": "Ontem tu me prometeu uma coisa. Lembra? Vim buscar."
+  },
+  {
+    "name": "Dona Amélia",
+    "old": "Você esteve procurando algo que não entende. Ainda pode fazer uma oferenda.",
+    "text": "Tu andou mexendo onde não devia, meu filho. Ainda dá tempo de acertar isso."
+  },
+  {
+    "name": "O assobio",
+    "old": "A voz parece esperar uma resposta. O que você faz?",
+    "text": "Tem alguma coisa lá fora. Parece que tá esperando você responder."
+  },
+  {
+    "name": "Protagonista",
+    "old": "Vou falar com esse Raimundo. Preciso descobrir o que aconteceu com o tio dele.",
+    "text": "Vou falar com esse Raimundo. Preciso descobrir o que aconteceu com o tio dele."
+  },
+  {
+    "name": "Protagonista",
+    "old": "Uma mulher que se transforma em ave. O assobio anuncia a chegada dela.",
+    "text": "Uma mulher que se transforma em ave. O assobio anuncia a chegada dela."
+  },
+  {
+    "name": "Protagonista",
+    "old": "Quem promete uma oferenda precisa cumprir no dia seguinte.",
+    "text": "Quem promete uma oferenda precisa cumprir no dia seguinte."
+  },
+  {
+    "name": "Protagonista",
+    "old": "É no Pará. Vou pegar o barco e conversar com os moradores.",
+    "text": "É no Pará. Vou pegar o barco e conversar com os moradores."
+  },
+  {
+    "name": "Protagonista",
+    "old": "Dizem que uma mulher assobia todas as noites. Hoje vou tentar descobrir o que é.",
+    "text": "Dizem que uma mulher assobia todas as noites. Hoje vou tentar descobrir o que é."
+  },
+  {
+    "name": "Protagonista",
+    "old": "Teste de áudio. Aqui é o Rastro Noturno. Você está ouvindo minha voz?",
+    "text": "Teste de áudio. Aqui é o Rastro Noturno. Você está ouvindo minha voz?"
+  },
+  {
+    "name": "Protagonista",
+    "old": "Esse relato aqui é de 2008. Deixa eu abrir.",
+    "text": "Esse relato é de dois mil e oito. Deixa eu abrir."
+  },
+  {
+    "name": "Protagonista",
+    "old": "Caramba... já escureceu. Tá tudo quieto.",
+    "text": "Caramba... já escureceu. Tá tudo quieto."
+  },
+  {
+    "name": "Protagonista",
+    "old": "Já amanheceu. Preciso voltar lá fora.",
+    "text": "Já amanheceu. Preciso voltar lá fora."
+  }
+]

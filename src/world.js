@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {person,matinta} from './characters.js?v=123';
+import {person,matinta} from './characters.js?v=124';
 let seed=321;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
 function texture(kind){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const colors={wood:['#85735c','#4e4438','#b4a084'],soil:['#746950','#92816a','#423f2e'],roof:['#797e70','#4e554b','#a1a497'],leaf:['#415c35','#344b2c','#718150']};const a=colors[kind];x.fillStyle=a[0];x.fillRect(0,0,128,128);for(let i=0;i<2800;i++){x.fillStyle=a[i%2+1];x.globalAlpha=.12+rand()*.2;x.fillRect(rand()*128,rand()*128,kind==='wood'?2+rand()*19:2+rand()*5,1+rand()*3);}x.globalAlpha=1;if(kind==='wood'||kind==='roof'){for(let i=0;i<128;i+=16){x.fillStyle=a[1];x.fillRect(0,i,128,1);}}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.magFilter=T.NearestFilter;return t}
 function organicTexture(kind){
@@ -110,13 +110,50 @@ export function createWorld(){
  const sign=document.createElement('canvas');sign.width=256;sign.height=64;const ctx=sign.getContext('2d');ctx.fillStyle='#39362c';ctx.fillRect(0,0,256,64);ctx.fillStyle='#d1c6a5';ctx.font='bold 24px Georgia';ctx.textAlign='center';ctx.fillText(name,128,41);const tex=new T.CanvasTexture(sign);tex.colorSpace=T.SRGBColorSpace;const sg=new T.Mesh(new T.PlaneGeometry(1.9,.48),new T.MeshBasicMaterial({map:tex}));sg.position.set(0,2.87,front+.23);h.add(sg);
  }
  house(-11,14,6,5,0xaba38a,'HOSPEDAGEM');house(10,13,6,5,0x9d846a,'DONA LÚCIA');house(-10,-5,7,6,0xa18d69,'MERCEARIA');house(11,-8,6,5,0x8e9b85,'PESCADOR');house(-12,-24,6,5,0x928473,'CASA DE ELIAS');house(12,-27,6,5,0xb0a18a,'DONA AMÉLIA');
- house(0,-39,5,6,0xb6aa92,'CAPELA');box(g,wood,0,4.0,-36,.13,1.1,.13);box(g,wood,0,4.27,-36,.72,.13,.13);
+ 
+ const chapel=new T.Group();chapel.position.set(0,0,-39);g.add(chapel);
+ const lime=m(0xc3baa1),baseStone=m(0x777c70),blueTrim=m(0x536c70),tile=m(0x775448),insidePlaster=m(0xb8af95);
+ box(chapel,baseStone,0,.08,0,5.2,.16,6.2);box(chapel,baseStone,0,.09,3.45,2.25,.18,.65);
+ wall(chapel,0,-3,5,.22,1.67,3.1,lime);
+ for(const s of [-1,1]){
+ wall(chapel,s*2.5,0,.22,6,1.67,3.1,lime);
+ wall(chapel,s*1.60,3,1.8,.23,1.67,3.1,lime);
+ box(chapel,blueTrim,s*2.43,1.58,3.14,.26,3.1,.23);
+ box(chapel,baseStone,s*1.65,.30,3.15,1.67,.38,.15);
+ for(const zz of [-1.65,.1,1.8]){
+ box(chapel,blueTrim,s*2.63,1.91,zz,.08,1.38,.74);
+ box(chapel,black,s*2.68,1.93,zz,.045,1.1,.51);
+ box(chapel,glass,s*2.71,2.12,zz,.045,.72,.42);
+ box(chapel,blueTrim,s*2.73,1.96,zz,.06,.06,.49);
+ }
+ const rr=box(chapel,tile,s*1.34,3.91,0,3.15,.16,6.7);rr.rotation.z=-s*.49;
+ for(let k=0;k<10;k++){const rib=box(chapel,darkWood,s*1.34,4.01,-3.1+k*.68,3.15,.035,.04);rib.rotation.z=-s*.49;}
+ }
+ // Solid gable behind the bell tower.
+ const gv=new T.BufferGeometry();gv.setAttribute('position',new T.Float32BufferAttribute([-2.55,3.17,3.02,2.55,3.17,3.02,0,4.62,3.02,-2.55,3.17,-3.02,0,4.62,-3.02,2.55,3.17,-3.02],3));gv.computeVertexNormals();const gm2=lime.clone();gm2.side=T.DoubleSide;chapel.add(new T.Mesh(gv,gm2));
+ box(chapel,lime,0,2.94,3,1.4,.60,.23);
+ const door=new T.Group();door.position.set(-.7,.16,3.12);chapel.add(door);box(door,blueTrim,.7,1.17,0,1.4,2.34,.12);for(let k=0;k<6;k++)box(door,darkWood,.1+k*.24,1.16,.071,.035,2.20,.026);box(door,trim,1.27,1.11,.09,.09,.09,.07);
+ doors.push({root:door,x:0,z:-36,open:false,name:'CAPELA',width:1.4});
+ box(chapel,blueTrim,0,2.65,3.16,1.75,.15,.17);
+ box(chapel,lime,0,4.35,2.68,1.72,1.85,1.48);
+ box(chapel,black,0,4.65,3.45,.86,.88,.08);
+ for(const s of [-1,1])box(chapel,blueTrim,s*.48,4.65,3.51,.12,1.05,.12);
+ cylinder(chapel,trim,0,4.67,3.57,.12,.26,.37,12);
+ const towerRoof=cylinder(chapel,tile,0,5.53,2.68,0,1.22,.78,4);towerRoof.rotation.y=Math.PI/4;
+ box(chapel,darkWood,0,6.16,2.68,.13,.84,.14);box(chapel,darkWood,0,6.32,2.68,.57,.13,.14);
+ // Nave leaves a clear central aisle; only furniture blocks movement.
+ box(chapel,insidePlaster,0,.57,-2.22,1.65,.78,.65);colliders.push({x:0,z:-41.22,w:1.65,d:.65,low:true});
+ box(chapel,darkWood,0,1.65,-2.83,.1,1.24,.1);box(chapel,darkWood,0,1.86,-2.83,.73,.1,.1);
+ for(const side of [-1,1])for(const zz of [-.7,.7,2]){box(chapel,wood,side*1.45,.48,zz,1.32,.12,.43);box(chapel,darkWood,side*1.45,.84,zz-.19,1.32,.49,.10);for(const u of [-1,1])box(chapel,darkWood,side*1.45+u*.53,.24,zz,.10,.48,.33);colliders.push({x:side*1.45,z:-39+zz,w:1.32,d:.48,low:true});}
+ const chapelLight=new T.PointLight(0xffc18a,0,10,1.8);chapelLight.position.set(0,2.6,-40);scene.add(chapelLight);lights.push(chapelLight);
+ box(g,pathMat,0,.025,-34.5,4.1,.025,3.7);
+
  // The missing man's yard: boarded window, abandoned offering and evidence marker.
  for(let j=0;j<3;j++){const board=box(g,darkWood,-13.68,1.42+j*.23,-21.35,1.18,.14,.10);board.rotation.z=(j-1)*.09;}
  box(g,darkWood,-10.0,.29,-20.7,.65,.58,.48);box(g,wood,-10,.61,-20.7,.75,.075,.58);
  cylinder(g,m(0x9f9982),-10.12,.72,-20.72,.09,.065,.17,10);box(g,m(0x665341),-9.88,.68,-20.62,.16,.065,.10);
  const fadedFacade=m(0x9c8271,wood.map),mossFacade=m(0x536044,wood.map),ribbonRust=m(0x805343,wood.map);
- for(const [x,z,w] of [[-11,16.5,6],[10,15.5,6],[-10,-2,7],[11,-5.5,6],[-12,-21.5,6],[12,-24.5,6],[0,-36,5]]){
+ for(const [x,z,w] of [[-11,16.5,6],[10,15.5,6],[-10,-2,7],[11,-5.5,6],[-12,-21.5,6],[12,-24.5,6]]){
  for(let k=0;k<4;k++){const xx=x-w*.40+k*w*.26;box(g,mossFacade,xx,.35,z+.14,.17,.48,.032);}
  for(const side of [-1,1]){const shutter=box(g,fadedFacade,x+side*w*.28+side*.65,1.65,z+.20,.28,.76,.08);shutter.rotation.y=side*.13;}}
  box(g,pathMat,6,.023,-36,10,.02,2.3);box(g,pathMat,11,.023,-40,2.5,.02,9);
@@ -168,7 +205,7 @@ export function createWorld(){
  const dummy=new T.Object3D(),color=new T.Color();let k=0,bi=0;
  for(let i=0;i<300;i++){
  let x,z;if(i<100){x=22+rand()*20;z=-100+rand()*156;}else if(i<205){z=-102+rand()*155;x=-23+rand()*5;if(z>8&&z<30)x=-18.5+rand()*2;else if(z>-35&&z<5)x=-21+rand()*5;}else if(i<260){x=-20+rand()*60;z=i<232?-56+rand()*8:33+rand()*12;}else{x=-103-rand()*21;z=-110+rand()*200;}
- const h=3.5+rand()*9.2,thick=.65+rand()*1.45,tilt=(rand()-.5)*.22;
+ const h=3.5+rand()*9.2,thick=.65+rand()*1.45,tilt=(rand()-.5)*.22;if(x>-24&&x<25&&z>-46&&z<34){if((z>20&&z<26&&x<-12)||(Math.abs(z-6)<1.6&&x<-14))x=-24.7;else colliders.push({x,z,w:.42*thick,d:.42*thick,low:true});}
  dummy.position.set(x,h/2,z);dummy.scale.set(thick,h,thick);dummy.rotation.set(tilt,rand()*6.28,tilt*.6);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
  for(let j=0;j<2;j++){const ang=rand()*6.28,base=new T.Vector3(x,h*(.62+j*.12),z),end=base.clone().add(new T.Vector3(Math.cos(ang)*1.5,1.25,Math.sin(ang)*1.5)),dv=end.clone().sub(base);dummy.position.copy(base.add(end).multiplyScalar(.5));dummy.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dv.clone().normalize());dummy.scale.set(thick,dv.length(),thick);dummy.updateMatrix();branches.setMatrixAt(bi++,dummy.matrix);}
  const radius=1.7+rand()*3.1;
@@ -262,7 +299,7 @@ export function createWorld(){
  // Interior radio, dated notebook and a bell at the chapel.
  box(g,black,-7.6,.83,-1.15,.48,.30,.25);box(g,trim,-7.6,.85,-1.01,.28,.07,.02);
  box(g,wood,2.9,.56,-34.8,.65,.11,.48);box(g,cloth,2.9,.63,-34.8,.36,.035,.27);
- const bell=cylinder(g,m(0x6c654a),0,3.30,-35.90,.10,.24,.38,10);
+ colliders.push({x:2.9,z:-34.8,w:.65,d:.48,low:true});
  const npcData=[
  ['Dona Lúcia',6,16,{gender:'f',cloth:0x997f5c,skin:0x966c50},'Pode ficar na hospedagem. À noite, mantenha a janela fechada. Se escutar um assobio, não responda por brincadeira.'],
  ['Seu Antônio',7,-3,{old:true,cloth:0x7b8772,hair:0x99958c},'Vi uma ave no telhado. Quando olhei de novo, tinha uma mulher no chão. Não sei explicar.'],
@@ -280,16 +317,29 @@ export function createWorld(){
 
  const entity=matinta();scene.add(entity.root);entity.root.visible=false;
  let isNight=false;
- function lighting(n){isNight=n;scene.background.set(n?0x121e25:0x91a8a8);scene.fog.color.copy(scene.background);scene.fog.density=n?.043:.016;hemi.intensity=n?.29:1.15;hemi.color.set(n?0x849db4:0xdde7d1);sun.intensity=n?.16:2.15;sun.color.set(n?0x8296bd:0xffdfb1);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?4.2:0;l.visible=false;});beacon.intensity=n?8:0;boatLamp.intensity=n?10:0;npcs.forEach(p=>p.root.visible=!n);}
- function blocked(x,z,r=.29){if(x< -24||x>25||z< -46||z>34)return true;return colliders.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)||doors.some(d=>!d.open&&Math.abs(x-d.x)<.58+r&&Math.abs(z-d.z)<.16+r);}
+ function lighting(n){isNight=n;scene.background.set(n?0x243540:0x91a8a8);scene.fog.color.copy(scene.background);scene.fog.density=n?.029:.016;hemi.intensity=n?.79:1.15;hemi.color.set(n?0xa1b6cc:0xdde7d1);sun.intensity=n?.42:2.15;sun.color.set(n?0x8296bd:0xffdfb1);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?4.2:0;l.visible=false;});beacon.intensity=n?8:0;boatLamp.intensity=n?10:0;npcs.forEach(p=>p.root.visible=!n);}
+ 
+ // Furniture, rails and posts are solid for walking, but not treated as full-height walls by the evidence ray.
+ const prop=(x,z,w,d)=>colliders.push({x,z,w,d,low:true});
+ for(const [x,z] of [[-16,18],[-7,-1],[7,16],[15,-4],[-8,-20]])prop(x,z,.67,.67);
+ for(const [x,z] of [[-17,12],[-16,-13],[18,15],[18,-18],[-18,-34],[17,-39]])prop(x,z,.35,.35);
+ for(let i=0;i<12;i++){const x=(i%2?-1:1)*4.4,z=25-i*5.4;prop(x,z,.16,.16);prop(x,z-1.4,.13,2.5);}
+ for(const [x,z] of [[-4,19],[4,4],[-4,-15],[4,-32]])prop(x,z,.19,.19);
+ for(let i=0;i<4;i++)prop(-16+(i%2)*.72,25+Math.floor(i/2)*.72,.65,.65);
+ for(const z of [4.85,7.15])prop(-22.5,z,2.15,.11);
+ prop(-8,22.45,2.45,.43);prop(-22,-5,1.3,4.4);
+ for(const [x,z] of [[-15,9],[15,5],[-16,-10],[17,-18]]){prop(x,z,1.8,.72);for(const a of [-1,1])for(const b of [-1,1])prop(x+a*.9,z+b*.65,.14,.14);}
+ for(let i=0;i<7;i++)prop(19,-12-i*1.45-.72,.16,1.5);
+ function blocked(x,z,r=.29){if(x< -24||x>25||z< -46||z>34)return true;return colliders.some(b=>(r!==0||!b.low)&&Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)||doors.some(d=>{if(r===0)return !d.open&&Math.abs(x-d.x)<(d.width||1.15)/2&&Math.abs(z-d.z)<.16;const width=d.width||1.15,hingeX=d.x-width/2,hingeZ=d.root.position.z+(d.root.parent?.position.z||0),a=d.root.rotation.y,dx=x-hingeX,dz=z-hingeZ,lx=dx*Math.cos(a)-dz*Math.sin(a),lz=dx*Math.sin(a)+dz*Math.cos(a);return lx> -r&&lx<width+r&&Math.abs(lz)<.07+r;});}
+
  function syncWater(){waterUniforms.uBoat.value.set(boat.position.x,boat.position.z);waterUniforms.uHeading.value=boat.rotation.y;}
- let lastTime=0;
- function animate(t,viewer,allowWalk=false){const dt=Math.max(0,Math.min(.10,t-lastTime));lastTime=t;waterUniforms.uTime.value=t;if(viewer&&isNight){const near=lights.map(l=>({l,d:l.getWorldPosition(new T.Vector3()).distanceToSquared(viewer)})).sort((a,b)=>a.d-b.d).slice(0,3).map(x=>x.l);lights.forEach(l=>l.visible=near.includes(l));}boatMotion+=(Math.min(1,Math.abs(boat.position.z-lastBoatZ)*16)-boatMotion)*.10;lastBoatZ=boat.position.z;waterUniforms.uBoat.value.set(boat.position.x,boat.position.z);waterUniforms.uHeading.value=boat.rotation.y;waterUniforms.uMoving.value=boatMotion;engine.rotation.y=Math.sin(t*.8)*.026;engine.rotation.z=Math.sin(t*24)*.006*boatMotion;ripples.visible=false;npcs.forEach((p,i)=>{if(!p.root.visible)return;const close=!viewer||Math.hypot(viewer.x-p.x,viewer.z-p.z)<5.0;let moved=0;
+ let lastTime=0,lastLightCheck=-1;const lightPosition=new T.Vector3();
+ function animate(t,viewer,allowWalk=false){const dt=Math.max(0,Math.min(.10,t-lastTime));lastTime=t;waterUniforms.uTime.value=t;if(viewer&&isNight&&t-lastLightCheck>.18){lastLightCheck=t;const near=lights.map(l=>({l,d:l.getWorldPosition(lightPosition).distanceToSquared(viewer)})).sort((a,b)=>a.d-b.d).slice(0,4).map(x=>x.l);lights.forEach(l=>l.visible=near.includes(l));}boatMotion+=(Math.min(1,Math.abs(boat.position.z-lastBoatZ)*16)-boatMotion)*.10;lastBoatZ=boat.position.z;waterUniforms.uBoat.value.set(boat.position.x,boat.position.z);waterUniforms.uHeading.value=boat.rotation.y;waterUniforms.uMoving.value=boatMotion;engine.rotation.y=Math.sin(t*.8)*.026;engine.rotation.z=Math.sin(t*24)*.006*boatMotion;ripples.visible=false;npcs.forEach((p,i)=>{if(!p.root.visible)return;const close=!viewer||Math.hypot(viewer.x-p.x,viewer.z-p.z)<5.0;let moved=0;
  if(allowWalk&&!close){
  const route=[[0,0],[1.25,.25],[.9,-1.05],[-.75,-.6]],goal=route[p.routeIndex%route.length],gx=p.homeX+goal[0],gz=p.homeZ+goal[1],dx=gx-p.x,dz=gz-p.z,dist=Math.hypot(dx,dz);
  p.wait=Math.max(0,p.wait-dt);if(!p.wait){if(dist<.12){p.routeIndex++;p.wait=.65+(i%3)*.48;}else{const step=Math.min(dist,dt*(p.opts.old?.60:.83)),nx=p.x+dx/dist*step,nz=p.z+dz/dist*step;const angle=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(angle-p.root.rotation.y),Math.cos(angle-p.root.rotation.y));p.root.rotation.y+=delta*(1-Math.exp(-dt*7));if(!blocked(nx,nz,.34)&&Math.abs(delta)<.65){p.x=nx;p.z=nz;p.root.position.set(nx,0,nz);p.distance+=step;moved=1;}else if(blocked(nx,nz,.34)){p.routeIndex++;p.wait=.5;}}}}
  p.walk+=(moved-p.walk)*(1-Math.exp(-dt*10));p.animate(t+i,p.walk,p.distance);if(!close&&p.walk<.12){p.head.rotation.y+=.18*Math.sin(t*.43+i);p.torso.rotation.z+=.014*Math.sin(t*.9+i);}});
- ribbons.forEach((r,i)=>{r.rotation.x=.15*Math.sin(t*1.7+i);r.rotation.z=.12*Math.sin(t*2.1+i*.6);});doors.forEach(d=>{d.root.rotation.y+=( (d.open?-Math.PI*.52:0)-d.root.rotation.y)*.13;});pilot.animate(t);pilot.hips.position.y=.94;pilot.torso.rotation.x=.13+.018*Math.sin(t*2.1);pilot.torso.rotation.z=.025*Math.sin(t*1.4);pilot.legs.forEach(({l,knee})=>{l.rotation.x=-Math.PI*.48;knee.rotation.x=Math.PI*.43;});pilot.arms.forEach(({a,elbow},i)=>{a.rotation.x=-.46+.035*Math.sin(t*2.3+i);a.rotation.z=(i===0?-.24:.13);elbow.rotation.x=-.82+.025*Math.sin(t*1.8+i);});pilot.head.rotation.y=.12+.23*Math.sin(t*.65);pilot.head.rotation.z=.035*Math.sin(t*1.4);}
+ ribbons.forEach((r,i)=>{r.rotation.x=.15*Math.sin(t*1.7+i);r.rotation.z=.12*Math.sin(t*2.1+i*.6);});doors.forEach(d=>{d.root.rotation.y+=((d.open?-Math.PI*.52:0)-d.root.rotation.y)*(1-Math.exp(-dt*8));});pilot.animate(t);pilot.hips.position.y=.94;pilot.torso.rotation.x=.13+.018*Math.sin(t*2.1);pilot.torso.rotation.z=.025*Math.sin(t*1.4);pilot.legs.forEach(({l,knee})=>{l.rotation.x=-Math.PI*.48;knee.rotation.x=Math.PI*.43;});pilot.arms.forEach(({a,elbow},i)=>{a.rotation.x=-.46+.035*Math.sin(t*2.3+i);a.rotation.z=(i===0?-.24:.13);elbow.rotation.x=-.82+.025*Math.sin(t*1.8+i);});pilot.head.rotation.y=.12+.23*Math.sin(t*.65);pilot.head.rotation.z=.035*Math.sin(t*1.4);}
  // Agrupa caixas estáticas por material: mantém portas e luzes móveis separadas.
  scene.updateMatrixWorld(true);
  const staticBatches=new Map(), movable=new Set(doors.map(d=>d.root));

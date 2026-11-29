@@ -1,21 +1,22 @@
-name: Matinta browser smoke test 0.31 final
+name: Matinta browser smoke test 0.32
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['assets/sfx/matinta-human-attack.ogg', '.github/workflows/matinta-browser-test.yml']
+    paths: ['src/**', 'index.html', 'tools/check_*.mjs', 'assets/sfx/matinta-human-attack.ogg', '.github/workflows/matinta-browser-test.yml']
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: test -s assets/sfx/matinta-human-attack.ogg
+      - run: for f in src/*.js; do node --input-type=module --check < "$f" || exit 1; done
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: |

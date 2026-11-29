@@ -121,8 +121,28 @@ html,body{overflow:hidden}
 #hud.night #objective{background:#101611a0}
 #noise.on{opacity:.30;background-image:var(--dv-grain,none),repeating-linear-gradient(0deg,#0000 0 3px,#070b0a30 3px 4px);background-size:100% 100%,auto;image-rendering:pixelated}
 #hud.night #camera{color:#c8d3c5}
+
+/* 0.32: legible analogue footage; grain is a small canvas, not a PNG per frame. */
+#stage.tape-pov canvas{filter:blur(var(--dv-blur,.10px)) saturate(.82) contrast(1.015) brightness(1.04)}
+#stage.tape-pov.nightvision canvas{filter:blur(.24px) saturate(.8) contrast(1.03) brightness(1.08)}
+#stage.tape-pov::after{background:radial-gradient(ellipse at center,transparent 48%,#080d0b22 79%,#03060465 100%);mix-blend-mode:multiply}
+#noise.on{opacity:.32;background:repeating-linear-gradient(0deg,transparent 0 4px,#00000012 4px 5px);image-rendering:auto}
+#noise .dv-grain{width:100%;height:100%;image-rendering:auto;pointer-events:none}
+#noise.distorted{opacity:.64}
+#vignette{box-shadow:inset 0 0 110px 18px #0005}
+#dialog.notebook{bottom:8%;max-height:72vh;overflow:auto;width:min(660px,92%);padding:30px 34px 26px;color:#302e23;background:repeating-linear-gradient(0deg,transparent 0 27px,#80755526 27px 28px),linear-gradient(100deg,#b6a582 0%,#e3d4b1 5%,#f0e5c8 95%,#b9a987 100%);border:2px solid #77664a;border-radius:4px 12px 12px 4px;box-shadow:0 20px 70px #000b;transform-origin:bottom center;animation:notebook-open .45s cubic-bezier(.16,.8,.25,1) both}
+#dialog.notebook h3{color:#41392b;font:700 24px Georgia,serif}
+#dialog.notebook .paper-label{display:block;font:10px monospace;letter-spacing:2px;margin-bottom:12px;color:#6d604b}
+#dialog.notebook p{font:italic 18px/1.65 Georgia,serif;color:#353e35;animation:ink-write 1.05s .35s both}
+#dialog.notebook button{background:#544b36;color:#f1e7ce;border:1px solid #837254;padding:9px 12px;font-size:13px}
+#dialog.notebook button:hover{background:#77664a}
+.writing-pen{position:absolute;top:96px;right:32px;width:9px;height:64px;background:linear-gradient(90deg,#172e32,#537b78,#182b2d);border-radius:4px 4px 1px 1px;transform:rotate(30deg);pointer-events:none;animation:pen-stroke 1.15s .2s both}
+@keyframes notebook-open{from{opacity:0;transform:translate(-50%,110px) rotateX(42deg)}to{opacity:1;transform:translate(-50%,0) rotateX(0)}}
+@keyframes ink-write{from{clip-path:inset(0 100% 0 0);opacity:.35}to{clip-path:inset(0 0 0 0);opacity:1}}
+@keyframes pen-stroke{0%{opacity:0;right:80%;transform:rotate(30deg)}15%{opacity:1}75%{opacity:1;right:12%;transform:translateY(24px) rotate(23deg)}100%{opacity:0;right:8%;transform:translateY(45px) rotate(40deg)}}
+@media(prefers-reduced-motion:reduce){#dialog.notebook,#dialog.notebook p{animation:none}.writing-pen{display:none}}
 </style></head><body>
-<div id="stage"></div><div id="build-version">TM / 0.31.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
+<div id="stage"></div><div id="build-version">TM / 0.32.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
 <div id="hud"><div id="objective"><small>EP. 01 / investigação</small><span id="goal"></span></div><div id="cross">·</div><div id="prompt"></div><div id="caption"></div><div id="camera"><div class="left"><span id="rec">● STBY</span><br><span id="timecode">00:00</span></div><div class="right" id="battery"></div><div class="bottom" id="evidence"></div><div class="date">CAM 01 · SP / DV<br>20 AGO 2014 · PARÁ</div></div></div>
 <div id="panel" class="main-menu"><div id="card">
 <section id="homePage"><div class="series-mark">RASTRO NOTURNO APRESENTA</div><h1 class="logo"><img src="./assets/terra-wordmark.svg?v=101" alt="Terra Maldita" width="448" height="230"></h1><p class="series-caption">CRÔNICAS DO FOLCLORE BRASILEIRO</p>
@@ -134,5 +154,5 @@ html,body{overflow:hidden}
 </div></div>
 <div id="dialog"></div><div id="touch"><div class="pad"><button data-key="KeyW">↑</button><br><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div><button data-action="KeyE">E</button><button data-action="KeyC">C</button><button data-action="KeyR">REC</button><button data-key="Space">SEGURE · FILMAR</button><button data-action="KeyV">NV</button></div></div>
 <script type="module">
-import('./src/game.js?v=123').catch(e=>{console.error(e);const d=document.getElementById('loaderror');document.getElementById('homePage').hidden=true;document.getElementById('extrasPage').hidden=false;d.classList.add('menu-error');d.textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
+import('./src/game.js?v=124').catch(e=>{console.error(e);const d=document.getElementById('loaderror');document.getElementById('homePage').hidden=true;document.getElementById('extrasPage').hidden=false;d.classList.add('menu-error');d.textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
 </script></body></html>
