@@ -2,7 +2,7 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.modul
 export const LEGENDS={matinta:{name:'Matinta Pereira',region:'Pará · Amazônia',query:'matinta pereira lenda pará assobio',image:'https://upload.wikimedia.org/wikipedia/commons/d/d3/Matinta_Perera.png',credit:'Victor Maya · CC BY-SA 4.0',facts:['Relatos orais descrevem manifestações humanas e de ave.','Um assobio noturno denuncia sua presença.','Em algumas versões, promete-se fumo ou café.','Na manhã seguinte, alguém pode cobrar a promessa.']}};
 export function createIntro(legend=LEGENDS.matinta){
  const scene=new T.Scene();scene.background=new T.Color(0x141c1c);scene.fog=new T.FogExp2(0x141c1c,.035);
- const camera=new T.PerspectiveCamera(47,1,.04,35);
+ const camera=new T.PerspectiveCamera(48,1,.04,35);
  const material=(c)=>new T.MeshStandardMaterial({color:c,roughness:.84});
  const wood=material(0x534039),wall=material(0x435052),black=material(0x15171b),metal=material(0x42464a),paper=material(0xc9c0a2),fabric=material(0x353b38);
  function box(c,x,y,z,w,h,d,p=scene){const m=new T.Mesh(new T.BoxGeometry(w,h,d),c);m.position.set(x,y,z);p.add(m);return m;}
@@ -25,30 +25,40 @@ export function createIntro(legend=LEGENDS.matinta){
  box(fabric,-2.3,.32,-1.9,1.2,.53,1.85);box(paper,-2.3,.63,-2.25,1.03,.16,.47);
  scene.add(new T.HemisphereLight(0x9aaebe,0x392b22,1.0));const lamp=new T.PointLight(0xe8aa6a,12,7,1.7);lamp.position.set(-1.15,1.65,-1.2);scene.add(lamp);
  box(black,-1.25,1.10,-1.2,.045,.53,.045);box(material(0x665444),-1.15,1.43,-1.2,.35,.16,.3);
- let last=-1,photoReady=false;const photo=new Image();photo.crossOrigin='anonymous';photo.onload=()=>{photoReady=true;last=-1;};photo.src=legend.image;
- function draw(stage){
- if(last===stage)return;last=stage;
- if(stage>=2){
- ctx.fillStyle='#e8e5dc';ctx.fillRect(0,0,1024,640);
- ctx.fillStyle='#353b40';ctx.fillRect(0,0,1024,56);ctx.font='20px Arial';ctx.fillStyle='#f2f0e8';ctx.fillText('Navegador  /  Pesquisa de campo',30,35);
- ctx.fillStyle='#fff';ctx.fillRect(28,74,968,54);ctx.fillStyle='#293238';ctx.font='26px Arial';ctx.fillText(legend.query,45,110);
- ctx.fillStyle='#365849';ctx.font='bold 37px Georgia';ctx.fillText(legend.name,35,185);
- ctx.fillStyle='#636860';ctx.font='20px Arial';ctx.fillText(legend.region+'  ·  Tradição oral',35,219);
- ctx.fillStyle='#fff';ctx.fillRect(670,145,310,410);
- if(photoReady){const ratio=Math.min(285/photo.width,365/photo.height);ctx.drawImage(photo,825-photo.width*ratio/2,152,photo.width*ratio,photo.height*ratio);}
- else{ctx.fillStyle='#b8b4a5';ctx.fillRect(680,155,290,350);ctx.fillStyle='#393a33';ctx.beginPath();ctx.ellipse(825,250,39,48,-.1,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(790,272);ctx.lineTo(740,475);ctx.lineTo(903,475);ctx.lineTo(856,270);ctx.closePath();ctx.fill();ctx.font='20px Arial';ctx.fillText('Ilustração de referência',707,530);}
- ctx.fillStyle='#555c55';ctx.font='15px Arial';ctx.fillText(photoReady?legend.credit:'Imagem indisponível · esboço local',680,547);
- ctx.fillStyle='#26312d';ctx.font='24px Arial';legend.facts.forEach((line,i)=>{const words=line.split(' ');let l='',yy=265+i*62;for(const word of words){if(ctx.measureText(l+word).width>590){ctx.fillText(l,35,yy);l='';yy+=28;}l+=word+' ';}ctx.fillText(l,35,yy);});
- if(stage>=3){ctx.fillStyle='#304f40';ctx.fillRect(35,568,945,48);ctx.fillStyle='#e9f2e4';ctx.font='22px Arial';ctx.fillText('Pesquisa salva. Destino confirmado: comunidade ribeirinha.',50,600);}
- tex.needsUpdate=true;return;}
- ctx.fillStyle='#101519';ctx.fillRect(0,0,1024,640);
- ctx.fillStyle='#232b30';ctx.fillRect(0,0,1024,75);ctx.fillStyle='#f0e6cf';ctx.font='bold 32px Arial';ctx.fillText('TERRA MALDITA',40,47);ctx.font='22px Arial';ctx.fillStyle='#a3abb0';ctx.fillText('Caixa de entrada  /  Canal de investigação',40,115);
- ctx.fillStyle='#242e32';ctx.fillRect(35,144,954,445);ctx.font='bold 28px Arial';ctx.fillStyle='#e5dbc9';ctx.fillText(stage===0?'Nenhuma mensagem aberta':'@ribeiro_do_norte',65,194);
- ctx.font='21px Arial';ctx.fillStyle='#a4b2b6';ctx.fillText(stage===0?'Aguardando novas mensagens...':'23:18  •  Nova mensagem de um inscrito',65,233);
- if(stage>0){ctx.fillStyle='#e5e7db';ctx.font='26px Arial';['Cara, moro numa comunidade no Pará.','Toda madrugada alguém assobia perto das casas.','Minha mãe diz que é a Matinta Pereira.','Ninguém sai depois que escurece.','Tenho um áudio, mas não quero mandar meu nome.','Você teria coragem de vir até aqui?'].forEach((line,i)=>ctx.fillText(line,65,287+i*39));}
- if(stage>1){ctx.fillStyle='#354c3b';ctx.fillRect(65,530,840,48);ctx.fillStyle='#e3e9d8';ctx.fillText('Resposta enviada: Amanhã eu pego o barco.',80,563);}
+ // Interface e arte próprias, sem depender de marcas ou imagens externas.
+ const art=document.createElement('canvas');art.width=480;art.height=560;const ax=art.getContext('2d');
+ let seed=27;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+ function horrorArt(){const g=ax.createRadialGradient(250,190,10,240,300,350);g.addColorStop(0,'#858d76');g.addColorStop(.48,'#364239');g.addColorStop(1,'#111813');ax.fillStyle=g;ax.fillRect(0,0,480,560);
+ for(let i=0;i<28;i++){const x=random()*480,w=8+random()*22;ax.fillStyle=i%2?'#26332a':'#18251e';ax.beginPath();ax.moveTo(x,0);ax.lineTo(x+w,0);ax.lineTo(x+w*.5+20,560);ax.lineTo(x-12,560);ax.fill();}
+ ax.fillStyle='#141c18';ax.beginPath();ax.moveTo(242,117);ax.bezierCurveTo(195,110,178,152,185,212);ax.lineTo(138,279);ax.lineTo(63,415);ax.lineTo(105,410);ax.lineTo(147,337);ax.lineTo(108,455);ax.lineTo(166,395);ax.lineTo(194,318);ax.lineTo(181,484);ax.lineTo(218,533);ax.lineTo(273,525);ax.lineTo(295,479);ax.lineTo(288,313);ax.lineTo(332,405);ax.lineTo(402,459);ax.lineTo(346,336);ax.lineTo(422,414);ax.lineTo(356,280);ax.lineTo(299,212);ax.bezierCurveTo(307,148,283,111,242,117);ax.fill();
+ for(let i=0;i<85;i++){const side=i%2?1:-1,x=240+side*(40+random()*120),y=245+random()*160;ax.strokeStyle=i%3?'#242c25':'#44483b';ax.lineWidth=2+random()*7;ax.beginPath();ax.moveTo(x,y);ax.quadraticCurveTo(x+side*10,y+30,x+side*(15+random()*35),y+50+random()*48);ax.stroke();}
+ ax.fillStyle='#a29f87';ax.beginPath();ax.moveTo(220,153);ax.lineTo(249,139);ax.lineTo(276,160);ax.lineTo(269,212);ax.lineTo(248,237);ax.lineTo(228,215);ax.lineTo(207,190);ax.closePath();ax.fill();ax.fillStyle='#31352c';ax.fillRect(215,169,23,15);ax.fillRect(251,168,22,16);ax.fillStyle='#c4c6a8';ax.fillRect(224,175,4,3);ax.fillRect(259,175,4,3);ax.fillStyle='#191f18';ax.beginPath();ax.moveTo(237,195);ax.lineTo(255,194);ax.lineTo(249,224);ax.closePath();ax.fill();
+ for(let i=0;i<18000;i++){ax.fillStyle=random()>.5?'rgba(215,214,190,.055)':'rgba(0,0,0,.12)';ax.fillRect(random()*480,random()*560,1+random()*3,1+random()*2);}
+ ax.fillStyle='#e1d9bd';ax.font='15px monospace';ax.fillText('ARQUIVO ILUSTRADO / RECONSTITUIÇÃO',15,539);}
+ horrorArt();
+ let last=-1;function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}function label(s,x,y,size=20,c='#26313b',bold=false){ctx.fillStyle=c;ctx.font=(bold?'bold ':'')+size+'px Arial';ctx.fillText(s,x,y);}
+ function wrap(s,x,y,w,size=20,c='#30363c'){ctx.font=size+'px Arial';let l='';for(const word of s.split(' ')){if(ctx.measureText(l+word).width>w&&l){label(l,x,y,size,c);y+=size+5;l='';}l+=word+' ';}label(l,x,y,size,c);return y+size+5;}
+ function tab(s,x,active){rect(x,0,195,38,active?'#f4f4f0':'#c5c9ca');label(s,x+15,25,15);}
+ function thumb(x,y,w,h,n){const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,['#304642','#545040','#414d56'][n%3]);g.addColorStop(1,'#141a19');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);for(let i=0;i<9;i++){const xx=x+(i*43+n*12)%w;rect(xx,y,3+i%4,h,'#1a241e');}rect(x+w*.65,y+h*.55,w*.27,h*.34,'#79654a');rect(x+w-47,y+h-20,44,17,'#101310');label(['12:41','08:25','16:08'][n%3],x+w-44,y+h-7,12,'#fff');}
+ function draw(stage,typed){
+ const code=stage===3?stage*100+typed:stage*100;if(last===code)return;last=code;
+ rect(0,0,1024,640,'#f5f5f2');rect(0,0,1024,38,'#b8bec1');tab('Vidiário',10,stage<3);if(stage>=3)tab('Buscai — pesquisa',210,true);
+ rect(0,38,1024,44,'#e4e7e7');label('‹   ›   ↻',16,67,23,'#606b72');rect(105,46,899,28,'#fff');label(stage<3?'vidiario.local/canal/rastro-noturno':'buscai.local/pesquisa',120,66,16,'#555e63');
+ if(stage<3){
+ rect(0,82,1024,64,'#fff');rect(20,98,38,30,'#ae493e');ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(34,104);ctx.lineTo(34,121);ctx.lineTo(48,112);ctx.fill();label('Vidiário',66,121,27,'#242b2c',true);rect(285,98,448,34,'#eceeed');label('Pesquisar vídeos',300,121,16,'#737b7c');label('●',914,119,22,stage===1?'#b33a37':'#5a6261');label('RN',966,119,19,'#293a35',true);
+ rect(0,146,177,494,'#e8eae7');['Início','Meu canal','Inscrições','Mensagens','Histórico'].forEach((v,i)=>{if(i===1)rect(0,161+i*48,177,43,'#d4dad5');label(v,20,190+i*48,18);});
+ rect(192,159,812,105,'#26382f');label('RASTRO NOTURNO',217,207,35,'#e4e5d5',true);label('Causos, viagens e mistérios do Brasil',219,240,20,'#b8c3b7');
+ label('Rastro Noturno',204,304,28,'#20292a',true);label('1.284 inscritos  ·  3 vídeos',205,332,18,'#606968');label('Envios recentes',205,377,22,'#303b3d',true);
+ ['A casa no fim da estrada','O ruído no matagal','Uma noite sem luz'].forEach((v,i)=>{const x=202+i*270;thumb(x,394,253,135,i);label(v,x,553,17,'#303536',true);label(['6,2 mil visualizações','3,8 mil visualizações','9,1 mil visualizações'][i],x,576,15,'#737a78');});
+ if(stage===1){rect(563,150,438,130,'#27352d');label('NOVA MENSAGEM  •  AGORA',582,180,17,'#d9c9a2',true);label('@ribeiro_do_norte',582,212,23,'#fff',true);label('Você conhece a Matinta Pereira?',582,246,19,'#e1e6da');}
+ if(stage===2){rect(177,146,847,494,'#202a28');rect(215,176,773,419,'#f2f3ed');label('Mensagens  /  @ribeiro_do_norte',240,215,24,'#27342f',true);label('23:18  •  Pará',240,246,17,'#687471');rect(239,266,715,238,'#e0e6dd');let y=299;for(const line of ['Cara, moro numa comunidade no Pará.','Toda madrugada alguém assobia perto das casas.','Minha mãe diz que é a Matinta Pereira.','Ninguém sai depois que escurece.','Se você vier, posso te indicar o lugar.']){label(line,258,y,22);y+=40;}label('Responder: Vou pesquisar sobre isso.',240,557,22,'#315544',true);}
+ }else{
+ label('Buscai',32,129,36,'#386953',true);rect(210,94,774,51,'#fff');label(legend.query.slice(0,typed||legend.query.length),229,127,24);label('⌕',947,127,25,'#3b6654');label('Todos     Imagens     Notícias     Mapas',32,179,19,'#596c65');rect(30,188,958,2,'#d6dad5');
+ if(stage>=4){label('Resultados de pesquisa  ·  Tradição oral',32,220,16,'#737b75');const results=[['Arquivo de cultura popular','Matinta Pereira: o assobio da madrugada',legend.facts[0]+' '+legend.facts[1]],['Caderno de causos amazônicos','Por que ninguém responde ao assobio?',legend.facts[2]+' '+legend.facts[3]],['Relatos da região Norte','Comunidades ribeirinhas e suas histórias','Versões diferentes atravessam gerações. Relatos não são comprovação de eventos sobrenaturais.']];let y=259;for(const r of results){label(r[0],32,y,15,'#60746a');label(r[1],32,y+29,24,'#345d89',true);wrap(r[2],32,y+57,580,19);y+=116;}rect(651,210,344,395,'#e6e7df');ctx.drawImage(art,661,220,324,342);label('Matinta Pereira — arte fictícia',662,586,17,'#354138',true);}
+ if(stage>=5){rect(30,608,961,26,'#345a45');label('Pesquisa salva • destino confirmado',45,627,15,'#fff',true);}
+ }
  tex.needsUpdate=true;
  }
- function update(time){const stage=time<2?0:time<12?1:time<26?2:3;draw(stage);const p=Math.min(1,time/5);camera.position.set(.12*(1-p),1.48-.06*p,.04-.60*p);camera.lookAt(0,1.29,-1.28);}
+ function update(time){const stage=time<3?0:time<7?1:time<19?2:time<23?3:time<39?4:5;draw(stage,stage===3?Math.max(1,Math.floor((time-19)*12)):legend.query.length);const p=Math.min(1,time/5);const fit=Math.max(.96,1.39/Math.max(.65,camera.aspect));camera.position.set(.10*(1-p),1.46-.05*p,-.12+(.24+(fit-.96)*.76)*p);camera.lookAt(0,1.30,-1.31);}
  return {scene,camera,update};
 }
