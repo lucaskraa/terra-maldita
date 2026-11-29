@@ -2,7 +2,7 @@
 
 > Nem toda história merece ser gravada.
 
-**EP. 01 — O Último Assobio** · v0.2 — protótipo, validação em navegador pendente.
+**EP. 01 — O Último Assobio** · v0.3 — protótipo, validação em navegador pendente.
 
 Um criador de vídeos investiga a Matinta Pereira em uma comunidade ribeirinha fictícia do Pará, em 2014. A narrativa e a criatura são interpretações ficcionais do folclore.
 
@@ -18,7 +18,7 @@ Para execução local, use `python -m http.server 8000` na pasta do projeto e ab
 
 ## Conteúdo
 
-- Prólogo 3D no notebook: mensagem do inscrito, decisão de viajar e transição para o barco.
+- Prólogo 3D no notebook: mensagem do inscrito, pesquisa da lenda com ilustração, decisão de viajar e transição para o barco.
 - Viagem de barco renderizada em tempo real com câmera POV e diálogos legendados.
 - Vila 3D, sete construções, seis moradores, portas interativas e vegetação instanciada.
 - Investigação, duas noites, três evidências, escolha da promessa, perseguição e três finais.
@@ -58,6 +58,20 @@ Controles básicos de toque estão presentes, mas o foco inicial é teclado e mo
 
 ## Limitações
 
-Esta é a base inicial, não o episódio final de 30–45 minutos. Não há dublagem gravada, malhas GLB produzidas artisticamente, gravação de vídeo real ou sistema completo de canal. A transformação combina deformação articulada e troca de forma, sem morph contínuo entre malhas. Os sons são sintetizados e as colisões simplificadas. A sintaxe JavaScript foi verificada; renderização, desempenho, áudio e campanha completa ainda precisam de testes em navegador. A publicação depende da ativação do GitHub Pages.
+Esta é a base inicial, não o episódio final de 30–45 minutos. Não há dublagem gravada, malhas GLB produzidas artisticamente, gravação de vídeo real ou sistema completo de canal. A transformação combina deformação articulada e troca de forma, sem morph contínuo entre malhas. Os sons misturam síntese e amostras externas licenciadas; as colisões são simplificadas. A sintaxe JavaScript foi verificada; renderização, desempenho, áudio e campanha completa ainda precisam de testes em navegador. A publicação depende da ativação do GitHub Pages.
 
 Próximos marcos: testes em navegador, refinamento artístico dos modelos e interiores, animações, áudio, mais eventos de investigação e otimização.
+
+
+## Versão 0.3
+- Pesquisa no notebook em formato de navegador fictício, configurável por lenda. A Matinta é uma figura do folclore; a imagem é uma ilustração, não uma fotografia da entidade.
+- Folhagem recortada em planos instanciados, galhos, gramíneas, margens irregulares e água com textura de relevo; câmera com inércia e balanço de passos/barco.
+- Barqueiro sentado, transformação e ataque da Matinta refinados.
+- Identificador TM / 0.3.0 na tela e imports com versão para evitar misturar módulos em cache. Se necessário, recarregue com Ctrl+F5.
+- Amostras de áudio e ilustração externas são carregadas em tempo de execução, com fallback local. A disponibilidade e decodificação precisam ser verificadas em navegador real.
+
+### Créditos e referências
+- Ilustração **Matinta Perera**, Victor Maya, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Matinta_Perera.png), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Exibida sem alterações artísticas, redimensionada na tela fictícia. Arte publicada em 2021, usada como referência visual do jogo, não como documento histórico de 2014.
+- **Toucans singing in the Amazonian rainforest (Brazil)**, Felix Blume, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:404114_felix-blume_toucans-singing-in-the-amazonian-rainforest-brazil.ogg), CC0 1.0; gravação de 2017 utilizada como efeito de ambientação.
+- **Demonic Woman Scream**, nick121087, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Nick121087_-_Demonic_Woman_Scream_(cc0)_(freesound).mp3), CC0 1.0; efeito sonoro de 2016, reprodução com volume e velocidade ajustados no jogo.
+- Pesquisa folclórica: [Imagens da Matinta Perera em contexto amazônico](https://ojs.uel.br/revistas/uel/index.php/boitata/article/view/30706), [O mito da Matinta Perera (UFPA)](https://periodicos.ufpa.br/index.php/amazonica/article/download/1878/2275), [cartilha Museu Paraense Emílio Goeldi](https://livrozilla.com/doc/805890/cartilha---museu-paraense-em%C3%ADlio-goeldi). As variantes e oferendas não constituem uma regra universal da tradição.
