@@ -1,0 +1,4 @@
+Bird Scream.wav — SFX by Dan Knoflicek (Macro), CC BY 3.0.
+Source: https://opengameart.org/content/screaming
+License: https://creativecommons.org/licenses/by/3.0/
+Modified: silence trim, EQ, loudness normalization, mono Ogg encoding.
