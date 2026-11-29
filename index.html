@@ -93,18 +93,29 @@ html,body{overflow:hidden}
 #stage.title-quality canvas{image-rendering:auto}
 #panel.main-menu::before{opacity:.045}
 #panel.main-menu .logo img{image-rendering:auto}
+/* Old handheld DV: understated scanlines, lens falloff and tape transport. */
+#stage.tape-pov canvas{filter:saturate(.79) contrast(1.06) brightness(.97);image-rendering:auto}
+#stage.tape-pov.nightvision canvas{filter:contrast(1.12)}
+#stage.tape-pov::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 43%,#090c0a30 76%,#0507058c 100%),repeating-linear-gradient(0deg,#0000 0 2px,#0c130e1b 2px 3px);mix-blend-mode:multiply}
+#noise.on{opacity:.13;background:repeating-linear-gradient(0deg,#0000 0 3px,#070b0a30 3px 4px)}
+#camera.on{font:12px monospace;letter-spacing:.07em}
+#camera::after{border-color:#d5ddc84a;inset:48% 48.5%}
+#camera .date{line-height:1.8;font-size:11px}
+#hud.travel #caption,#hud:not(.intro) #caption{font-size:clamp(12px,1.4vw,15px);background:#0a0c0acc;bottom:8%;max-width:min(740px,85%)}
+#hud:not(.intro) #objective{background:#0a110dc0;max-width:300px;font:12px/1.5 system-ui,sans-serif}
+#hud:not(.intro) #cross{display:none}
 </style></head><body>
-<div id="stage"></div><div id="build-version">TM / 0.21.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
-<div id="hud"><div id="objective"><small>EP. 01 / investigação</small><span id="goal"></span></div><div id="cross">·</div><div id="prompt"></div><div id="caption"></div><div id="camera"><div class="left"><span id="rec">● STBY</span><br><span id="timecode">00:00</span></div><div class="right" id="battery"></div><div class="bottom" id="evidence"></div><div class="date">CAM 01 · HD<br>PARÁ / BRASIL · 2014</div></div></div>
+<div id="stage"></div><div id="build-version">TM / 0.22.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
+<div id="hud"><div id="objective"><small>EP. 01 / investigação</small><span id="goal"></span></div><div id="cross">·</div><div id="prompt"></div><div id="caption"></div><div id="camera"><div class="left"><span id="rec">● STBY</span><br><span id="timecode">00:00</span></div><div class="right" id="battery"></div><div class="bottom" id="evidence"></div><div class="date">CAM 01 · SP / DV<br>20 AGO 2014 · PARÁ</div></div></div>
 <div id="panel" class="main-menu"><div id="card">
 <section id="homePage"><div class="series-mark">RASTRO NOTURNO APRESENTA</div><h1 class="logo"><img src="./assets/terra-wordmark.svg?v=101" alt="Terra Maldita" width="448" height="230"></h1><p class="series-caption">CRÔNICAS DO FOLCLORE BRASILEIRO</p>
 <nav class="buttons" aria-label="Menu principal"><button id="start" class="primary" disabled>Jogar</button><button id="resume" hidden>Continuar</button><button id="settings">Opções</button><button id="extras">Extras</button></nav></section>
-<section class="menu-sub" id="episodePage" hidden><div class="series-mark">TERRA MALDITA / ARQUIVOS</div><h2>Escolher episódio</h2><div class="case-file"><div class="case-meta">01 / PARÁ, 2014</div><h3>O Último Assobio</h3><p>Uma mensagem anônima leva a uma comunidade ribeirinha. Ao cair da noite, o assobio começa.</p><div class="buttons"><button id="episodePlay" class="primary">Iniciar episódio</button></div></div><div class="unavailable">DEMAIS ARQUIVOS AINDA INDISPONÍVEIS</div><div class="buttons"><button id="episodeBack">Voltar</button></div></section>
+<section class="menu-sub" id="episodePage" hidden><div class="series-mark">TERRA MALDITA / ARQUIVOS</div><h2>Escolher episódio</h2><div class="case-file"><div class="case-meta">01 / PARÁ, 2014</div><h3>O Último Assobio</h3><p>Um vídeo encontrado no celular de um homem desaparecido leva a São Jerônimo, uma comunidade ribeirinha no Pará. A última gravação não deveria existir.</p><div class="buttons"><button id="episodePlay" class="primary">Iniciar episódio</button></div></div><div class="unavailable">DEMAIS ARQUIVOS AINDA INDISPONÍVEIS</div><div class="buttons"><button id="episodeBack">Voltar</button></div></section>
 <section class="menu-sub" id="settingsPage" hidden><div class="series-mark">TERRA MALDITA</div><h2>Opções</h2><div class="buttons"><button id="menuSound">Ambiente do menu: desligado</button><button id="menuVoices">Dublagem: ligada</button><button id="menuQuality">Gráficos: automático</button><button id="settingsBack">Voltar</button></div><p>WASD · Mouse · E interagir · ESC pausar</p></section>
 <section class="menu-sub" id="extrasPage" hidden><div class="series-mark">TERRA MALDITA</div><h2>Extras</h2><div class="buttons"><button id="lab" disabled>Estúdio de personagens</button><button id="voiceTest">Ouvir elenco</button><button id="extrasBack">Voltar</button></div><p id="loaderror" aria-live="polite"></p></section>
 <div class="archive-mark">ARQUIVO DE CAMPO</div><div class="menu-footer"><span>FONES RECOMENDADOS</span><span>UMA ANTOLOGIA DE TERROR</span></div>
 </div></div>
 <div id="dialog"></div><div id="touch"><div class="pad"><button data-key="KeyW">↑</button><br><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div><button data-action="KeyE">E</button><button data-action="KeyC">C</button><button data-action="KeyR">REC</button><button data-action="KeyV">NV</button></div></div>
 <script type="module">
-import('./src/game.js?v=113').catch(e=>{console.error(e);const d=document.getElementById('loaderror');document.getElementById('homePage').hidden=true;document.getElementById('extrasPage').hidden=false;d.classList.add('menu-error');d.textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
+import('./src/game.js?v=114').catch(e=>{console.error(e);const d=document.getElementById('loaderror');document.getElementById('homePage').hidden=true;document.getElementById('extrasPage').hidden=false;d.classList.add('menu-error');d.textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
 </script></body></html>
