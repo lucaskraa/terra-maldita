@@ -1,0 +1,230 @@
+[
+  {
+    "name": "Protagonista",
+    "text": "Uma mensagem nova... de onde será?",
+    "key": "Protagonista|Uma mensagem nova... de onde será?",
+    "scene": "prólogo"
+  },
+  {
+    "name": "Protagonista",
+    "text": "Matinta Pereira? Nunca ouvi essa história por aqui.",
+    "key": "Protagonista|Matinta Pereira? Nunca ouvi essa história por aqui.",
+    "scene": "prólogo"
+  },
+  {
+    "name": "Protagonista",
+    "text": "O tio dele sumiu? Que história é essa?",
+    "key": "Protagonista|O tio dele sumiu? Que história é essa?",
+    "scene": "prólogo"
+  },
+  {
+    "name": "Protagonista",
+    "text": "Deixa eu pesquisar direito.",
+    "key": "Protagonista|Deixa eu pesquisar direito.",
+    "scene": "prólogo"
+  },
+  {
+    "name": "Protagonista",
+    "text": "Esse relato aqui é de 2008. Deixa eu abrir.",
+    "key": "Protagonista|Esse relato aqui é de 2008. Deixa eu abrir.",
+    "scene": "prólogo"
+  },
+  {
+    "name": "Protagonista",
+    "text": "Pera aí... o assobio tava dentro da casa?",
+    "key": "Protagonista|Pera aí... o assobio tava dentro da casa?",
+    "scene": "prólogo"
+  },
+  {
+    "name": "Protagonista",
+    "text": "É a mesma coisa que aparece no vídeo. Isso não pode ser coincidência.",
+    "key": "Protagonista|É a mesma coisa que aparece no vídeo. Isso não pode ser coincidência.",
+    "scene": "prólogo"
+  },
+  {
+    "name": "Protagonista",
+    "text": "Vou falar com esse Raimundo. Preciso descobrir o que aconteceu com o tio dele.",
+    "key": "Protagonista|Vou falar com esse Raimundo. Preciso descobrir o que aconteceu com o tio dele.",
+    "scene": "prólogo"
+  },
+  {
+    "name": "Protagonista",
+    "text": "Fala, pessoal. Vim ao Pará investigar uma história que um inscrito me mandou.",
+    "key": "Protagonista|Fala, pessoal. Vim ao Pará investigar uma história que um inscrito me mandou.",
+    "scene": "barco"
+  },
+  {
+    "name": "Protagonista",
+    "text": "O sobrinho de Elias me mandou aquele vídeo. Quero ouvir o que o pessoal daqui tem pra contar.",
+    "key": "Protagonista|O sobrinho de Elias me mandou aquele vídeo. Quero ouvir o que o pessoal daqui tem pra contar.",
+    "scene": "barco"
+  },
+  {
+    "name": "Raimundo",
+    "text": "Tu veio de longe só pra procurar a Matinta?",
+    "key": "Raimundo|Tu veio de longe só pra procurar a Matinta?",
+    "scene": "barco"
+  },
+  {
+    "name": "Protagonista",
+    "text": "O senhor já ouviu falar dela?",
+    "key": "Protagonista|O senhor já ouviu falar dela?",
+    "scene": "barco"
+  },
+  {
+    "name": "Raimundo",
+    "text": "Ouvir falar é uma coisa. Ouvir ela é outra.",
+    "key": "Raimundo|Ouvir falar é uma coisa. Ouvir ela é outra.",
+    "scene": "barco"
+  },
+  {
+    "name": "Raimundo",
+    "text": "É ali. Vou te deixar no trapiche.",
+    "key": "Raimundo|É ali. Vou te deixar no trapiche.",
+    "scene": "barco"
+  },
+  {
+    "name": "Dona Lúcia",
+    "text": "Tava. Ele pediu pra eu guardar a chave. De madrugada ouvi alguém batendo na madeira, mas não era a porta.",
+    "key": "Dona Lúcia|Tava. Ele pediu pra eu guardar a chave. De madrugada ouvi alguém batendo na madeira, mas não era a porta.",
+    "scene": "moradores / pergunta adicional"
+  },
+  {
+    "name": "Seu Antônio",
+    "text": "Meu pai falava que o assobio longe era o pior. Naquela noite o Elias respondeu, achando que era um vizinho.",
+    "key": "Seu Antônio|Meu pai falava que o assobio longe era o pior. Naquela noite o Elias respondeu, achando que era um vizinho.",
+    "scene": "moradores / pergunta adicional"
+  },
+  {
+    "name": "Dona Celina",
+    "text": "A promessa é entre quem chama e quem responde. Elias achou que podia deixar pra depois. Desde então ninguém toca naquela xícara.",
+    "key": "Dona Celina|A promessa é entre quem chama e quem responde. Elias achou que podia deixar pra depois. Desde então ninguém toca naquela xícara.",
+    "scene": "moradores / pergunta adicional"
+  },
+  {
+    "name": "Marcos",
+    "text": "A Irene tem a fita. Eu escutei meu próprio nome nela, mas eu nem tava perto do rádio naquela hora.",
+    "key": "Marcos|A Irene tem a fita. Eu escutei meu próprio nome nela, mas eu nem tava perto do rádio naquela hora.",
+    "scene": "moradores / pergunta adicional"
+  },
+  {
+    "name": "Seu Raimundo",
+    "text": "O motor já morreu perto daquela margem. Não é medo de escuro, rapaz. É medo de ouvir alguém chamando pelo meu nome.",
+    "key": "Seu Raimundo|O motor já morreu perto daquela margem. Não é medo de escuro, rapaz. É medo de ouvir alguém chamando pelo meu nome.",
+    "scene": "moradores / pergunta adicional"
+  },
+  {
+    "name": "Dona Amélia",
+    "text": "Ele veio me perguntar sobre a promessa. Eu falei pra cumprir antes do amanhecer. Ele riu. Depois disso, só ouvi o assobio.",
+    "key": "Dona Amélia|Ele veio me perguntar sobre a promessa. Eu falei pra cumprir antes do amanhecer. Ele riu. Depois disso, só ouvi o assobio.",
+    "scene": "moradores / pergunta adicional"
+  },
+  {
+    "name": "Dona Irene",
+    "text": "A voz do Elias falou meu nome. A fita parou, mas o rádio continuou ligado. Eu desliguei da tomada.",
+    "key": "Dona Irene|A voz do Elias falou meu nome. A fita parou, mas o rádio continuou ligado. Eu desliguei da tomada.",
+    "scene": "moradores / pergunta adicional"
+  },
+  {
+    "name": "João",
+    "text": "Nada. Eu apontei a lanterna pra água e ouvi o assobio atrás de mim. Voltei pra casa sem o peixe.",
+    "key": "João|Nada. Eu apontei a lanterna pra água e ouvi o assobio atrás de mim. Voltei pra casa sem o peixe.",
+    "scene": "moradores / pergunta adicional"
+  },
+  {
+    "name": "Dona Lúcia",
+    "text": "Pode ficar na hospedagem. À noite, mantenha a janela fechada. Se escutar um assobio, não responda por brincadeira.",
+    "key": "Dona Lúcia|Pode ficar na hospedagem. À noite, mantenha a janela fechada. Se escutar um assobio, não responda por brincadeira.",
+    "scene": "moradores"
+  },
+  {
+    "name": "Seu Antônio",
+    "text": "Vi uma ave no telhado. Quando olhei de novo, tinha uma mulher no chão. Não sei explicar.",
+    "key": "Seu Antônio|Vi uma ave no telhado. Quando olhei de novo, tinha uma mulher no chão. Não sei explicar.",
+    "scene": "moradores"
+  },
+  {
+    "name": "Dona Celina",
+    "text": "Quando ela assobia, alguns prometem uma oferenda para a manhã seguinte. Se prometer, cumpra.",
+    "key": "Dona Celina|Quando ela assobia, alguns prometem uma oferenda para a manhã seguinte. Se prometer, cumpra.",
+    "scene": "moradores"
+  },
+  {
+    "name": "Marcos",
+    "text": "É só um pássaro, cara. Mas ontem o rádio desligou sozinho. Ninguém quer conversar sobre isso.",
+    "key": "Marcos|É só um pássaro, cara. Mas ontem o rádio desligou sozinho. Ninguém quer conversar sobre isso.",
+    "scene": "moradores"
+  },
+  {
+    "name": "Seu Raimundo",
+    "text": "Ouvir falar é uma coisa. Ouvir ela é outra. Volto amanhã cedo.",
+    "key": "Seu Raimundo|Ouvir falar é uma coisa. Ouvir ela é outra. Volto amanhã cedo.",
+    "scene": "moradores"
+  },
+  {
+    "name": "Dona Amélia",
+    "text": "Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer.",
+    "key": "Dona Amélia|Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer.",
+    "scene": "moradores"
+  },
+  {
+    "name": "Dona Irene",
+    "text": "O rádio pegou uma voz depois das duas. Parecia o Elias, mas o Elias já tinha sumido.",
+    "key": "Dona Irene|O rádio pegou uma voz depois das duas. Parecia o Elias, mas o Elias já tinha sumido.",
+    "scene": "moradores"
+  },
+  {
+    "name": "João",
+    "text": "Escutei dois assobios. O primeiro vinha do rio. O outro, rapaz, veio debaixo do trapiche.",
+    "key": "João|Escutei dois assobios. O primeiro vinha do rio. O outro, rapaz, veio debaixo do trapiche.",
+    "scene": "moradores"
+  },
+  {
+    "name": "Seu Raimundo",
+    "text": "Volto amanhã cedo. Não invente de responder ao assobio.",
+    "key": "Seu Raimundo|Volto amanhã cedo. Não invente de responder ao assobio.",
+    "scene": "fala direta"
+  },
+  {
+    "name": "Raimundo",
+    "text": "Ei! Pro trapiche! Corre!",
+    "key": "Raimundo|Ei! Pro trapiche! Corre!",
+    "scene": "fala direta"
+  },
+  {
+    "name": "Raimundo",
+    "text": "Não olha pra trás, rapaz!",
+    "key": "Raimundo|Não olha pra trás, rapaz!",
+    "scene": "fala direta"
+  },
+  {
+    "name": "Protagonista",
+    "text": "O segundo assobio veio de trás...",
+    "key": "Protagonista|O segundo assobio veio de trás...",
+    "scene": "fala direta"
+  },
+  {
+    "name": "Protagonista",
+    "text": "O assobio vem dela.",
+    "key": "Protagonista|O assobio vem dela.",
+    "scene": "fala direta"
+  },
+  {
+    "name": "Protagonista",
+    "text": "Caramba... já escureceu. Tá tudo quieto.",
+    "key": "Protagonista|Caramba... já escureceu. Tá tudo quieto.",
+    "scene": "descanso"
+  },
+  {
+    "name": "Protagonista",
+    "text": "Já amanheceu. Preciso voltar lá fora.",
+    "key": "Protagonista|Já amanheceu. Preciso voltar lá fora.",
+    "scene": "descanso"
+  },
+  {
+    "name": "O assobio",
+    "text": "A voz parece esperar uma resposta. O que você faz?",
+    "key": "O assobio|A voz parece esperar uma resposta. O que você faz?",
+    "scene": "segunda noite"
+  }
+]
