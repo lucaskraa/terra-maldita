@@ -1,9 +1,9 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createWorld} from './world.js?v=072';
-import {matinta} from './characters.js?v=072';
-import {Sound} from './audio.js?v=072';
-import {createIntro} from './intro.js?v=072';
-import {Voices} from './voices.js?v=072';
+import {createWorld} from './world.js?v=080';
+import {matinta} from './characters.js?v=080';
+import {Sound} from './audio.js?v=080';
+import {createIntro} from './intro.js?v=080';
+import {Voices} from './voices.js?v=080';
 const $=id=>document.getElementById(id),renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('stage').appendChild(renderer.domElement);
 const camera=new T.PerspectiveCamera(68,1,.07,260);camera.rotation.order='YXZ';const w=createWorld(),sound=new Sound(),voices=new Voices(),clock=new T.Clock();
@@ -136,4 +136,4 @@ function loop(){requestAnimationFrame(loop);const raw=clock.getDelta(),dt=Math.m
  w.animate(t,camera.position);if(mode==='travel'){travel(dt);ui();}else if(mode==='play')play(dt);else if(mode==='menu'){camera.position.set(-18,3,28);camera.lookAt(2,1.3,-5);}
  renderer.render(w.scene,camera);
 }
-$('start').disabled=false;$('start').textContent='Iniciar investigação';$('start').onclick=start;$('lab').disabled=false;$('lab').onclick=enterLab;$('resume').hidden=!readSave();$('resume').onclick=restore;if($('voiceTest'))$('voiceTest').onclick=async()=>{initAudio();voices.setEnabled(true);$('loaderror').textContent='Verificando pacote de dublagem neural…';if(!voices.available)await voices.refresh();if(!voices.available){$('loaderror').textContent='Dublagem neural ainda não publicada. Voz genérica desativada; legendas disponíveis.';return;}$('loaderror').textContent='Ouvindo o elenco de personagens.';await voices.test();};voices.ready.then(ok=>{if($('loaderror'))$('loaderror').textContent=ok?'Dublagem neural disponível.':'Dublagem neural pendente; legendas disponíveis.';});loop();
+$('start').disabled=false;$('start').textContent='Iniciar investigação';$('start').onclick=start;$('lab').disabled=false;$('lab').onclick=enterLab;$('resume').hidden=!readSave();$('resume').onclick=restore;if($('voiceTest'))$('voiceTest').onclick=async()=>{initAudio();voices.setEnabled(true);$('loaderror').textContent='Verificando pacote de dublagem neural…';await voices.refresh();if(!voices.available){$('loaderror').textContent='Dublagem neural ainda não publicada. Voz genérica desativada; legendas disponíveis.';return;}$('loaderror').textContent=voices.pack==='cinematic'?'Ouvindo elenco cinematográfico Qwen.':'Ouvindo pacote anterior; nova dublagem ainda não publicada.';await voices.test();};voices.ready.then(ok=>{if($('loaderror'))$('loaderror').textContent=ok?(voices.pack==='cinematic'?'Elenco cinematográfico disponível.':'Dublagem anterior disponível; elenco cinematográfico pendente.'):'Dublagem pendente; legendas disponíveis.';});loop();
