@@ -99,6 +99,15 @@ function atlas(o){
  for(const [i,col] of [[11,0x877044],[15,0x353c40]])tile(i,()=>{const g=x.createLinearGradient(0,0,64,0);g.addColorStop(0,rgb(col,.55));g.addColorStop(.5,rgb(col,1.3));g.addColorStop(1,rgb(col,.65));x.fillStyle=g;x.fillRect(0,0,64,64);for(let j=0;j<24;j++){line([0,j*2.8],[32,j*2.8+6],rgb(col,.71),.8);line([32,j*2.8+6],[64,j*2.8],rgb(col,.85),.7);}line([32,0],[32,64],rgb(col,1.6),1);});
  tile(8,()=>{const g=x.createLinearGradient(0,0,64,0);g.addColorStop(0,'#4e2928');g.addColorStop(.4,'#99483b');g.addColorStop(.7,'#703332');g.addColorStop(1,'#402626');x.fillStyle=g;x.fillRect(0,0,64,64);for(let j=0;j<26;j++){let px=rand()*64,py=rand()*64;line([px,py],[px+1,py+7],'#d08c6860',.6);}for(let j=0;j<7;j++)line([j*10,0],[j*10+3,64],'#3a26265e',1.5);});
  }
+ // Dedicated face painting for the hybrid, mapped only onto the front of the skull.
+ if(o.name==='Matinta híbrida'){
+ tile(0,()=>{const g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,'#88716c');g.addColorStop(.37,'#bda38e');g.addColorStop(.72,'#a58b78');g.addColorStop(1,'#71534c');x.fillStyle=g;x.fillRect(0,0,64,64);
+ const shade=(px,py,rx,ry,color)=>{x.save();x.translate(px,py);x.scale(rx,ry);const r=x.createRadialGradient(0,0,0,0,0,1);r.addColorStop(0,color);r.addColorStop(1,color.slice(0,7)+'00');x.fillStyle=r;x.fillRect(-1,-1,2,2);x.restore();};
+ for(const side of [-1,1]){const px=32+side*15;shade(px,37,10,9,'#4c303b99');shade(px+side*6,49,9,12,'#533a3caa');shade(px+side*4,42,6,3,'#dac1a88a');for(let j=0;j<4;j++){const y=15+j*3;line([px-7,y],[px+6,y+.8],'#553e4369',.7);line([px-7,y+1],[px+6,y+1.7],'#ddc3aa65',.5);}for(let j=0;j<3;j++)line([px+side*j*1.7,42],[px+side*(4+j),52+j*2],'#66434a78',.65);}
+ shade(32,26,8,13,'#d1b59d77');shade(32,58,12,7,'#51363866');for(let j=0;j<210;j++){x.fillStyle=j%3?'#684b4b35':'#ecd3b43b';x.fillRect(rand()*64,rand()*64,.6+rand()*1.7,.7+rand()*2.2);}
+ });
+ for(const [i,col] of [[9,0x665c3f],[11,0x877044],[15,0x353c40]])tile(i,()=>{for(let j=0;j<3;j++){const yy=13+j*17;x.fillStyle=rgb(col,.37)+'47';x.beginPath();x.moveTo(0,yy);x.lineTo(32,yy+9);x.lineTo(64,yy-1);x.lineTo(64,yy+3);x.lineTo(32,yy+14);x.lineTo(0,yy+5);x.closePath();x.fill();}for(let j=0;j<40;j++){const yy=rand()*64,xx=rand()*64;line([xx,yy],[xx+(xx<32?5:-5),yy+3],rgb(col,1.4)+'66',.45);} });
+ }
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestMipmapNearestFilter;
  const m=new T.MeshStandardMaterial({map:tex,roughness:1,flatShading:false,side:T.DoubleSide});cache.set(key,m);return m;
 }
@@ -262,7 +271,7 @@ function monsterModel(p){
  const rows=[[-.105,.060,.075,.022],[-.071,.087,.104,.012],[-.024,.113,.118,-.004],[.024,.129,.110,-.012],[.073,.126,.110,-.018],[.125,.109,.105,-.022],[.185,.067,.070,-.032]];
  const n=20,pts=rows.map(([y,rx,rz,cz],r)=>Array.from({length:n},(_,i)=>{const a=i*TAU/n,ang=Math.atan2(Math.sin(a),Math.cos(a)),center=Math.exp(-ang*ang/.085);let x=Math.sin(a)*rx,z=Math.cos(a)*rz+cz;
  if(r===1||r===2)z+=center*(r===1?.064:.103);if(r===3)z+=center*.046;if(r===2||r===3)z-=.021*Math.exp(-Math.pow((Math.abs(ang)-.62)/.24,2));if(r===4)z+=.025*Math.exp(-Math.pow((Math.abs(ang)-.65)/.37,2));return [x,y,z];}));
- for(let r=0;r<pts.length-1;r++)for(let i=0;i<n;i++){const j=(i+1)%n,front=i===0||i===n-1;const socket=r===2&&(i===2||i===3||i===n-3||i===n-4);b.quad(pts[r][i],pts[r][j],pts[r+1][j],pts[r+1][i],socket?6:front&&r<3?14:5,[[i/n,r/6],[(i+1)/n,r/6],[(i+1)/n,(r+1)/6],[i/n,(r+1)/6]]);}
+ for(let r=0;r<pts.length-1;r++)for(let i=0;i<n;i++){const j=(i+1)%n,front=i===0||i===n-1;const socket=r===2&&(i===2||i===3||i===n-3||i===n-4);const q=[pts[r][i],pts[r][j],pts[r+1][j],pts[r+1][i]],face=q.every(p=>p[2]>.035)&&!socket&&!(front&&r<3);b.quad(...q,socket?6:front&&r<3?14:face?0:5,face?q.map(p=>[.5+p[0]/.29,(p[1]+.105)/.29]):[[i/n,r/6],[(i+1)/n,r/6],[(i+1)/n,(r+1)/6],[i/n,(r+1)/6]]);}
  // Small matte eyes contained within shadowed orbits; no painted duplicate eyes.
  for(const side of [-1,1]){const x=side*.069,y=side===1?.017:.026,z=.130;b.quad([x-.029,y+.015,z],[x+.028,y+.014,z],[x+.018,y-.014,z+.012],[x-.018,y-.014,z+.012],6);b.quad([x-.008,y+.005,z+.016],[x+.008,y+.005,z+.016],[x+.009,y-.008,z+.016],[x-.009,y-.008,z+.016],13);}
  for(const side of [-1,1]){const x=side*.068; b.wedge([x-.033,.045,.104],[x+.031,.039,.111],[x+side*.009,.020,.137],[x-.031,.045,.086],[x+.031,.039,.091],[x+side*.009,.020,.107],5);b.quad([side*.070,-.035,.102],[side*.100,-.025,.081],[side*.094,-.062,.076],[side*.059,-.072,.104],5);}b.quad([-.065,-.086,.108],[.065,-.086,.108],[.040,-.11,.045],[-.040,-.11,.045],6);
