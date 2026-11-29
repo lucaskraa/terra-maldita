@@ -139,3 +139,10 @@ Próximos marcos: testes em navegador, refinamento artístico dos modelos e inte
 - Geometria ativa: moradores aproximadamente 1078–1279 triângulos, humana 1245, híbrida 2031, ave 544 (sem acessórios externos). Testes de vértices, normais, UVs e poses em ambiente JS simulado passaram. Menu e resolução adaptativa preservados.
 - Confirmado manifesto completo cinematográfico de 23 falas. Player não usa Kokoro nem SpeechSynthesis como fallback. Web Audio com mix separado, pré-carregamento limitado, cache dos áudios e sincronização das falas. Os MP3 existentes não foram substituídos; naturalidade e pronúncia ainda requerem avaliação auditiva.
 - Aparência e desempenho em WebGL real ainda não verificados nesta revisão.
+
+
+## Versão 0.12.0 — Matinta encapuzada
+- Novo capuz aberto, plumagem verde-oliva com textura direcional, asas articuladas, garras e roupas em dobras pintadas. Moradores receberam mangas, cabelos e mãos remodelados.
+- Transformação de 5,6 segundos com penas emergentes, contorções, crescimento, troca de malha e expansão das asas. Registro da evidência só após a sequência. Estúdio reproduz animação e efeitos sonoros. Não é morph contínuo.
+- Trilha de transformação com gritos da amostra externa quando disponível, alternativa procedural, ruídos de esforço e estalos. Dublagem existente e menu preservados.
+- Verificações de sintaxe e geometria em ambiente simulado; aparência, áudio real e FPS ainda não validados em navegador WebGL. Modelos procedurais, não arquivos de captura 3D.
