@@ -2,7 +2,7 @@
 
 > Nem toda história merece ser gravada.
 
-**EP. 01 — O Último Assobio** · v0.1 — protótipo, validação em navegador pendente.
+**EP. 01 — O Último Assobio** · v0.2 — protótipo, validação em navegador pendente.
 
 Um criador de vídeos investiga a Matinta Pereira em uma comunidade ribeirinha fictícia do Pará, em 2014. A narrativa e a criatura são interpretações ficcionais do folclore.
 
@@ -18,12 +18,14 @@ Para execução local, use `python -m http.server 8000` na pasta do projeto e ab
 
 ## Conteúdo
 
+- Prólogo 3D no notebook: mensagem do inscrito, decisão de viajar e transição para o barco.
 - Viagem de barco renderizada em tempo real com câmera POV e diálogos legendados.
 - Vila 3D, sete construções, seis moradores, portas interativas e vegetação instanciada.
 - Investigação, duas noites, três evidências, escolha da promessa, perseguição e três finais.
+- Filmadora em POV permanente durante toda a investigação, com HUD found footage, REC/standby e sustos 3D sincronizados ao áudio.
 - Câmera com zoom, bateria, visão noturna e registro de evidências.
 - Estúdio 3D da Matinta: forma humana, híbrida e ave, transformação animada e assobio.
-- Texturas, personagens e sons procedurais; salvamento local por etapa.
+- Texturas, personagens e sons procedurais; salvamento local por etapa (v0.2 usa novo slot; progresso antigo não é migrado).
 
 ## Controles
 
@@ -34,7 +36,7 @@ Para execução local, use `python -m http.server 8000` na pasta do projeto e ab
 | Shift | Correr |
 | Ctrl | Agachar |
 | E | Interagir |
-| C | Levantar/abaixar câmera |
+| C | Redefinir lente e visão noturna |
 | R | Iniciar/parar gravação de evidências |
 | V | Visão noturna |
 | Scroll | Zoom |
@@ -48,6 +50,7 @@ Controles básicos de toque estão presentes, mas o foco inicial é teclado e mo
 ## Arquivos
 
 - `index.html`: interface, menu e HUD.
+- `src/intro.js`: quarto, notebook e mensagem do inscrito.
 - `src/game.js`: controles, história, evidências, salvamento e estúdio.
 - `src/world.js`: vila, barco, texturas, iluminação e colisões.
 - `src/characters.js`: modelos articulados e animações da Matinta e NPCs.
