@@ -71,7 +71,7 @@ export function createWorld(){
  const bankMat=m(0x726650,texture('soil'));box(g,bankMat,-24.2,-.14,-21,1.6,.32,188);
 
  // Margem de terra irregular, com faixa de lama que desaparece sob a água.
- const shoreV=[],shoreUV=[];for(let i=0;i<182;i++){const z=-113+i*1.1,z2=z+1.1,edge=q=>-27.5+Math.sin(q*.17)*1.1+Math.sin(q*.49)*.45;const x=edge(z),xx=edge(z2);const vs=[[-26.6,.008,z],[x-1.25,-.35,z],[-26.6,.008,z2],[-26.6,.008,z2],[x-1.25,-.35,z],[xx-1.25,-.35,z2]];for(const p of vs){shoreV.push(...p);shoreUV.push(p[0]*.25,p[2]*.25);}}
+ const shoreV=[],shoreUV=[];for(let i=0;i<182;i++){const z=-113+i*1.1,z2=z+1.1,edge=q=>-27.5+Math.sin(q*.17)*1.1+Math.sin(q*.49)*.45;const x=edge(z),xx=edge(z2);const vs=[[-25.9,.022,z],[x-1.25,-.35,z],[-25.9,.022,z2],[-25.9,.022,z2],[x-1.25,-.35,z],[xx-1.25,-.35,z2]];for(const p of vs){shoreV.push(...p);shoreUV.push(p[0]*.25,p[2]*.25);}}
  const bankGeo=new T.BufferGeometry();bankGeo.setAttribute('position',new T.Float32BufferAttribute(shoreV,3));bankGeo.setAttribute('uv',new T.Float32BufferAttribute(shoreUV,2));bankGeo.computeVertexNormals();const bankSurface=m(0x857657,soil.map);bankSurface.side=T.DoubleSide;scene.add(new T.Mesh(bankGeo,bankSurface));
  const ripples=new T.Group();scene.add(ripples);const rippleMat=new T.MeshBasicMaterial({color:0xb8b8a0,transparent:true,opacity:.16});
  for(let i=0;i<42;i++)box(ripples,rippleMat,-25-rand()*53,-.319,-100+rand()*185,1+rand()*4,.007,.022);
@@ -160,14 +160,29 @@ export function createWorld(){
  const trunks=new T.InstancedMesh(trunkGeo,trunkMat,300),branches=new T.InstancedMesh(branchGeo,trunkMat,600),crowns=new T.InstancedMesh(crownGeo,crownMat,2700);
  const dummy=new T.Object3D(),color=new T.Color();let k=0,bi=0;
  for(let i=0;i<300;i++){
- let x,z;if(i<100){x=22+rand()*20;z=-100+rand()*156;}else if(i<205){x=-23+rand()*5;z=-102+rand()*155;}else if(i<260){x=-20+rand()*60;z=i<232?-56+rand()*8:33+rand()*12;}else{x=-103-rand()*21;z=-110+rand()*200;}
- const h=3.2+rand()*8.6,thick=.8+rand()*1.1,tilt=(rand()-.5)*.15;
+ let x,z;if(i<100){x=22+rand()*20;z=-100+rand()*156;}else if(i<205){z=-102+rand()*155;x=-23+rand()*5;if(z>8&&z<30)x=-16+rand()*3;else if(z>-35&&z<5)x=-21+rand()*5;}else if(i<260){x=-20+rand()*60;z=i<232?-56+rand()*8:33+rand()*12;}else{x=-103-rand()*21;z=-110+rand()*200;}
+ const h=3.5+rand()*9.2,thick=.65+rand()*1.45,tilt=(rand()-.5)*.22;
  dummy.position.set(x,h/2,z);dummy.scale.set(thick,h,thick);dummy.rotation.set(tilt,rand()*6.28,tilt*.6);dummy.updateMatrix();trunks.setMatrixAt(i,dummy.matrix);
  for(let j=0;j<2;j++){const ang=rand()*6.28,base=new T.Vector3(x,h*(.62+j*.12),z),end=base.clone().add(new T.Vector3(Math.cos(ang)*1.5,1.25,Math.sin(ang)*1.5)),dv=end.clone().sub(base);dummy.position.copy(base.add(end).multiplyScalar(.5));dummy.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dv.clone().normalize());dummy.scale.set(thick,dv.length(),thick);dummy.updateMatrix();branches.setMatrixAt(bi++,dummy.matrix);}
- const radius=2.2+rand()*2.3;
- for(let j=0;j<9;j++){const az=j*2.399+rand()*.3;const r=j===0?0:radius*.3+rand()*radius*.35;dummy.position.set(x+Math.cos(az)*r,h-.4+rand()*1.5,z+Math.sin(az)*r);dummy.scale.set(radius*(.9+rand()*.4),radius*(.65+rand()*.25),1);dummy.rotation.set((rand()-.5)*1.6,az,rand()*.55-.275);dummy.updateMatrix();crowns.setMatrixAt(k,dummy.matrix);color.setHSL(.24+rand()*.045,.17+rand()*.22,.54+rand()*.26);crowns.setColorAt(k++,color);}
+ const radius=1.7+rand()*3.1;
+ for(let j=0;j<9;j++){const az=j*2.399+rand()*.3;const r=j===0?0:radius*.3+rand()*radius*.35;dummy.position.set(x+Math.cos(az)*r,h-.4+rand()*1.5,z+Math.sin(az)*r);dummy.scale.set(radius*(.9+rand()*.4),radius*(.65+rand()*.25),1);dummy.rotation.set((rand()-.5)*1.6,az,rand()*.55-.275);dummy.updateMatrix();crowns.setMatrixAt(k,dummy.matrix);color.setHSL(.18+rand()*.10,.21+rand()*.29,.47+rand()*.31);crowns.setColorAt(k++,color);}
  }
  scene.add(trunks,branches,crowns);
+ // Buttress roots, exposed riverbank and low palms: silhouettes visible from the boat.
+ const rootGeo=new T.CylinderGeometry(.018,.19,1,5),rootBatch=new T.InstancedMesh(rootGeo,trunkMat,108);
+ for(let i=0;i<36;i++){const z=-93+i*3.75,x=-24.8+Math.sin(z*.14)*.6;for(let j=0;j<3;j++){const a=j*2.094+i*.7,start=new T.Vector3(x,.68,z),end=new T.Vector3(x+Math.cos(a)*.95,.035,z+Math.sin(a)*1.12),dv=end.clone().sub(start);dummy.position.copy(start.add(end).multiplyScalar(.5));dummy.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dv.clone().normalize());dummy.scale.set(1,dv.length(),1);dummy.updateMatrix();rootBatch.setMatrixAt(i*3+j,dummy.matrix);}}
+ scene.add(rootBatch);
+ const shoreStone=new T.InstancedMesh(leafGeo,m(0x766f59,soil.map),84);for(let i=0;i<84;i++){const z=-103+i*1.87;dummy.position.set(-27.0+Math.sin(z*.17)*.8+rand()*.8,-.12,z);dummy.scale.set(.22+rand()*.7,.18+rand()*.31,.35+rand()*.66);dummy.rotation.set(rand()*.2,rand()*6.28,rand()*.4);dummy.updateMatrix();shoreStone.setMatrixAt(i,dummy.matrix);}scene.add(shoreStone);
+ // A visible inhabited waterfront. Structures are outside the navigable bank.
+ for(const [x,z,w,d,col] of [[-25.0,-45,3.0,4.2,0x998a70],[-25.0,-16,2.9,3.8,0x8a9990],[-24.5,10,3.2,4.0,0xb5a080]]){
+ const hut=new T.Group();hut.position.set(x,0,z);g.add(hut);const hm=m(col,wood.map);
+ for(const sx of [-1,1])for(const sz of [-1,1])box(hut,darkWood,sx*w*.42,.22,sz*d*.40,.13,.95,.13);
+ box(hut,wood,0,.76,0,w,.12,d);box(hut,hm,0,1.65,0,w,1.75,d);box(hut,black,-w/2-.03,1.68,0,.04,.73,.84);
+ for(const side of [-1,1]){const r=box(hut,roof,side*w*.28,2.72,0,w*.63,.10,d+.55);r.rotation.z=-side*.30;}
+ for(let k=0;k<6;k++)box(hut,darkWood,-w/2-.06,.98+k*.23,0,.03,.025,d);
+ for(let k=0;k<7;k++)box(hut,wood,-w/2-.25-k*.34,.70,0,.32,.08,1.2);
+ }
+ 
  const bushes=new T.InstancedMesh(crownGeo,crownMat,420);for(let i=0;i<420;i++){let x=(rand()>.5?1:-1)*(16+rand()*7),z=-50+rand()*82;dummy.position.set(x,.35+rand()*.7,z);dummy.scale.set(.8+rand()*1.2,.7+rand()*.8,1);dummy.rotation.set(rand()*.8,rand()*6.28,rand()*.5);dummy.updateMatrix();bushes.setMatrixAt(i,dummy.matrix);}scene.add(bushes);
  // Gramíneas e samambaias recortadas, com variação de altura nas margens das trilhas.
  const gc=document.createElement('canvas');gc.width=gc.height=128;const gx=gc.getContext('2d');for(let i=0;i<30;i++){const x=64+(rand()-.5)*48,tip=64+(rand()-.5)*117,y=8+rand()*75;gx.fillStyle=['#64734a','#88905d','#405737'][i%3];gx.beginPath();gx.moveTo(x-2,128);gx.quadraticCurveTo(x,y+30,tip,y);gx.quadraticCurveTo(x+5,y+40,x+2,128);gx.fill();}const gt=new T.CanvasTexture(gc);gt.colorSpace=T.SRGBColorSpace;const gm=new T.MeshStandardMaterial({map:gt,alphaTest:.4,side:T.DoubleSide,roughness:1});
@@ -212,7 +227,7 @@ export function createWorld(){
 
  const entity=matinta();scene.add(entity.root);entity.root.visible=false;
  let isNight=false;
- function lighting(n){isNight=n;scene.background.set(n?0x121e25:0x91a8a8);scene.fog.color.copy(scene.background);scene.fog.density=n?.035:.015;hemi.intensity=n?.48:1.55;hemi.color.set(n?0x849db4:0xdde7c9);sun.intensity=n?.25:2.4;sun.color.set(n?0x8296bd:0xffe3ba);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?5.5:0;l.visible=false;});npcs.forEach(p=>p.root.visible=!n);}
+ function lighting(n){isNight=n;scene.background.set(n?0x121e25:0x91a8a8);scene.fog.color.copy(scene.background);scene.fog.density=n?.035:.015;hemi.intensity=n?.48:1.25;hemi.color.set(n?0x849db4:0xdde7c9);sun.intensity=n?.25:2.05;sun.color.set(n?0x8296bd:0xffe3ba);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?5.5:0;l.visible=false;});npcs.forEach(p=>p.root.visible=!n);}
  function blocked(x,z,r=.29){if(x< -24||x>25||z< -46||z>34)return true;return colliders.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)||doors.some(d=>!d.open&&Math.abs(x-d.x)<.58+r&&Math.abs(z-d.z)<.16+r);}
  function syncWater(){waterUniforms.uBoat.value.set(boat.position.x,boat.position.z);waterUniforms.uHeading.value=boat.rotation.y;}
  let lastTime=0;
