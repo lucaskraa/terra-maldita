@@ -2,7 +2,7 @@
 
 > Nem toda história merece ser gravada.
 
-**EP. 01 — O Último Assobio** · v0.4 — protótipo, validação em navegador pendente.
+**EP. 01 — O Último Assobio** · v0.5 — protótipo, validação em navegador pendente.
 
 Um criador de vídeos investiga a Matinta Pereira em uma comunidade ribeirinha fictícia do Pará, em 2014. A narrativa e a criatura são interpretações ficcionais do folclore.
 
@@ -84,3 +84,13 @@ Próximos marcos: testes em navegador, refinamento artístico dos modelos e inte
 - Correções preventivas de mouse ao capturar cursor, alinhamento automático nas conversas, tremor sem rotação acumulada nos sustos e pausas variadas no ambiente sonoro.
 - A imagem externa da Matinta da v0.3 foi substituída por arte procedural própria nesta versão. As amostras de áudio externas continuam com fallback.
 - Verificar identificador TM / 0.4.0 e recarregar com Ctrl+F5. Teste visual, disponibilidade de vozes e desempenho no navegador ainda pendentes.
+
+
+## Versão 0.5
+- Capa original em SVG (`assets/cover.svg`), integrada ao menu; olho de ave sobrenatural, penas e mata. Inspirada no enquadramento de capas de terror, sem usar a arte, marcas ou logotipos da referência.
+- Rio com shader de ondas e reflexo aproximado do céu (sem renderização de uma câmera de reflexão adicional), céu graduado, margens estendidas, casca de árvore e terra com texturas distintas.
+- Sequência de barco de 40 segundos com enquadramentos interpolados por quaternion, barqueiro sentado, diálogo e aproximação do trapiche.
+- Modelos PS1 com malhas de membros remodeladas, texturas faciais e gestos; Matinta com rosto texturizado e silhueta refinada.
+- Vozes: preferência por vozes mais naturais quando fornecidas pelo navegador, fallback pt-BR e teste de voz no menu. Não há dublagem humana gravada. A disponibilidade e a qualidade da síntese variam entre sistemas.
+- Motor contínuo, variação de ruído da água, luzes noturnas limitadas às três mais próximas, sombras falsas e resolução interna adaptativa.
+- Build TM / 0.5.0. Os módulos passaram na checagem de sintaxe e imports; o funcionamento do shader, a reprodução de áudio, os FPS e a aparência real ainda precisam ser validados em navegador WebGL conectado à internet. Não há garantia de FPS em todos os dispositivos.
