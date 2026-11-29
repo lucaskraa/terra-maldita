@@ -1,9 +1,9 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createWorld} from './world.js?v=060';
-import {matinta} from './characters.js?v=060';
-import {Sound} from './audio.js?v=060';
-import {createIntro} from './intro.js?v=060';
-import {Voices} from './voices.js?v=060';
+import {createWorld} from './world.js?v=071';
+import {matinta} from './characters.js?v=071';
+import {Sound} from './audio.js?v=071';
+import {createIntro} from './intro.js?v=071';
+import {Voices} from './voices.js?v=071';
 const $=id=>document.getElementById(id),renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('stage').appendChild(renderer.domElement);
 const camera=new T.PerspectiveCamera(68,1,.07,260);camera.rotation.order='YXZ';const w=createWorld(),sound=new Sound(),voices=new Voices(),clock=new T.Clock();
@@ -30,7 +30,7 @@ const title='<div class="kicker">TERRA MALDITA / EP. 01</div>';
 function actionButton(id,fn){$(id).onclick=fn;}
 function ui(){ $('hud').classList.toggle('active',mode==='play'||mode==='travel'||mode==='intro');$('touch').classList.toggle('active',mode==='play'&&!paused&&!dialog);$('camera').classList.toggle('on',mode==='play'||mode==='travel');$('noise').classList.toggle('on',mode==='play'||mode==='travel');$('rec').textContent=record||mode==='travel'?'● REC':'● STBY';$('rec').style.color=record||mode==='travel'?'#ea6b59':'#dce6d0';const s=Math.floor(recordTime);$('timecode').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('battery').textContent=(nv?'NIGHT VISION · ':'')+'BAT '+Math.ceil(battery)+'% · '+zoom.toFixed(1)+'x';$('evidence').textContent='ARQUIVOS '+evidence.length+'/3';$('hud').classList.toggle('night',phase.startsWith('night')&&mode==='play');$('hud').classList.toggle('intro',mode==='intro');$('hud').classList.toggle('travel',mode==='travel');$('noise').classList.toggle('distorted',scareTime>0);$('stage').classList.toggle('scaring',scareTime>0);$('stage').classList.toggle('nightvision',nv&&mode==='play');}
 function reset(){phase='day1';interviews=new Set();evidence=[];secondTalk=false;promised=false;manifest=0;transTime=-1;hold=0;chaseTime=0;battery=100;raised=record=nv=flash=false;zoom=1;recordTime=0;w.doors.forEach(d=>d.open=false);scareTime=0;scareDone=new Set();scareModel.root.visible=false;scareLight.intensity=0;talkingNpc=null;}
-function start(){initAudio();sound.stopMotor();voices.stop();cinematicLine=-1;heldCue=-1;reset();camReady=false;gait=0;bobStrength=0;paused=false;dialog=false;torch.intensity=nvLight.intensity=0;renderer.toneMappingExposure=1.15;mode='intro';elapsed=0;travelMotor=0;hidePanel();w.lighting(false);sound.setNight(false);intro.update(0);setGoal('Curitiba / 23:18 / Uma mensagem nova');unlock();ui();}
+function start(){initAudio();sound.stopMotor();voices.stop();if(!voices.available)voices.refresh();cinematicLine=-1;heldCue=-1;reset();camReady=false;gait=0;bobStrength=0;paused=false;dialog=false;torch.intensity=nvLight.intensity=0;renderer.toneMappingExposure=1.15;mode='intro';elapsed=0;travelMotor=0;hidePanel();w.lighting(false);sound.setNight(false);intro.update(0);setGoal('Curitiba / 23:18 / Uma mensagem nova');unlock();ui();}
 function beginTravel(){voices.stop();cinematicLine=-1;heldCue=-1;mode='travel';elapsed=0;travelMotor=0;setGoal('Viagem / comunidade de São Jerônimo');ui();}
 let heldCue=-1,heldSince=0;
 function cinematic(lines){let i=-1;for(let j=0;j<lines.length;j++)if(elapsed>=lines[j][0])i=j;if(i<0)return '';if(i!==cinematicLine){if(cinematicLine>=0&&voices.speaking){if(heldCue!==i){heldCue=i;heldSince=t;}if(t-heldSince<7){elapsed=Math.min(elapsed,lines[i][0]-.001);i=cinematicLine;return lines[i][2]?lines[i][2]+': '+lines[i][1]:lines[i][1];}}heldCue=-1;cinematicLine=i;if(lines[i][2])voices.say(lines[i][2],lines[i][1]);}return lines[i][2]?lines[i][2]+': '+lines[i][1]:lines[i][1];}
@@ -136,4 +136,4 @@ function loop(){requestAnimationFrame(loop);const raw=clock.getDelta(),dt=Math.m
  w.animate(t,camera.position);if(mode==='travel'){travel(dt);ui();}else if(mode==='play')play(dt);else if(mode==='menu'){camera.position.set(-18,3,28);camera.lookAt(2,1.3,-5);}
  renderer.render(w.scene,camera);
 }
-$('start').disabled=false;$('start').textContent='Iniciar investigação';$('start').onclick=start;$('lab').disabled=false;$('lab').onclick=enterLab;$('resume').hidden=!readSave();$('resume').onclick=restore;if($('voiceTest'))$('voiceTest').onclick=()=>{initAudio();voices.setEnabled(true);voices.say('Protagonista','Teste de áudio. Aqui é o Rastro Noturno. Você está ouvindo minha voz?');$('loaderror').textContent=voices.available?'Teste de voz em português iniciado.':'Não encontrei uma voz portuguesa na lista; tentando a voz padrão do sistema.';};loop();
+$('start').disabled=false;$('start').textContent='Iniciar investigação';$('start').onclick=start;$('lab').disabled=false;$('lab').onclick=enterLab;$('resume').hidden=!readSave();$('resume').onclick=restore;if($('voiceTest'))$('voiceTest').onclick=async()=>{initAudio();voices.setEnabled(true);$('loaderror').textContent='Verificando pacote de dublagem neural…';if(!voices.available)await voices.refresh();if(!voices.available){$('loaderror').textContent='Dublagem neural ainda não publicada. Voz genérica desativada; legendas disponíveis.';return;}$('loaderror').textContent='Ouvindo o elenco de personagens.';await voices.test();};voices.ready.then(ok=>{if($('loaderror'))$('loaderror').textContent=ok?'Dublagem neural disponível.':'Dublagem neural pendente; legendas disponíveis.';});loop();
