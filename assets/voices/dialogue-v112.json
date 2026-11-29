@@ -1,0 +1,34 @@
+{
+  "Marcos|É só um pássaro, cara. Mas ontem o rádio desligou sozinho. Ninguém quer conversar sobre isso.": {
+    "text": "Ah, cara, deve ser algum bicho. Só que ontem meu rádio apagou do nada. Foi estranho. Melhor nem falar disso por aqui.",
+    "file": "v112-015.mp3"
+  },
+  "Dona Amélia|Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer.": {
+    "text": "Meu filho, não promete o que não pode dar. Já tá ficando tarde. É melhor tu ir.",
+    "file": "v112-017.mp3"
+  },
+  "Dona Amélia|Você me prometeu uma oferenda esta noite. Vai cumprir sua palavra?": {
+    "text": "Ontem tu me prometeu uma coisa. Lembra? Vim buscar.",
+    "file": "v112-020.mp3"
+  },
+  "Dona Amélia|Você esteve procurando algo que não entende. Ainda pode fazer uma oferenda.": {
+    "text": "Tu andou mexendo onde não devia, meu filho. Ainda dá tempo de acertar isso.",
+    "file": "v112-021.mp3"
+  },
+  "Seu Antônio|Vi uma ave no telhado. Quando olhei de novo, tinha uma mulher no chão. Não sei explicar.": {
+    "text": "Eu vi um pássaro em cima do telhado. Virei a cabeça um instante e tinha uma mulher ali embaixo. Até hoje não sei o que vi.",
+    "file": "v112-013.mp3"
+  },
+  "Dona Celina|Quando ela assobia, alguns prometem uma oferenda para a manhã seguinte. Se prometer, cumpra.": {
+    "text": "O pessoal daqui oferece fumo ou café quando ouve aquele assobio. Mas se tu prometer, tem que entregar de manhã.",
+    "file": "v112-014.mp3"
+  },
+  "Dona Lúcia|Pode ficar na hospedagem. À noite, mantenha a janela fechada. Se escutar um assobio, não responda por brincadeira.": {
+    "text": "Tem um quarto vago lá na hospedagem. Pode ficar. Só fecha bem a janela de noite, viu? Se ouvir assobio, deixa quieto.",
+    "file": "v112-012.mp3"
+  },
+  "O assobio|A voz parece esperar uma resposta. O que você faz?": {
+    "text": "Tem alguma coisa lá fora. Parece que tá esperando você responder.",
+    "file": "v112-022.mp3"
+  }
+}

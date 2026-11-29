@@ -1,0 +1,58 @@
+[
+  {
+    "actor": "Dona Lúcia",
+    "line": 12,
+    "wer": 0.09090909090909091,
+    "transcript": " Tem um quarto vago lá na hospedagem. Pode ficar. Só fecha bem a janela de noite, viu. Se ouvir  a subiu, deixa quieto.",
+    "duration_seconds": 11.36
+  },
+  {
+    "actor": "Dona Celina",
+    "line": 14,
+    "wer": 0.2,
+    "transcript": " O pessoal daqui oferece fumo ou café quando ouve que ele é subiu.  Mas se tu prometer, tem que entregar de manhã.",
+    "duration_seconds": 7.44
+  },
+  {
+    "actor": "Marcos",
+    "line": 15,
+    "wer": 0.0,
+    "transcript": " Ah, cara, deve ser algum bicho. Só que ontem meu rádio apagou do nada, foi estranho. Melhor nem falar disso por aqui.",
+    "duration_seconds": 9.84
+  },
+  {
+    "actor": "Dona Amélia",
+    "line": 17,
+    "wer": 0.17647058823529413,
+    "transcript": " Meu filho não promete o que não pode dar, já está ficando tarde, é melhor tuir.",
+    "duration_seconds": 6.24
+  },
+  {
+    "actor": "Dona Amélia",
+    "line": 20,
+    "wer": 0.0,
+    "transcript": " Ontem tu me prometeu uma coisa, lembra? Vim buscar!",
+    "duration_seconds": 5.12
+  },
+  {
+    "actor": "Dona Amélia",
+    "line": 21,
+    "wer": 0.0,
+    "transcript": " Tu andou mexendo onde não devia, meu filho. Ainda dá tempo de acertar isso.",
+    "duration_seconds": 5.76
+  },
+  {
+    "actor": "Seu Antônio",
+    "line": 13,
+    "wer": 0.0,
+    "transcript": " Eu vi um pássaro em cima do telhado. Virei a cabeça um instante e tinha uma mulher ali embaixo. Até hoje não sei o que vi.",
+    "duration_seconds": 9.12
+  },
+  {
+    "actor": "O assobio",
+    "line": 22,
+    "wer": 0.0,
+    "transcript": " Tem alguma coisa lá fora?  Parece que tá esperando você responder.",
+    "duration_seconds": 5.2
+  }
+]
