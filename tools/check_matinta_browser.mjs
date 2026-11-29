@@ -23,14 +23,14 @@ try{
  await page.locator('#stage.scare-preview').waitFor({state:'detached',timeout:10000});
  if(!await page.locator('#panel').isVisible())throw Error('inspection panel did not return');
  const geometry=await page.evaluate(async()=>{
- const {matinta}=await import('/src/characters.js?v=122');const m=matinta();m.setForm('hybrid');m.animate(0,'idle');const seams=[];m.root.traverse(o=>{if(o.name==='Matinta continuous joint')seams.push(o);});if(seams.length!==15)throw Error('unexpected continuous joint count '+seams.length);
+ const {matinta}=await import('/src/characters.js?v=123');const m=matinta();m.setForm('hybrid');m.animate(0,'idle');const seams=[];m.root.traverse(o=>{if(o.name==='Matinta continuous joint')seams.push(o);});if(seams.length!==15)throw Error('unexpected continuous joint count '+seams.length);
  const before=seams.map(o=>o.geometry.attributes.position.array.slice());let moved=0;
  for(let i=0;i<=120;i++){m.animate(i/60,'grab');for(const o of seams){for(const name of ['position','normal'])if(!o.geometry.attributes[name].array.every(Number.isFinite))throw Error('nonfinite joint');}}
  for(let j=0;j<seams.length;j++)if(seams[j].geometry.attributes.position.array.some((v,i)=>Math.abs(v-before[j][i])>.001))moved++;
  if(moved<9)throw Error('joint surfaces do not follow pose');return {seams:seams.length,moved};
  });
  const locomotion=await page.evaluate(async()=>{
- const {matinta,person}=await import('/src/characters.js?v=122');
+ const {matinta,person}=await import('/src/characters.js?v=123');
  const cast=['Dona Lúcia','Seu Antônio','Dona Celina','Marcos','Seu Raimundo','Dona Amélia'];let frames=0;
  function check(root){root.traverse(o=>{if(![...o.position.toArray(),...o.rotation.toArray().slice(0,3),...o.scale.toArray()].every(Number.isFinite))throw Error('invalid pose');});}
  for(const name of cast){const p=person({name,gender:name.startsWith('Dona')?'f':'m'});let range=0;for(let i=0;i<90;i++){p.animate(i/30,1,i/30*.8);check(p.root);range=Math.max(range,Math.abs(p.legs[0].ankle.rotation.x));frames++;}if(range<.15)throw Error('ankle inactive '+name);p.animate(4,0);if(p.legs.some(l=>Math.abs(l.ankle.rotation.x)>1e-7))throw Error('idle reset');}
