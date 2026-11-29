@@ -264,15 +264,20 @@ function birdModel(p){
 export function matinta(){
  const root=new T.Group(),human=person({name:'Matinta',skin:0xa58a74,cloth:0x645647,pants:0x52473c,hair:0x8f8a7d,old:true,gender:'f'});
  root.add(human.root);const monster=monsterModel(root),bird=birdModel(root);let form='human';
- function setForm(f){form=f;human.root.visible=f==='human'||f==='transform';monster.root.visible=f==='hybrid';bird.root.visible=f==='bird';human.root.scale.setScalar(1);monster.root.scale.setScalar(1);}
+ // Visible feather growth on the human silhouette before the form switch.
+ const growth=joint(human.torso,0,.38,-.13),growthM=atlas({...defaults,name:'Matinta feathers',feather:0x525b41});
+ const sprouts=[];
+ for(const side of [-1,1]){const arm=joint(growth,side*.18,.02,0);build(arm,growthM,b=>{for(let i=0;i<7;i++){let x=side*(.035+i*.048);b.plume([x,.05-i*.013,0],[x+side*(.11+i*.027),-.24-i*.032,-.06],.044,9,.025);}});sprouts.push({arm,side});}
+ growth.visible=false;
+ function setForm(f){form=f;growth.visible=false;human.root.visible=f==='human'||f==='transform';monster.root.visible=f==='hybrid';bird.root.visible=f==='bird';human.root.scale.setScalar(1);monster.root.scale.setScalar(1);}
  function animate(t,mode='idle',progress=0){
  if(form==='human'){human.animate(t,mode==='walk'?.6:0);const q=Math.floor(t*12)/12;human.head.rotation.z=-.028+Math.sin(q*.6)*.014;human.head.rotation.y=.02+Math.sin(q*.85)*.035;return;}
  if(form==='bird'){bird.animate(t,mode);return;}
  if(form==='hybrid'){monster.animate(t,mode);return;}
  const p=clamp(progress,0,1),q=Math.floor(t*18)/18;
  const split=.49;
- human.root.visible=p<split;monster.root.visible=p>=split;
- if(p<split){const k=p/split,convulse=Math.sin(k*Math.PI),snap=Math.sin(q*25)*convulse;human.animate(t);human.hips.position.y=.94-.22*Math.sin(k*Math.PI*.85);human.torso.rotation.x=.16+.75*Math.sin(k*Math.PI*1.2);human.torso.rotation.z=snap*.17;human.head.rotation.z=-.12+snap*.30;human.head.rotation.x=-.18-k*.63;human.root.scale.set(1+k*.06,1+k*.12,1);human.speak(t);human.head.rotation.x=-.18-k*.63;human.head.rotation.z=-.12+snap*.30;for(const {a,elbow,hand,s} of human.arms){a.rotation.z=s*(.08+k*.84);a.rotation.x=-.35-convulse*.9;elbow.rotation.x=-.3-convulse*.96;hand.rotation.x=snap*.35;a.scale.y=1+k*.19;hand.scale.y=1+k*.30;}for(const {l,knee} of human.legs){l.rotation.x=-.3*convulse;knee.rotation.x=.60*convulse;}}
+ human.root.visible=p<split;monster.root.visible=p>=split;growth.visible=p>.12&&p<split;
+ if(p<split){const k=p/split,convulse=Math.sin(k*Math.PI),snap=Math.sin(q*25)*convulse;human.animate(t);const emergence=clamp((p-.12)/.30,0,1);for(const {arm,side} of sprouts){arm.scale.set(.15+.85*emergence,.12+.88*emergence,.35+.65*emergence);arm.rotation.set(.16+snap*.09,side*(-.75+emergence*.38),side*(-.65+emergence*.9));}human.hips.position.y=.94-.22*Math.sin(k*Math.PI*.85);human.torso.rotation.x=.16+.75*Math.sin(k*Math.PI*1.2);human.torso.rotation.z=snap*.17;human.head.rotation.z=-.12+snap*.30;human.head.rotation.x=-.18-k*.63;human.root.scale.set(1+k*.06,1+k*.12,1);human.speak(t);human.head.rotation.x=-.18-k*.63;human.head.rotation.z=-.12+snap*.30;for(const {a,elbow,hand,s} of human.arms){a.rotation.z=s*(.08+k*.84);a.rotation.x=-.35-convulse*.9;elbow.rotation.x=-.3-convulse*.96;hand.rotation.x=snap*.35;a.scale.y=1+k*.19;hand.scale.y=1+k*.30;}for(const {l,knee} of human.legs){l.rotation.x=-.3*convulse;knee.rotation.x=.60*convulse;}}
  else{const k=(p-split)/(1-split),grow=1-Math.pow(1-k,3);monster.root.scale.set(.89+.11*grow,.88+.12*grow,.89+.11*grow);monster.animate(t,'transform',k);}
  }
  setForm('human');return {root,setForm,animate};
