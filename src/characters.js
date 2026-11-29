@@ -241,19 +241,19 @@ export function person(opts={}){
  }
  // Eyelids are individual small meshes, separate from the painted face.
  const lids=[];if(o.name!=='Matinta'){for(const side of [-1,1]){const xx=side*.058*(o.faceWidth||1),lid=build(head,m,b=>b.quad([xx-.023,.031,.116],[xx+.023,.031,.116],[xx+.022,.007,.120],[xx-.022,.007,.120],5));lid.visible=false;lids.push(lid);}}
- let speakingPose=false,gestureEnergy=0,emotion=0;
+ let speakingPose=false,gestureEnergy=0,emotion=0,lastPoseTime=0;let poseDt=1/60;
  const seedOffset=[...(o.name||'Morador')].reduce((a,c)=>a+c.charCodeAt(0),0)*.017;
  const cadence=elder?5.8:young?8.0:heavy?6.4:7.1;
- function animate(t,walk=0,distance=null){walk=clamp(walk,0,1);const q=t,cycle=distance===null?q*cadence/TAU:distance/.72,step=cycle*TAU,old=elder?1:0,breathe=Math.sin(q*(elder?1.7:2.05)),stride=Math.sin(step),lift=Math.abs(stride);
+ function animate(t,walk=0,distance=null){poseDt=Math.max(1/120,Math.min(.10,t-lastPoseTime));lastPoseTime=t;walk=clamp(walk,0,1);const q=t,cycle=distance===null?q*cadence/TAU:distance/.72,step=cycle*TAU,old=elder?1:0,breathe=Math.sin(q*(elder?1.7:2.05)),stride=Math.sin(step),lift=Math.abs(stride);
  hips.position.y=.94+(-.062+.018*lift)*walk+breathe*.004;hips.rotation.y=.045*stride*walk;hips.rotation.z=.032*Math.cos(step)*walk;torso.rotation.x=.035+old*.095+.10*walk+breathe*.009;torso.rotation.y=-.035*stride*walk;torso.rotation.z=-.021*Math.cos(step)*walk+Math.sin(q*.72)*.008;head.rotation.set(-old*.07+Math.sin(q*1.4)*.016-stride*.018*walk,Math.sin(q*.75)*.055,-hips.rotation.z*.55+Math.sin(q*.9)*.013);const blink=(q+seedOffset)% (4.1+seedOffset%2.1);for(const lid of lids){lid.visible=blink<.13;lid.scale.y=blink<.065?blink/.065:(.13-blink)/.065;lid.scale.y=Math.max(.05,lid.scale.y);}jaw.rotation.x=0;jaw.visible=false;if(!jaw.userData.articulate||!speakingPose)jaw.userData.articulate?.(0,0,emotion);
  for(const {a,elbow,hand,s} of arms){const cycle=Math.sin(step+s*Math.PI/2);a.rotation.set(cycle*.39*walk+.022*Math.sin(q*1.7+s),s*.025*walk,s*((heavy?.12:.075)+.018*lift*walk));elbow.rotation.set(-.12-.15*walk-Math.max(0,-cycle)*.18*walk,0,0);hand.rotation.set(.035*Math.sin(step+s)*walk+.012*Math.sin(q*2+s),0,s*.025);a.scale.setScalar(1);elbow.scale.setScalar(1);hand.scale.setScalar(1);}
  for(const {l,knee,ankle,s} of legs){l.rotation.z=s*.012*walk;plantedLeg(l,knee,ankle,cycle+(s===1?.5:0),walk,.80+.018*lift,.46,elder?.065:.105,.43,.43);}
  }
- function speak(t,voice={open:0,round:0}){const q=t,open=clamp(voice.open||0,0,1),round=voice.round||0; speakingPose=open>.015;gestureEnergy+=(open-gestureEnergy)*.13;if(jaw.userData.articulate){jaw.visible=false;jaw.userData.articulate(open,round,emotion);}else{jaw.visible=speakingPose;jaw.rotation.x=open*.34;}
- const emphasis=Math.pow(Math.max(0,Math.sin(q*1.82+.7)),2)*gestureEnergy,side=young?1:0,arm=arms[side];head.rotation.x+=(open*.024-emphasis*.041);head.rotation.z+=Math.sin(q*1.13)*gestureEnergy*.023;for(const lid of lids)if(open>.4)lid.visible=false;torso.rotation.y+=Math.sin(q*1.02)*gestureEnergy*.032;
+ function speak(t,voice={open:0,round:0}){const q=t,open=clamp(voice.open||0,0,1),round=voice.round||0; speakingPose=open>.015;gestureEnergy+=(open-gestureEnergy)*(1-Math.exp(-poseDt*(open>gestureEnergy?9:4)));if(jaw.userData.articulate){jaw.visible=false;jaw.userData.articulate(open,round,emotion);}else{jaw.visible=speakingPose;jaw.rotation.x=open*.34;}
+ const beat=Math.sin(q*1.15+seedOffset)+.35*Math.sin(q*2.31+seedOffset*2),emphasis=Math.pow(Math.max(0,beat),2)*gestureEnergy*.75,side=young?1:0,arm=arms[side];head.rotation.x+=(open*.024-emphasis*.041);head.rotation.z+=Math.sin(q*1.13)*gestureEnergy*.023;for(const lid of lids)if(open>.4)lid.visible=false;torso.rotation.y+=Math.sin(q*1.02)*gestureEnergy*.032;
  if(o.name!=='Seu Raimundo'){arm.a.rotation.x-=emphasis*(elder?.10:.24);arm.a.rotation.z+=arm.s*emphasis*.12;arm.elbow.rotation.x-=emphasis*(elder?.19:.38);arm.hand.rotation.x+=emphasis*.09;}else{head.rotation.y+=emphasis*.12;}
  }
- function express(t,stress=0){emotion+=(clamp(stress,0,1)-emotion)*.15;head.rotation.x-=emotion*.025;head.rotation.z+=emotion*Math.sin(t*.8+seedOffset)*.032;if(!speakingPose)jaw.userData.articulate?.(0,0,emotion);}
+ function express(t,stress=0){emotion+=(clamp(stress,0,1)-emotion)*(1-Math.exp(-poseDt*5));head.rotation.x-=emotion*.025;head.rotation.z+=emotion*Math.sin(t*.8+seedOffset)*.032;if(!speakingPose)jaw.userData.articulate?.(0,0,emotion);}
  function endSpeech(){speakingPose=false;gestureEnergy=0;jaw.visible=false;jaw.userData.articulate?.(0,0,emotion);}
  animate(0);
  return {root,hips,torso,head,jaw,arms,legs,body,skirt,speak,endSpeech,animate,express};
