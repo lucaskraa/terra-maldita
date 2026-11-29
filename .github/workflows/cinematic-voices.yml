@@ -1,0 +1,88 @@
+name: Render cinematic cast
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/generate_cinematic_voices.py'
+      - '.github/workflows/cinematic-voices.yml'
+permissions:
+  contents: read
+concurrency:
+  group: cinematic-voice-cast
+  cancel-in-progress: true
+jobs:
+  actor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        actor: [protagonista, raimundo, antonio, lucia, celina, marcos, amelia, assobio]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU speech stack
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg sox libsndfile1
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install qwen-tts faster-whisper soundfile numpy
+      - name: Render and validate actor
+        env:
+          OMP_NUM_THREADS: '4'
+          TOKENIZERS_PARALLELISM: 'false'
+        run: python tools/generate_cinematic_voices.py "${{ matrix.actor }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-${{ matrix.actor }}
+          path: build/voice-candidate/
+          if-no-files-found: error
+  publish:
+    needs: actor
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cinematic-*
+          path: build/voice-candidate
+          merge-multiple: true
+      - name: Validate complete cast and assemble pack
+        run: |
+          python - <<'PY'
+          import json,pathlib,shutil,unicodedata
+          src=pathlib.Path('build/voice-candidate')
+          dst=pathlib.Path('assets/voices')
+          dst.mkdir(parents=True,exist_ok=True)
+          expected={unicodedata.normalize('NFC',x['name']+'|'+x['text'].strip()) for x in json.loads(pathlib.Path('tools/voice_lines.json').read_text())}
+          index={}; report=[]
+          for p in src.glob('*.json'):
+              data=json.loads(p.read_text())
+              if p.name.endswith('.qa.json'): report.extend(data)
+              else:
+                  assert not (set(index)&set(data)), 'duplicate dialogue'
+                  index.update(data)
+          assert set(index)==expected and len(report)==len(expected)
+          assert len(set(index.values()))==len(expected)
+          assert all((src/v).stat().st_size>1500 for v in index.values())
+          for v in index.values(): shutil.copy2(src/v,dst/v)
+          (dst/'cinematic.json').write_text(json.dumps(index,ensure_ascii=False,indent=2))
+          (dst/'cinematic-qa.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+      - name: Commit complete candidate
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/voices/v080-*.mp3 assets/voices/cinematic.json assets/voices/cinematic-qa.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish complete Qwen cinematic cast after automated speech checks"
+          git pull --rebase origin main
+          git push origin HEAD:main
