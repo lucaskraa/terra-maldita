@@ -1,6 +1,6 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createWorld} from './world.js?v=109';
-import {matinta,person} from './characters.js?v=109';
+import {createWorld} from './world.js?v=110';
+import {matinta,person} from './characters.js?v=110';
 import {Sound} from './audio.js?v=109';
 import {createIntro} from './intro.js?v=080';
 import {Voices} from './voices.js?v=103';
@@ -113,7 +113,7 @@ function nightLogic(dt){
  if(phase==='night1'&&dist<7&&!scareDone.has('first')){scareDone.add('first');triggerScare('first');return;}
  if(transTime<0||transTime>=10){whistleTime-=dt;if(whistleTime<=0){const near=dist<14,angle=Math.random()*Math.PI*2,r=near?3+Math.random()*4:5+Math.random()*9;const wx=near&&Math.random()<.32?player.x+Math.sin(angle)*r:e.x+Math.sin(angle)*r,wz=near&&Math.random()<.32?player.z+Math.cos(angle)*r:e.z+Math.cos(angle)*r;sound.whistle(wx,wz,player,yaw,near);whistleTime=8+Math.random()*19;}}
  if(e.form==='human'){if(transTime<0){entity.setForm('human');entity.animate(t);if(dist<13&&visible(e)&&raised){transTime=0;sound.transform(sound.pan(e.x,e.z,player,yaw));say('O assobio vem dela.',2);}}
- else{transTime+=dt;if(transTime<10){entity.setForm('transform');entity.animate(t,'transform',transTime/10,sound.transformLevel());if(dist<13){const p=transTime/10,shudder=Math.sin(Math.PI*p)*.011+Math.exp(-Math.pow((p-.52)/.085,2))*.025;camera.rotateZ(Math.sin(t*17)*shudder);camera.rotateX(Math.sin(t*21)*shudder*.6);}}else{entity.setForm('hybrid');entity.animate(t,'idle');}}}
+ else{transTime+=dt;if(transTime<10){entity.setForm('transform');entity.animate(t,'transform',transTime/10,sound.transformLevel());if(dist<13){const p=transTime/10,shudder=Math.sin(Math.PI*p)*.011+Math.exp(-Math.pow((p-.59)/.065,2))*.022;camera.rotateZ(Math.sin(t*17)*shudder);camera.rotateX(Math.sin(t*21)*shudder*.6);}}else{entity.setForm('hybrid');entity.animate(t,'idle');}}}
  else{entity.setForm('bird');if(phase==='night2'){entity.root.position.set(e.x+Math.cos(t*.48)*2.5,e.y+Math.sin(t*.75)*.65,e.z+Math.sin(t*.48)*2.5);entity.root.rotation.y=Math.atan2(-Math.sin(t*.48),Math.cos(t*.48));entity.animate(t,'fly');}else{entity.animate(t,dist<9&&Math.sin(t*.8)>.55?'threat':'idle');}}
  const valid=record&&raised&&battery>0&&visible(e)&&(e.form!=='human'||transTime>=10);
  if(valid){hold+=dt;$('prompt').textContent='Mantenha a entidade no quadro · '+Math.min(100,Math.floor(hold/1.35*100))+'%';if(hold>=1.35){if(!evidence.includes(e.name))evidence.push(e.name);say('EVIDÊNCIA REGISTRADA — '+e.name,4);hold=0;manifest++;transTime=-1;whistleTime=0;sound.wings();entity.root.visible=false;
