@@ -122,7 +122,7 @@ export function createIntro(legend=LEGENDS.matinta){
  const smooth=(a,b)=>{const p=Math.max(0,Math.min(1,(time-a)/(b-a)));return p*p*(3-2*p);};
  const approach=smooth(0,3),typingView=typing?1:0,dt=Math.max(0,Math.min(.1,time-lastUpdate));lastUpdate=time;keyboardView+=(typingView-keyboardView)*(1-Math.exp(-dt*7));
  const read=(smooth(7,8.8)*(1-smooth(13,14)))+.66*smooth(19,21)*(1-smooth(32,34))+.82*smooth(40,42)*(1-smooth(64,65));
- const close=smooth(69,72.2),reach=smooth(67.5,69),take=smooth(74,76.4),lift=smooth(76.4,77.8);
+ const close=smooth(69,72.2),reach=smooth(67.5,69),take=smooth(74,75.5),lift=smooth(75.5,77.8);
  const fit=Math.max(.96,1.39/Math.max(.65,camera.aspect));const lookGear=smooth(72.4,74),stand=smooth(77.8,79.5);
  camera.position.set(.22*(1-approach)+Math.sin(time*.7)*.006+.28*lookGear,1.55-.12*approach+.14*keyboardView+.15*lookGear+.27*stand,.48-(.33-(fit-.96)*.6)*approach+.15*keyboardView-.34*read+.16*lookGear+.30*stand);
  camera.lookAt(.82*lookGear+.009*Math.sin(time*.68),1.30-.28*keyboardView-.34*close-.10*lookGear+.22*stand+.006*Math.sin(time*1.4),-1.30+.33*lookGear);camera.rotateZ(.003*Math.sin(time*.83)+.005*keyboardView*Math.sin(time*1.5));

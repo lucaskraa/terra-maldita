@@ -2,9 +2,10 @@ import {chromium} from 'playwright';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
  const page=await browser.newPage({viewport:{width:960,height:640}}),errors=[];
- page.on('pageerror',e=>errors.push(e.message));
+ page.on('pageerror',e=>errors.push(e.message));page.on('console',msg=>{if(msg.type()==='error'&&/shader error|validate_status|gl_invalid/i.test(msg.text()))errors.push(msg.text());});
  await page.goto('http://127.0.0.1:8765/?qa=1',{waitUntil:'domcontentloaded',timeout:45000});
  await page.waitForFunction(()=>!!window.__terraQA,{timeout:45000});
+ for(const seconds of [8,15,25,43,70,76]){const calls=await page.evaluate(t=>window.__terraQA.introAt(t),seconds);if(calls<1)throw Error('Intro did not render at '+seconds);}
  const report=await page.evaluate(()=>{
   const q=window.__terraQA,check=(ok,msg)=>{if(!ok)throw Error(msg+' '+JSON.stringify(q.state()));},report=[];
   q.prepare();check(q.state().characters===8,'eight residents');q.rest();check(q.state().mode==='rest','enter lodging');

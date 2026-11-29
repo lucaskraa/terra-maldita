@@ -2,10 +2,10 @@ import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.modul
 import {createWorld} from './world.js?v=125';
 import {matinta,person} from './characters.js?v=125';
 import {Sound} from './audio.js?v=125';
-import {createIntro} from './intro.js?v=125';
+import {createIntro} from './intro.js?v=126';
 import {Voices} from './voices.js?v=125';
 import {createTitleScene} from './title.js?v=102';
-import {ps1Scene} from './ps1.js?v=125';
+import {ps1Scene} from './ps1.js?v=126';
 const $=id=>document.getElementById(id),renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;$('stage').appendChild(renderer.domElement);
 const camera=new T.PerspectiveCamera(68,1,.07,260);camera.rotation.order='YXZ';const w=createWorld(),sound=new Sound(),voices=new Voices(),clock=new T.Clock();
@@ -47,7 +47,7 @@ function introLoop(dt){
  $('caption').textContent=cinematic(cues);
  const cross=n=>prev<n&&elapsed>=n;
  if(cross(3))sound.tone({freq:840,end:1100,duration:.22,volume:.065});
- const typing=elapsed>=13.2&&elapsed<18.6||elapsed>=34&&elapsed<40,base=elapsed<19?13.2:34,speed=elapsed<19?5.5:6;
+ const typing=elapsed>=12.7&&elapsed<17.7||elapsed>=34&&elapsed<40,base=elapsed<19?12.7:34,speed=elapsed<19?6.4:6;
  if(typing&&Math.floor((elapsed-base)*speed)!==Math.floor((prev-base)*speed)){sound.noise(.035,.048,1800+Math.random()*700);sound.tone({freq:140+Math.random()*35,end:110,duration:.04,volume:.012,type:'triangle'});}
  if(cross(19))sound.noise(.45,.07,1300);if(cross(19.5))sound.whistle(5,7,{x:0,z:0},0);if(cross(22.7))sound.transform(-.28);if(cross(32.1)){sound.stopTransform();sound.noise(.4,.12,800,-.5);}
  if(cross(46))sound.noise(.06,.035,1600);if(cross(72.2))sound.noise(.13,.085,250);if(cross(75.5))sound.noise(.15,.06,480);if(cross(78.5))sound.tone({freq:880,end:700,duration:.15,volume:.06});
@@ -260,6 +260,7 @@ document.addEventListener('keydown',e=>{if(mode!=='menu'||!['ArrowUp','ArrowDown
 let testStepping=false;
 // Deterministic campaign regression interface, available only on local test servers.
 if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(location.search).has('qa'))window.__terraQA={
+ introAt(seconds){testStepping=true;mode='intro';intro.update(0);for(let q=.04;q<seconds;q+=.04)intro.update(q);intro.update(seconds);intro.renderEvidence(renderer,seconds);renderer.render(intro.scene,intro.camera);return renderer.info.render.calls;},
  prepare(){testStepping=true;voices.setEnabled(false);reset();hidePanel();mode='play';player.set(-11,1.65,18.1);interviews=new Set(['Dona Lúcia','Seu Antônio','Marcos']);setPhase('day1');},
  rest,step(seconds){for(let q=0;q<seconds;q+=.05){t+=.05;w.animate(t,camera.position,false);if(mode==='rest')restLoop(.05);else if(mode==='rescue')rescueLoop(.05);else if(mode==='play'&&!dialog)nightLogic(.05);}renderer.render(w.scene,camera);ui();},
  aim(){const e=events[phase]?.[manifest];if(!e)throw Error('no event');const q=t+.05,fly=e.form==='bird'&&phase==='night2',x=e.x+(fly?Math.cos(q*.48)*2.5:0),z=e.z+(fly?Math.sin(q*.48)*2.5:0),y=e.y+(fly?Math.sin(q*.75)*.65:0);entity.root.position.set(x,y,z);for(const [dx,dz] of [[0,7],[5,5],[-5,5],[7,0],[-7,0],[0,-7]]){player.set(e.x+dx,1.65,e.z+dz);if(w.blocked(player.x,player.z))continue;camera.position.copy(player);camera.lookAt(x,y+(e.form==='bird'?.9:1.45),z);camera.updateMatrixWorld(true);if(visible(e))return {visible:true,event:e.name};}return {visible:false,event:e.name};},
