@@ -17,11 +17,18 @@ try{
  if(!starts.some(x=>Math.abs(x.duration-3.453)<.08))throw Error('final roar never scheduled');
  await page.locator('#attack').click();await page.locator('#stage.scare-preview').waitFor({timeout:30000});await page.locator('#labName').filter({hasText:'áudio novo'}).waitFor({state:'attached',timeout:1000});await page.waitForTimeout(570);
  const attack=await page.evaluate(()=>window.__audioStarts);
- if(!responses.has('matinta-witch-attack.ogg')||!attack.some(x=>x.duration>.55&&x.duration<1.05))throw Error('new witch scream never scheduled');
+ if(!responses.has('matinta-human-attack.ogg')||!attack.some(x=>Math.abs(x.duration-1.16)<.08&&x.rate===1))throw Error('new human scream never scheduled');
  if(await page.locator('#panel').isVisible())throw Error('inspection panel covers preview');
  await page.screenshot({path:'attack-preview.png'});
  await page.locator('#stage.scare-preview').waitFor({state:'detached',timeout:10000});
  if(!await page.locator('#panel').isVisible())throw Error('inspection panel did not return');
+ const geometry=await page.evaluate(async()=>{
+ const {matinta}=await import('/src/characters.js?v=121');const m=matinta();m.setForm('hybrid');m.animate(0,'idle');const seams=[];m.root.traverse(o=>{if(o.name==='Matinta continuous joint')seams.push(o);});if(seams.length!==15)throw Error('unexpected continuous joint count '+seams.length);
+ const before=seams.map(o=>o.geometry.attributes.position.array.slice());let moved=0;
+ for(let i=0;i<=120;i++){m.animate(i/60,'grab');for(const o of seams){for(const name of ['position','normal'])if(!o.geometry.attributes[name].array.every(Number.isFinite))throw Error('nonfinite joint');}}
+ for(let j=0;j<seams.length;j++)if(seams[j].geometry.attributes.position.array.some((v,i)=>Math.abs(v-before[j][i])>.001))moved++;
+ if(moved<9)throw Error('joint surfaces do not follow pose');return {seams:seams.length,moved};
+ });
  if(errors.length)throw Error(errors.join('\n'));
- console.log(JSON.stringify({audioFiles:[...responses],longScream:true,finalRoar:true,witchAttack:true,pageErrors:errors}));
+ console.log(JSON.stringify({audioFiles:[...responses],longScream:true,finalRoar:true,humanAttack:true,continuousJoints:geometry,pageErrors:errors}));
 }finally{await browser.close();}
