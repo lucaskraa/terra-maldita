@@ -1,9 +1,9 @@
-name: Matinta browser smoke test 0.28
+name: Matinta browser smoke test 0.29
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['assets/sfx/matinta-witch-attack.ogg', '.github/workflows/matinta-browser-test.yml']
+    paths: ['assets/sfx/matinta-human-attack.ogg', '.github/workflows/matinta-browser-test.yml']
 permissions:
   contents: read
 jobs:
@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: test -s assets/sfx/matinta-witch-attack.ogg
+      - run: test -s assets/sfx/matinta-human-attack.ogg
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: |
