@@ -2,7 +2,7 @@
 
 > Nem toda história merece ser gravada.
 
-**EP. 01 — O Último Assobio** · v0.5 — protótipo, validação em navegador pendente.
+**EP. 01 — O Último Assobio** · v0.6 — protótipo, validação em navegador pendente.
 
 Um criador de vídeos investiga a Matinta Pereira em uma comunidade ribeirinha fictícia do Pará, em 2014. A narrativa e a criatura são interpretações ficcionais do folclore.
 
@@ -94,3 +94,11 @@ Próximos marcos: testes em navegador, refinamento artístico dos modelos e inte
 - Vozes: preferência por vozes mais naturais quando fornecidas pelo navegador, fallback pt-BR e teste de voz no menu. Não há dublagem humana gravada. A disponibilidade e a qualidade da síntese variam entre sistemas.
 - Motor contínuo, variação de ruído da água, luzes noturnas limitadas às três mais próximas, sombras falsas e resolução interna adaptativa.
 - Build TM / 0.5.0. Os módulos passaram na checagem de sintaxe e imports; o funcionamento do shader, a reprodução de áudio, os FPS e a aparência real ainda precisam ser validados em navegador WebGL conectado à internet. Não há garantia de FPS em todos os dispositivos.
+
+
+## Versão 0.6 — áudio
+- Assobio de Matinta: gravação humana **Soft whistle**, por stilgar, em domínio público ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Soft_whistle.ogg)), com variação de velocidade, atenuação, filtro de distância, panorâmica e eco. Há fallback procedural caso a gravação externa não carregue. Inspiração folclórica: vocalização do saci/sem-fim (Tapera naevia); não é uma gravação desse pássaro.
+- Pipeline de dublagem neural com [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), Apache 2.0. Catálogo de 23 falas, 3 vozes-base pt-BR, mistura de vozes e ajustes de ritmo e altura. Não são oito modelos de voz independentes.
+- O jogo busca assets/voices/index.json e reproduz MP3 já gerados; mantém a síntese do navegador como fallback. O modelo não roda durante o jogo.
+- GitHub Actions: workflow Generate episode voices. Gera os MP3 no runner e tenta gravá-los no repositório. Se o workflow não executar ou não tiver permissão de escrita, execute manualmente em Actions ou localmente com Python 3.11, espeak-ng, ffmpeg, torch CPU, kokoro, soundfile e numpy: python tools/generate_voices.py. A publicação Pages pode exigir novo deploy após o commit automático do bot.
+- Geração, qualidade perceptiva, disponibilidade do áudio externo e publicação precisam ser confirmadas; checagens sintáticas não substituem audição.
