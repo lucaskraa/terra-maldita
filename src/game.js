@@ -1,8 +1,8 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createWorld} from './world.js?v=116';
-import {matinta,person} from './characters.js?v=115';
-import {Sound} from './audio.js?v=115';
-import {createIntro} from './intro.js?v=116';
+import {createWorld} from './world.js?v=117';
+import {matinta,person} from './characters.js?v=117';
+import {Sound} from './audio.js?v=117';
+import {createIntro} from './intro.js?v=117';
 import {Voices} from './voices.js?v=116';
 import {createTitleScene} from './title.js?v=102';
 const $=id=>document.getElementById(id),renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
