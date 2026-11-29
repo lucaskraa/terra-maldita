@@ -2,7 +2,7 @@
 
 > Nem toda história merece ser gravada.
 
-**EP. 01 — O Último Assobio** · v0.6 — protótipo, validação em navegador pendente.
+**EP. 01 — O Último Assobio** · v0.7.1 — protótipo, validação em navegador pendente.
 
 Um criador de vídeos investiga a Matinta Pereira em uma comunidade ribeirinha fictícia do Pará, em 2014. A narrativa e a criatura são interpretações ficcionais do folclore.
 
@@ -102,3 +102,11 @@ Próximos marcos: testes em navegador, refinamento artístico dos modelos e inte
 - O jogo busca assets/voices/index.json e reproduz MP3 já gerados; mantém a síntese do navegador como fallback. O modelo não roda durante o jogo.
 - GitHub Actions: workflow Generate episode voices. Gera os MP3 no runner e tenta gravá-los no repositório. Se o workflow não executar ou não tiver permissão de escrita, execute manualmente em Actions ou localmente com Python 3.11, espeak-ng, ffmpeg, torch CPU, kokoro, soundfile e numpy: python tools/generate_voices.py. A publicação Pages pode exigir novo deploy após o commit automático do bot.
 - Geração, qualidade perceptiva, disponibilidade do áudio externo e publicação precisam ser confirmadas; checagens sintáticas não substituem audição.
+
+
+## Versão 0.7.1 — dublagem exclusiva
+- Removida a síntese SpeechSynthesis por completo. Sem pacote neural, o jogo mantém legendas e informa que a dublagem não está publicada; nenhuma voz genérica substitui as falas.
+- Catálogo de 23 falas com presets próprios por personagem. Kokoro usa vozes pt-BR e misturas de embeddings de outros locutores, mantendo a pronúncia pt-BR; a naturalidade e os sotaques ainda precisam ser ouvidos e ajustados.
+- O carregador tenta o pacote estático no Pages e depois os arquivos do próprio repositório via raw.githubusercontent.com, evitando que o commit do bot dependa de um novo build do Pages.
+- Em Actions → Generate episode voices → Run workflow, caso a execução automática não ocorra. A execução valida 23 MP3 e disponibiliza o artefato terra-maldita-dublagem antes de tentar commit. Os arquivos são produzidos fora do jogo.
+- Não há confirmação de geração completa no momento desta revisão. O menu Ouvir elenco verifica disponibilidade e reproduz amostras dos sete personagens.
