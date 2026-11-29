@@ -1,0 +1,94 @@
+[
+  {
+    "name": "Protagonista",
+    "text": "Uma mensagem nova... de onde será?"
+  },
+  {
+    "name": "Protagonista",
+    "text": "Matinta Pereira? Nunca ouvi essa história por aqui."
+  },
+  {
+    "name": "Protagonista",
+    "text": "Deixa eu pesquisar direito."
+  },
+  {
+    "name": "Protagonista",
+    "text": "Uma mulher que se transforma em ave. O assobio anuncia a chegada dela."
+  },
+  {
+    "name": "Protagonista",
+    "text": "Quem promete uma oferenda precisa cumprir no dia seguinte."
+  },
+  {
+    "name": "Protagonista",
+    "text": "É no Pará. Vou pegar o barco e conversar com os moradores."
+  },
+  {
+    "name": "Protagonista",
+    "text": "Fala, pessoal. Vim ao Pará investigar uma história que um inscrito me mandou."
+  },
+  {
+    "name": "Protagonista",
+    "text": "Dizem que uma mulher assobia todas as noites. Hoje vou tentar descobrir o que é."
+  },
+  {
+    "name": "Raimundo",
+    "text": "Tu veio de longe só pra procurar a Matinta?"
+  },
+  {
+    "name": "Protagonista",
+    "text": "O senhor já ouviu falar dela?"
+  },
+  {
+    "name": "Raimundo",
+    "text": "Ouvir falar é uma coisa. Ouvir ela é outra."
+  },
+  {
+    "name": "Raimundo",
+    "text": "É ali. Vou te deixar no trapiche."
+  },
+  {
+    "name": "Dona Lúcia",
+    "text": "Pode ficar na hospedagem. À noite, mantenha a janela fechada. Se escutar um assobio, não responda por brincadeira."
+  },
+  {
+    "name": "Seu Antônio",
+    "text": "Vi uma ave no telhado. Quando olhei de novo, tinha uma mulher no chão. Não sei explicar."
+  },
+  {
+    "name": "Dona Celina",
+    "text": "Quando ela assobia, alguns prometem uma oferenda para a manhã seguinte. Se prometer, cumpra."
+  },
+  {
+    "name": "Marcos",
+    "text": "É só um pássaro, cara. Mas ontem o rádio desligou sozinho. Ninguém quer conversar sobre isso."
+  },
+  {
+    "name": "Seu Raimundo",
+    "text": "Ouvir falar é uma coisa. Ouvir ela é outra. Volto amanhã cedo."
+  },
+  {
+    "name": "Dona Amélia",
+    "text": "Não prometa aquilo que não pode entregar. Agora vá, antes de escurecer."
+  },
+  {
+    "name": "Seu Raimundo",
+    "text": "Volto amanhã cedo. Não invente de responder ao assobio."
+  },
+  {
+    "name": "Protagonista",
+    "text": "Teste de áudio. Aqui é o Rastro Noturno. Você está ouvindo minha voz?"
+  },
+  {
+    "name": "Dona Amélia",
+    "text": "Você me prometeu uma oferenda esta noite. Vai cumprir sua palavra?"
+  },
+  {
+    "name": "Dona Amélia",
+    "text": "Você esteve procurando algo que não entende. Ainda pode fazer uma oferenda."
+  },
+  {
+    "name": "O assobio",
+    "text": "A voz parece esperar uma resposta. O que você faz?"
+  }
+]
