@@ -1,0 +1,90 @@
+name: Render opening investigation dialogue v123
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dialogue-v123.yml']
+permissions:
+  contents: read
+concurrency:
+  group: dialogue-v123
+  cancel-in-progress: false
+jobs:
+  actor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        actor: [protagonista, raimundo, antonio, lucia, celina, marcos, amelia, irene, joao]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg sox libsndfile1
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'qwen-tts==0.1.1' 'faster-whisper==1.2.1' soundfile numpy
+      - name: Render and verify Portuguese dialogue
+        env:
+          OMP_NUM_THREADS: '4'
+          TOKENIZERS_PARALLELISM: 'false'
+        run: python tools/render_dialogue_v123.py "${{ matrix.actor }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dialogue-v123-${{ matrix.actor }}
+          path: build/voice-candidate/
+          if-no-files-found: error
+  publish:
+    needs: actor
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dialogue-v123-*
+          path: build/voice-candidate
+          merge-multiple: true
+      - name: Validate and publish completed actors
+        run: |
+          python - <<'PY'
+          import json,pathlib,shutil,unicodedata
+          src=pathlib.Path('build/voice-candidate')
+          dst=pathlib.Path('assets/voices')
+          lines=json.loads(pathlib.Path('tools/voice_lines_v123.json').read_text())
+          key=lambda n,t:unicodedata.normalize('NFC',n+'|'+t.strip())
+          expected={key(x['name'],x['old']):x['text'] for x in lines}
+          manifest={};report=[]
+          for p in src.glob('*.json'):
+              data=json.loads(p.read_text())
+              if p.name.endswith('.qa.json'):report.extend(data)
+              else:
+                  assert not set(manifest)&set(data)
+                  manifest.update(data)
+          assert manifest and len(manifest)==len(report)
+          for k,v in manifest.items():
+              assert v['text']==expected[k] and v['file'].startswith('v123-')
+              assert (src/v['file']).stat().st_size>1500
+              shutil.copy2(src/v['file'],dst/v['file'])
+          (dst/'dialogue-v123.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
+          (dst/'dialogue-v123-qa.json').write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/voices/v123-*.mp3 assets/voices/dialogue-v123*.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish verified revised dialogue and matching subtitles'
+          for i in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
