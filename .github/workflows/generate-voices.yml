@@ -1,12 +1,6 @@
 name: Generate episode voices
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'tools/voice_lines.json'
-      - 'tools/generate_voices.py'
-      - 'src/voices.js'
-      - '.github/workflows/generate-voices.yml'
 permissions:
   contents: write
 concurrency:
