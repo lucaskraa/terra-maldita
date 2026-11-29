@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createEvidenceClip} from './evidence.js?v=117';
+import {createEvidenceClip} from './evidence.js?v=118';
 export const LEGENDS={matinta:{name:'Matinta Pereira',region:'Pará · Amazônia',query:'matinta pereira lenda pará assobio',image:'https://upload.wikimedia.org/wikipedia/commons/d/d3/Matinta_Perera.png',credit:'Victor Maya · CC BY-SA 4.0',facts:['Em versões da tradição oral paraense, a Matinta assume forma humana ou de ave durante a noite.','Seu assobio noturno anuncia sua presença; a origem nem sempre é visível.','Em alguns relatos, oferece-se fumo ou café para que o assobio cesse.','Uma mulher pode cobrar a promessa na manhã seguinte.']}};
 export function createIntro(legend=LEGENDS.matinta){
  const scene=new T.Scene();scene.background=new T.Color(0x141c1c);scene.fog=new T.FogExp2(0x141c1c,.035);
