@@ -112,8 +112,17 @@ html,body{overflow:hidden}
 #stage.scare-preview canvas{filter:saturate(.82) contrast(1.06)}
 #stage.scaring canvas{filter:saturate(.82) contrast(1.06)}
 #stage.scaring{filter:none}
+/* DV capture: small optical softness, chroma loss and intermittent focus drift. */
+#stage.tape-pov canvas{filter:blur(var(--dv-blur,.28px)) saturate(.72) contrast(1.10) brightness(.97);image-rendering:auto}
+#stage.tape-pov.nightvision canvas{filter:blur(.45px) saturate(.70) contrast(1.10)}
+#stage.tape-pov::after{background:radial-gradient(ellipse at center,transparent 33%,#080d0b3d 73%,#030604a0 100%),repeating-linear-gradient(0deg,#0000 0 2px,#07130c20 2px 3px);mix-blend-mode:multiply}
+#stage.tape-pov::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:rgba(3,6,4,var(--rest-dark,0))}
+#stage.tape-pov.scaring::before{background:rgba(2,5,4,var(--attack-dark,0))}
+#hud.night #objective{background:#101611a0}
+#noise.on{opacity:.17}
+#hud.night #camera{color:#c8d3c5}
 </style></head><body>
-<div id="stage"></div><div id="build-version">TM / 0.30.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
+<div id="stage"></div><div id="build-version">TM / 0.31.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
 <div id="hud"><div id="objective"><small>EP. 01 / investigação</small><span id="goal"></span></div><div id="cross">·</div><div id="prompt"></div><div id="caption"></div><div id="camera"><div class="left"><span id="rec">● STBY</span><br><span id="timecode">00:00</span></div><div class="right" id="battery"></div><div class="bottom" id="evidence"></div><div class="date">CAM 01 · SP / DV<br>20 AGO 2014 · PARÁ</div></div></div>
 <div id="panel" class="main-menu"><div id="card">
 <section id="homePage"><div class="series-mark">RASTRO NOTURNO APRESENTA</div><h1 class="logo"><img src="./assets/terra-wordmark.svg?v=101" alt="Terra Maldita" width="448" height="230"></h1><p class="series-caption">CRÔNICAS DO FOLCLORE BRASILEIRO</p>
@@ -123,7 +132,7 @@ html,body{overflow:hidden}
 <section class="menu-sub" id="extrasPage" hidden><div class="series-mark">TERRA MALDITA</div><h2>Extras</h2><div class="buttons"><button id="lab" disabled>Estúdio de personagens</button><button id="voiceTest">Ouvir elenco</button><button id="extrasBack">Voltar</button></div><p id="loaderror" aria-live="polite"></p></section>
 <div class="archive-mark">ARQUIVO DE CAMPO</div><div class="menu-footer"><span>FONES RECOMENDADOS</span><span>UMA ANTOLOGIA DE TERROR</span></div>
 </div></div>
-<div id="dialog"></div><div id="touch"><div class="pad"><button data-key="KeyW">↑</button><br><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div><button data-action="KeyE">E</button><button data-action="KeyC">C</button><button data-action="KeyR">REC</button><button data-action="KeyV">NV</button></div></div>
+<div id="dialog"></div><div id="touch"><div class="pad"><button data-key="KeyW">↑</button><br><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div><button data-action="KeyE">E</button><button data-action="KeyC">C</button><button data-action="KeyR">REC</button><button data-key="Space">SEGURE · FILMAR</button><button data-action="KeyV">NV</button></div></div>
 <script type="module">
-import('./src/game.js?v=122').catch(e=>{console.error(e);const d=document.getElementById('loaderror');document.getElementById('homePage').hidden=true;document.getElementById('extrasPage').hidden=false;d.classList.add('menu-error');d.textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
+import('./src/game.js?v=123').catch(e=>{console.error(e);const d=document.getElementById('loaderror');document.getElementById('homePage').hidden=true;document.getElementById('extrasPage').hidden=false;d.classList.add('menu-error');d.textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
 </script></body></html>
