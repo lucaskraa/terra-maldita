@@ -5,7 +5,7 @@ const key=(name,text)=>(name+'|'+text.trim()).normalize('NFC');
 export class Voices {
  constructor(){this.enabled=true;this.clips={};this.clip=null;this.serial=0;this.lastError='';this.loading=false;this.ready=this.refresh();}
  async refresh(){if(this.loading)return this.ready;this.loading=true;
- try{for(const base of [BASE,RAW]){try{const u=new URL('index.json',base);u.searchParams.set('build','071');const r=await fetch(u,{cache:'no-cache'});if(!r.ok)continue;const data=await r.json();if(Object.keys(data).length>=23){this.clips=data;this.base=base;this.lastError='';return true;}}catch{}}
+ try{for(const base of [RAW,BASE]){try{const u=new URL('index.json',base);u.searchParams.set('build','072');const r=await fetch(u,{cache:'no-cache'});if(!r.ok)continue;const data=await r.json();if(Object.keys(data).length>=23){this.clips=data;this.base=base;this.lastError='';return true;}}catch{}}
  this.lastError='Pacote de dublagem ainda não publicado.';return false;
  }finally{this.loading=false;}}
  get speaking(){return !!(this.clip&&!this.clip.ended&&!this.clip.paused);}
