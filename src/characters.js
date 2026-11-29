@@ -91,6 +91,8 @@ function atlas(o){
  });
  tile(13,()=>{x.fillStyle='#341e18';x.fillRect(0,0,64,64);const g=x.createRadialGradient(32,32,3,32,32,35);g.addColorStop(0,'#b27042');g.addColorStop(.35,'#75402b');g.addColorStop(1,'#18130f');x.fillStyle=g;x.fillRect(0,0,64,64);});
  }
+ if(!o.monster){for(const i of [1,2,8])tile(i,()=>{const col=colors[i];for(let j=0;j<26;j++){const px=rand()*64,py=rand()*64;line([px,py],[px+.2,py+1.7],rgb(col,1.28)+'48',.45);}line([2,3],[2,61],rgb(col,.50),.55);line([4,3],[4,61],rgb(col,1.17),.45);for(let j=0;j<16;j++)line([3,4+j*3.5],[4.8,4+j*3.5],rgb(col,.76),.45);});}
+ if(o.monster)tile(14,()=>{const g=x.createLinearGradient(0,0,64,64);g.addColorStop(0,'#a79a75');g.addColorStop(.42,'#655e48');g.addColorStop(1,'#24251d');x.fillStyle=g;x.fillRect(0,0,64,64);for(let i=0;i<16;i++)line([i*4,0],[i*4+8,64],'#161b1638',.75);});
  const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.NearestFilter;tex.minFilter=T.NearestMipmapNearestFilter;
  const m=new T.MeshStandardMaterial({map:tex,roughness:1,flatShading:false,side:T.DoubleSide});cache.set(key,m);return m;
 }
@@ -209,7 +211,7 @@ function monsterModel(p){
  for(let i=0;i<11;i++){const a=1.18+i/10*(TAU-2.36),x=Math.sin(a)*.30,z=Math.cos(a)*.19-.08;b.lock(x,.38,z,x*.42,-.42-(i%3)*.05,z*.43,.060,9);}
  });
  const neck=joint(spine,0,.50,.09);build(neck,m,b=>b.rings([[-.045,.102,.093],[.08,.086,.076,0,.035],[.22,.065,.071,0,.105],[.29,.072,.075,0,.12]],10,5));
- const head=joint(neck,0,.26,.12);head.scale.set(.89,1.14,1.07);
+ const head=joint(neck,0,.26,.12);head.scale.set(.89,1.19,1.10);
  build(head,m,b=>{
  // Upper head without a closed lower jaw: the mouth opens into a dark interior.
  b.rings([[-.092,.065,.113,0,.044],[-.045,.104,.133,0,.022],[.035,.134,.117,-.008,-.006],[.10,.129,.114,-.009,-.016],[.158,.116,.104,-.008,-.024],[.205,.068,.065,-.006,-.035]],12,5,true);
@@ -275,10 +277,10 @@ function monsterModel(p){
  pelvis.position.y=1.04+(run?Math.abs(Math.sin(stride))*.052:breath*.009);pelvis.rotation.z=run?Math.sin(stride)*.045:0;
  spine.rotation.set(.57+(run?.30:0)+(scare?-.23:0)+breath*.012,Math.sin(q*.77)*.028,scare?Math.sin(q*15)*.10:.045+Math.sin(q*1.22)*.018);
  neck.rotation.x=-.53+(scare?-.12:Math.sin(q*1.8)*.032);neck.rotation.z=.10+twitch*.19;
- head.rotation.set(-.13+(scare?-.15:0)+twitch*.12,scare?Math.sin(q*12)*.08:Math.sin(q*.64)*.065,-.17-twitch*.33+(scare?Math.sin(q*11)*.08:0));
- jaw.rotation.x=scare?1.28:run?.40:trans?.50+.18*Math.sin(q*12):.09+.025*breath+twitch*.14;throat.visible=jaw.rotation.x>.29;
+ head.rotation.set(-.13+(scare?-.15:0)+twitch*.12,scare?Math.sin(q*12)*.17:Math.sin(q*.64)*.065,-.17-twitch*.33+(scare?Math.sin(q*11)*.08:0));
+ jaw.rotation.x=scare?1.37:run?.40:trans?.50+.18*Math.sin(q*12):.09+.025*breath+twitch*.14;throat.visible=jaw.rotation.x>.29;
  for(const {a,elbow,hand,side} of arms){const step=Math.sin(stride+side*Math.PI/2);
- a.rotation.set(scare?-1.39+Math.sin(q*13+side)*.12:run?-.78+step*.52:side===-1?-.34:-.08+Math.sin(q*1.5+side)*.025,side*.04,side*(scare?.69:run?.32:.25+twitch*.065));elbow.rotation.set(scare?-.34:run?-.55-.18*step:-.17+(side===-1?-.10:0),0,side*.045);hand.rotation.set(scare?.38:run?.12:Math.sin(q*3+side)*.055,0,side*(.07+twitch*.09));}
+ a.rotation.set(scare?-1.68+Math.sin(q*13+side)*.17:run?-.78+step*.52:side===-1?-.34:-.08+Math.sin(q*1.5+side)*.025,side*.04,side*(scare?.41:run?.32:.25+twitch*.065));elbow.rotation.set(scare?-.34:run?-.55-.18*step:-.17+(side===-1?-.10:0),0,side*.045);hand.rotation.set(scare?.38:run?.12:Math.sin(q*3+side)*.055,0,side*(.07+twitch*.09));}
  for(const {l,knee,side} of legs){const step=Math.sin(stride+side*Math.PI/2);l.rotation.x=run?step*.58:0;knee.rotation.x=run?Math.max(0,-step)*.75:0;}skirt.rotation.z=run?Math.sin(stride)*.042:breath*.004;
  for(const {wing,tip,side} of wings){const spread=scare?1:run?.57+Math.sin(stride)*.12:trans?.15+.85*burst:.46+(side===-1?.10:0);wing.rotation.set(-.12+breath*.025,side*(-.42+spread*.30),side*(-1.23+spread*1.45));tip.rotation.set(.12,side*(-.25+spread*.22),side*(-.40+spread*.40));}
  if(trans){spine.rotation.x=.48-burst*.89+Math.sin(q*16)*.12*burst;spine.rotation.z=Math.sin(q*13)*.16*burst;neck.rotation.x=-.25-burst*.49;head.rotation.z=-.10+Math.sin(q*17)*.28*burst;jaw.rotation.x=.22+.86*burst;throat.visible=jaw.rotation.x>.29;for(const {a,elbow,hand,side} of arms){a.rotation.z=side*(.2+burst*.87);a.rotation.x=-.3-burst*.62;elbow.rotation.x=-.3-burst*.55;hand.rotation.x=.2+burst*.5;}}
@@ -287,27 +289,44 @@ function monsterModel(p){
  return {root,head,animate,pose};
 }
 function birdModel(p){
- const m=atlas({...defaults,name:'Matinta ave',skin:0x766d56,cloth:0x202722,hair:0x202721,pants:0x202721,feather:0x444c39,shawl:0x333c2c,monster:true});
- const root=joint(p),body=joint(root,0,.62,0),neck=joint(body,0,.20,.13),head=joint(neck,0,.27,.16);
- build(body,m,b=>{b.rings([[-.26,.105,.25,0,-.10],[-.09,.185,.29],[.08,.173,.22,0,.02],[.23,.096,.12,0,.12]],10,9);
- for(let i=0;i<7;i++){let x=(i-3)*.036;b.plume([x,-.13,-.20],[x*1.8,-.42,-.79+Math.abs(i-3)*.045],.055,9,.019);}
- for(let j=0;j<2;j++)for(let i=0;i<7;i++){const x=(i-3)*.039;b.plume([x,.09-j*.10,.20],[x*1.3,-.17-j*.10,.29],.045,9,.02);}
+ const m=atlas({...defaults,name:'Matinta ave',skin:0x6f6955,cloth:0x222723,hair:0x292b24,pants:0x252722,feather:0x555a45,shawl:0x34382c,monster:true});
+ const root=joint(p),body=joint(root,0,.52,0),neck=joint(body,0,.10,.17),head=joint(neck,0,.25,.12);
+ // Flight feathers must lie in the XZ plane, not in the vertical plane used for garments.
+ function flight(g,base,tip,width,tile=9,bend=.025){const [x,y,z]=base,[tx,ty,tz]=tip,dx=tx-x,dz=tz-z,L=Math.hypot(dx,dz)||1,px=-dz/L,pz=dx/L;const rows=[0,.23,.55,.83,1].map((t,i)=>{const w=width*[.25,.92,1,.70,0][i],a=x+(tx-x)*t,b=y+(ty-y)*t,c=z+(tz-z)*t;return [[a+px*w,b,c+pz*w],[a,b+bend*Math.sin(Math.PI*t),c],[a-px*w,b,c-pz*w]];});for(let i=0;i<4;i++){const a=rows[i],b=rows[i+1],u=1-i/4,v=1-(i+1)/4;if(i===3){g.tri(a[0],a[1],b[1],tile,[[0,u],[.5,u],[.5,v]]);g.tri(a[1],a[2],b[1],tile,[[.5,u],[1,u],[.5,v]]);}else{g.quad(a[0],a[1],b[1],b[0],tile,[[0,u],[.5,u],[.5,v],[0,v]]);g.quad(a[1],a[2],b[2],b[1],tile,[[.5,u],[1,u],[1,v],[.5,v]]);}}}
+ build(body,m,g=>{g.rings([[-.20,.10,.21,0,-.09],[-.10,.19,.29,0,-.025],[.04,.195,.31,0,-.018],[.17,.137,.22,0,.035],[.24,.08,.12,0,.13]],12,9);
+ for(let j=0;j<3;j++)for(let i=0;i<8;i++){let a=-1.42+i*.40,x=Math.sin(a)*(.15-j*.018),z=Math.cos(a)*.23+.02;g.plume([x,.16-j*.09,z],[x*1.08,-.09-j*.09,z+.02],.053,9,.014);}
  });
- build(neck,m,b=>{b.rings([[-.05,.105,.098],[.10,.076,.073,0,.035],[.25,.064,.067,0,.12]],8,9);for(let i=0;i<8;i++){const a=i*TAU/8,x=Math.sin(a)*.09,z=Math.cos(a)*.08;b.plume([x,.17,z],[x*1.55,-.12,z*1.55],.046,9,.018);}});
- build(head,m,b=>{b.rings([[-.10,.065,.087],[-.03,.108,.119],[.045,.116,.127],[.12,.083,.10],[.15,.041,.045]],10,9);
- b.wedge([-.055,.022,.107],[.055,.022,.107],[.004,-.016,.34],[-.041,-.045,.12],[.041,-.045,.12],[.004,-.106,.285],7);
- b.tri([-.035,-.041,.15],[.035,-.041,.15],[0,-.082,.28],6);
- for(const side of [-1,1]){const x=side*.088;b.quad([x-.025,.055,.106],[x+.025,.053,.106],[x+.018,.010,.124],[x-.018,.010,.124],6);b.quad([x-.006,.039,.129],[x+.006,.039,.129],[x+.004,.024,.129],[x-.004,.024,.129],13);b.plume([side*.077,.11,.065],[side*.128,.05,-.16],.054,9,.023);}
- for(let i=0;i<7;i++)b.plume([(i-3)*.027,.115,-.04],[(i-3)*.048,.19,-.24],.035,9,.014);
+ const tail=joint(body,0,-.07,-.21);build(tail,m,g=>{for(let i=0;i<9;i++){let x=(i-4)*.035;flight(g,[x,0,0],[x*2.3,-.10,-.65+Math.abs(i-4)*.045],.052,9,.018);}});
+ build(neck,m,g=>{g.rings([[-.04,.12,.12],[.09,.087,.093,0,.025],[.23,.070,.077,0,.12],[.28,.076,.08,0,.12]],10,9);
+ for(let i=0;i<10;i++){let a=i*TAU/10,x=Math.sin(a)*.11,z=Math.cos(a)*.10;g.plume([x,.20,z+.05],[x*1.35,-.09,z*1.3],.052,9,.018);}});
+ build(head,m,g=>{g.rings([[-.105,.07,.09,0,.018],[-.035,.12,.134],[.04,.128,.136],[.108,.115,.111,0,-.02],[.16,.063,.066,0,-.03]],12,9);
+ // Hooked raptor beak, dark seam and nostrils.
+ g.wedge([-.06,.035,.103],[.06,.035,.103],[0,.006,.27],[-.043,-.048,.125],[.043,-.048,.125],[0,-.102,.24],14);
+ g.wedge([-.024,.012,.23],[.024,.012,.23],[0,-.125,.284],[-.020,-.04,.23],[.020,-.04,.23],[0,-.127,.263],14);
+ for(const side of [-1,1]){let x=side*.089;g.quad([x-.031,.058,.111],[x+.031,.058,.111],[x+.024,.006,.139],[x-.024,.006,.139],6);
+ g.quad([x-.014,.039,.142],[x+.014,.039,.142],[x+.011,.017,.142],[x-.011,.017,.142],13);
+ g.quad([x-.004,.039,.144],[x+.003,.039,.144],[x+.003,.017,.144],[x-.004,.017,.144],6);
+ g.wedge([x-.033,.061,.118],[x+.034,.056,.118],[x,.083,.087],[x-.033,.05,.139],[x+.034,.049,.139],[x,.075,.105],9);
+ g.plume([side*.10,.10,.025],[side*.17,-.095,-.15],.068,9,.02);}
+ for(let i=0;i<7;i++){let x=(i-3)*.027;flight(g,[x,.128,-.03],[x*1.6,.16,-.23],.029,9,.015);}
  });
- const beak=joint(head,0,-.055,.08);build(beak,m,b=>b.wedge([-.036,0,.035],[.036,0,.035],[0,-.018,.218],[-.027,-.031,.025],[.027,-.031,.025],[0,-.045,.16],7));
+ const beak=joint(head,0,-.048,.084);build(beak,m,g=>g.wedge([-.043,0,.025],[.043,0,.025],[0,-.02,.176],[-.034,-.027,.025],[.034,-.027,.025],[0,-.047,.145],14));
  const wings=[],feet=[];
- for(const side of [-1,1]){const a=joint(body,side*.145,.085,0),b=joint(a,side*.60,-.015,-.02);
- build(a,m,g=>{g.quad([0,.055,.13],[side*.60,.04,.08],[side*.57,-.045,-.26],[0,-.06,-.18],9);for(let row=0;row<2;row++)for(let i=0;i<7;i++){let x=side*i*.083;g.plume([x,.01-row*.025,.05-row*.11],[x+side*.07,-.07-row*.035,-.28-row*.18],.062,9,.024);}});
- build(b,m,g=>{g.quad([0,.02,.07],[side*.59,0,-.02],[side*.55,-.05,-.24],[0,-.03,-.22],9);for(let i=0;i<9;i++){let x=side*i*.065;g.plume([x,0,-.07],[x+side*(.22+i*.023),-.07,-.47+i*.012],.066,9,.024);}});
- wings.push({a,b,side});const leg=joint(root,side*.092,.43,-.04),ankle=joint(leg,0,-.20,-.055);humanPart(leg,m,.20,.049,.025,5);humanPart(ankle,m,.18,.027,.015,7);build(ankle,m,g=>{for(let j=0;j<3;j++){let x=(j-1)*.036;g.wedge([x-.013,-.17,0],[x+.013,-.17,0],[x,-.19,.12],[x-.01,-.19,0],[x+.01,-.19,0],[x,-.215,.105],7);}});feet.push({leg,ankle,side});
+ for(const side of [-1,1]){
+ const shoulder=joint(body,side*.16,.075,.035),elbow=joint(shoulder,side*.48,0,-.09),wrist=joint(elbow,side*.43,0,-.07);
+ build(shoulder,m,g=>{g.rings([[-.07,.115,.10,side*.10,0],[.04,.155,.17,side*.12,0]],8,9);g.quad([0,.045,.13],[side*.48,.03,.035],[side*.48,-.025,-.24],[0,-.04,-.20],9);
+ for(let j=0;j<2;j++)for(let i=0;i<7;i++){let x=side*(.02+i*.066);flight(g,[x,.02-j*.026,.09-j*.12],[x+side*.11,-.02-j*.035,-.22-j*.17],.060,9,.021);}});
+ build(elbow,m,g=>{g.quad([0,.025,.13],[side*.43,.02,.07],[side*.43,-.025,-.20],[0,-.035,-.24],9);
+ for(let j=0;j<2;j++)for(let i=0;i<7;i++){let x=side*i*.062;flight(g,[x,.018-j*.025,.055-j*.10],[x+side*.15,-.04,-.32-j*.13],.055,9,.019);}});
+ build(wrist,m,g=>{for(let i=0;i<10;i++){let x=side*i*.025;flight(g,[x,.007,-i*.015],[side*(.66-i*.025),-.03,-.08-i*.062],.050,9,.023);}});
+ wings.push({shoulder,elbow,wrist,side});
+ // Legs follow body attitude during flight, with separate toes and backward talon.
+ const leg=joint(body,side*.104,-.12,-.035),ankle=joint(leg,0,-.19,-.055);humanPart(leg,m,.19,.061,.034,9);humanPart(ankle,m,.18,.032,.024,5);
+ build(ankle,m,g=>{g.rings([[-.19,.048,.054,0,.025],[-.15,.033,.035]],8,5);for(let i=0;i<3;i++){const x=(i-1)*.036;g.wedge([x-.012,-.17,.01],[x+.012,-.17,.01],[x*1.5,-.18,.12],[x-.012,-.19,.01],[x+.012,-.19,.01],[x*1.5,-.20,.12],5);g.wedge([x*1.5-.012,-.18,.108],[x*1.5+.012,-.18,.108],[x*1.5,-.24,.16],[x*1.5-.009,-.20,.108],[x*1.5+.009,-.20,.108],[x*1.5,-.238,.149],14);}g.wedge([-.015,-.18,-.025],[.015,-.18,-.025],[0,-.23,-.11],[-.01,-.20,-.025],[.01,-.20,-.025],[0,-.23,-.10],14);});feet.push({leg,ankle,side});
  }
- return {root,animate(t,mode){const q=Math.floor(t*18)/18,f=mode==='fly',beat=q*8.2,jerk=Math.pow(Math.max(0,Math.sin(q*1.4)),18);body.position.y=.62+(f?Math.sin(beat)*.035:0);body.rotation.x=f?-.46:.17;neck.rotation.x=f?.20:-.28;head.rotation.set(f?.12:-.15,Math.sin(q*.7)*.12+jerk*.48,jerk*.28);beak.rotation.x=.03+jerk*.36;for(const {a,b,side} of wings){a.rotation.set(f?-.12:.04,side*(f?.04:.25),side*(f?Math.sin(beat)*.92:-1.38));b.rotation.set(0,0,side*(f?Math.sin(beat-.65)*.45:-.52));}for(const {leg,ankle} of feet){leg.rotation.x=f?.83:0;ankle.rotation.x=f?-.83:0;}}};
+ return {root,animate(t,mode){const q=Math.floor(t*20)/20,f=mode==='fly',threat=mode==='threat',beat=q*6.8,glide=f&&Math.sin(q*.68)>.65,flap=glide?.06:Math.sin(beat),snap=Math.pow(Math.max(0,Math.sin(q*1.12)),22);
+ body.position.y=.52+(f?.18+Math.sin(beat)*.028:Math.sin(q*1.2)*.007);body.rotation.set(f?-.82:threat?.05:.19,0,f?Math.sin(q*.72)*.10:0);neck.rotation.x=f?.55:threat?-.31:-.15;head.rotation.set(f?.27:-.12,Math.sin(q*.68)*.10+snap*.55,snap*.22);beak.rotation.x=threat?.65:.025+snap*.43;tail.rotation.x=f?.13:.35;tail.rotation.y=f?Math.sin(q*.7)*.12:0;
+ for(const {shoulder,elbow,wrist,side} of wings){shoulder.rotation.set(f?-.08:0,side*(f?.05:threat?-.12:.84),side*(f?flap*.81:threat?.12:-.91));elbow.rotation.set(0,side*(f?-.10:threat?-.05:1.45),side*(f?Math.sin(beat-.46)*.35:threat?-.05:-.20));wrist.rotation.set(0,side*(f?.08:threat?0:.43),side*(f?Math.sin(beat-.86)*.20:0));}for(const {leg,ankle} of feet){leg.rotation.x=f?1.12:0;ankle.rotation.x=f?-.63:0;}}};
 }
 export function matinta(){
  const root=new T.Group(),human=person({name:'Matinta',skin:0xa58a74,cloth:0x645647,pants:0x52473c,hair:0x8f8a7d,old:true,gender:'f'});
