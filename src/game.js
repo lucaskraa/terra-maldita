@@ -1,12 +1,12 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createWorld} from './world.js?v=130';
+import {createWorld} from './world.js?v=131';
 import {matinta,person} from './characters.js?v=130';
 import {Sound} from './audio.js?v=125';
 import {createIntro} from './intro.js?v=130';
 import {Voices} from './voices.js?v=127';
 import {createTitleScene} from './title.js?v=102';
 import {ps1Scene} from './ps1.js?v=130';
-import {caseFiles,hauntEvents,caseSummary} from './case.js?v=130';
+import {caseFiles,hauntEvents,caseSummary} from './case.js?v=131';
 const $=id=>document.getElementById(id),renderer=new T.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
 renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.LinearToneMapping;renderer.toneMappingExposure=.92;$('stage').appendChild(renderer.domElement);
 const camera=new T.PerspectiveCamera(68,1,.07,260);camera.rotation.order='YXZ';const w=createWorld(),sound=new Sound(),voices=new Voices(),clock=new T.Clock();

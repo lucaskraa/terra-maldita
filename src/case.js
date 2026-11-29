@@ -35,8 +35,8 @@ export const caseFiles=[
   {
     "id": "register",
     "label": "Registro antigo",
-    "x": 1.8,
-    "z": -35.3,
+    "x": 3.8,
+    "z": -32.5,
     "title": "Registro / 2008 e 2014",
     "text": "Duas páginas registram desaparecimentos em anos diferentes, sempre após uma promessa adiada. Na margem, a mesma frase: “O silêncio é uma resposta que ela não consegue imitar.”"
   }
