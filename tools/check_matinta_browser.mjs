@@ -15,11 +15,13 @@ try{
  const starts=await page.evaluate(()=>window.__audioStarts);
  if(!starts.some(x=>Math.abs(x.duration-6.2)<.08))throw Error('long scream never scheduled');
  if(!starts.some(x=>Math.abs(x.duration-3.453)<.08))throw Error('final roar never scheduled');
- await page.locator('#attack').click();await page.waitForTimeout(950);
+ await page.locator('#attack').click();await page.locator('#stage.scare-preview').waitFor({timeout:30000});await page.locator('#labName').filter({hasText:'áudio novo'}).waitFor({state:'attached',timeout:1000});await page.waitForTimeout(570);
  const attack=await page.evaluate(()=>window.__audioStarts);
- if(!attack.some(x=>Math.abs(x.duration-1.868)<.08))throw Error('grab scream never scheduled');
+ if(!responses.has('matinta-witch-attack.ogg')||!attack.some(x=>x.duration>.55&&x.duration<1.05))throw Error('new witch scream never scheduled');
+ if(await page.locator('#panel').isVisible())throw Error('inspection panel covers preview');
  await page.screenshot({path:'attack-preview.png'});
- await page.waitForTimeout(1900);
+ await page.locator('#stage.scare-preview').waitFor({state:'detached',timeout:10000});
+ if(!await page.locator('#panel').isVisible())throw Error('inspection panel did not return');
  if(errors.length)throw Error(errors.join('\n'));
- console.log(JSON.stringify({audioFiles:[...responses],longScream:true,finalRoar:true,grabScream:true,pageErrors:errors}));
+ console.log(JSON.stringify({audioFiles:[...responses],longScream:true,finalRoar:true,witchAttack:true,pageErrors:errors}));
 }finally{await browser.close();}
