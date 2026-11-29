@@ -110,3 +110,10 @@ Próximos marcos: testes em navegador, refinamento artístico dos modelos e inte
 - O carregador tenta o pacote estático no Pages e depois os arquivos do próprio repositório via raw.githubusercontent.com, evitando que o commit do bot dependa de um novo build do Pages.
 - Em Actions → Generate episode voices → Run workflow, caso a execução automática não ocorra. A execução valida 23 MP3 e disponibiliza o artefato terra-maldita-dublagem antes de tentar commit. Os arquivos são produzidos fora do jogo.
 - Não há confirmação de geração completa no momento desta revisão. O menu Ouvir elenco verifica disponibilidade e reproduz amostras dos sete personagens.
+
+
+## Dublagem cinematográfica — revisão 0.8
+- Nova geração com [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) e [Qwen3-TTS Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-0.6B-Base), modelos Apache 2.0. Cada identidade vocal é sintética, original e definida por instruções de atuação em português brasileiro. Raimundo e Seu Raimundo compartilham a identidade.
+- `tools/generate_cinematic_voices.py` e workflow `Render cinematic cast`: gera referências próprias, reutiliza-as para consistência e valida duração, sinal e inteligibilidade por transcrição Whisper, com até três tentativas por fala. Não comprova naturalidade nem sotaque por audição humana.
+- Publica `assets/voices/cinematic.json` apenas após reunir todas as 23 falas validadas. O jogo prefere esse pacote e preserva o anterior até a publicação. Não há SpeechSynthesis nem inferência neural na gameplay. O menu indica qual pacote está carregado.
+- A revisão só deve ser considerada aprovada artisticamente após escuta do elenco; a publicação de código não significa que a geração do novo pacote terminou.
