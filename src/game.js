@@ -133,7 +133,7 @@ function attackFrame(actor,cam,sec,attached){
  const h=actor.hybridHead.getWorldPosition(new T.Vector3());if(attached)cam.worldToLocal(h);
  // Enter from the blind side; claws precede the face. Recoil diagonally after the swipe.
  const x=-1.35+1.48*strike+.60*swipe-.23*release,y=-.26-.24*coil+.53*strike-.47*release,depth=3.25-2.51*strike+.85*release;
- root.position.set(x-h.x,y-h.y,(attached?-depth:3.5-depth)-h.z);
+ root.position.set(x-h.x,y+(attached?0:cam.position.y)-h.y,(attached?-depth:cam.position.z-depth)-h.z);
 }
 function triggerScare(kind){if(scareTime>0)return;voices.stop();scareKind=kind;scareTime=scareDuration(kind);scareModel.setForm('hybrid');scareModel.root.visible=true;scareModel.root.position.set(-1.3,-1.65,-3.25);scareLight.intensity=.25;keys.clear();sound.scare();$('caption').textContent='';$('prompt').textContent='';}
 function updateScare(dt){
