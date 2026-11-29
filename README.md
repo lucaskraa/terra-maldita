@@ -150,3 +150,7 @@ Próximos marcos: testes em navegador, refinamento artístico dos modelos e inte
 
 ## 0.13.0
 Cabeças com topologia anatômica integrada, penteados contínuos, proporções específicas por morador, tecidos e pele repintados. Matinta encapuzada com asas mais visíveis e olhos escuros avermelhados. Transformação de oito segundos, nove poses interpoladas, gritos em três momentos quando a amostra está disponível, alternativa sintetizada. A troca de malha ainda ocorre na metade da sequência. Testados sintaxe e poses em ambiente JS simulado; avaliação visual e sonora real pendente. Modelos de moradores entre 1538 e 1712 triângulos; híbrida 3151. Menu e falas preservados.
+
+
+## 0.14.0
+Revisão de tecidos, pele e plumagem, capuz mais profundo, dentes menos uniformes, asas maiores, anatomia assimétrica e comportamento predatório da Matinta. Transformação de oito segundos com 13 poses, deformação facial por vértices, manto de penas que disfarça a troca de malhas, gritos e efeitos de asas sincronizados. Jumpscare com nova curva de aproximação e iluminação menos intensa. Testes estruturais em ambiente JS simulado: 1678 triângulos humana, 3259 híbrida, 3511 pico durante transformação, 544 ave; moradores 1538–1712. Ainda exige avaliação visual, auditiva e de desempenho no navegador real. Menu e dublagem preservados.
