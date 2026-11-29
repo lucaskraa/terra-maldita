@@ -124,3 +124,10 @@ Próximos marcos: testes em navegador, refinamento artístico dos modelos e inte
 - Aproximadamente 920–1060 triângulos por morador, 1060 na Matinta humana, 1214 na híbrida e 352 na ave, sem acessórios externos. 10–19 malhas por modelo ativo, com materiais em cache. Animação humana/híbrida amostrada a 15 Hz, voo a 20 Hz; o renderizador mantém FPS independente.
 - Estúdio de personagens: seleção dos moradores, formas da Matinta, repouso, caminhada/voo, fala simulada, transformação e ataque, com rotação da câmera. Os modelos adicionais são criados somente ao selecioná-los.
 - Áudio e campanha preservados. Teste estrutural de malhas, UVs e poses realizado em ambiente JS simulado; visual em WebGL, FPS e aparência final ainda precisam ser conferidos no navegador real.
+
+
+## Versão 0.9.1
+- Revisão dos rostos, cabelos com mechas volumétricas, proporções dos braços, manto e mandíbula da Matinta. Moradores: 1016–1175 triângulos; híbrida: 1482; ave: 352. Testes estruturais de vértices, UVs e poses executados em JS simulado.
+- Menu noturno com fundo 3D do próprio mapa, Matinta no cenário e iluminação exclusiva do menu. Sem segundo passe de renderização. Estúdio com enquadramento ajustado.
+- Áudio: redução temporária de volume ambiental enquanto houver fala, tratamento de falhas de carregamento e suporte aos arquivos v091. As 13 falas cinematográficas já publicadas foram preservadas; workflow Finish protagonist dialogue gera as 10 restantes, com normalização da variante de transcrição deixe-me/deixa eu. A nova geração não equivale a aprovação artística; exige audição.
+- Validação visual, FPS e qualidade sonora ainda pendentes em navegador real.
