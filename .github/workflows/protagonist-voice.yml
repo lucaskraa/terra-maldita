@@ -1,0 +1,63 @@
+name: Finish protagonist dialogue
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/protagonist-voice.yml'
+permissions:
+  contents: write
+concurrency:
+  group: protagonist-dialogue
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg sox libsndfile1
+          python -m pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install 'qwen-tts==0.1.1' 'faster-whisper==1.2.1' soundfile numpy
+      - name: Render protagonist
+        env:
+          OMP_NUM_THREADS: '4'
+          TOKENIZERS_PARALLELISM: 'false'
+        run: python tools/render_protagonist.py protagonista
+      - uses: actions/upload-artifact@v4
+        with:
+          name: protagonist-validated
+          path: build/voice-candidate/
+      - name: Merge with validated residents
+        run: |
+          python - <<'PY'
+          import json,pathlib,shutil,unicodedata
+          p=pathlib.Path('assets/voices')
+          src=pathlib.Path('build/voice-candidate')
+          idx=json.loads((p/'cinematic-preview.json').read_text())
+          qa=json.loads((p/'cinematic-preview-qa.json').read_text())
+          new=json.loads((src/'protagonista.json').read_text())
+          assert len(new)==10 and not (set(new)&set(idx))
+          idx.update(new)
+          expected={unicodedata.normalize('NFC',x['name']+'|'+x['text'].strip()) for x in json.loads(pathlib.Path('tools/voice_lines.json').read_text())}
+          assert set(idx)==expected
+          for v in new.values():
+              assert v.startswith('v091-') and (src/v).stat().st_size>1500
+              shutil.copy2(src/v,p/v)
+          assert all((p/v).stat().st_size>1500 for v in idx.values())
+          qa.extend(json.loads((src/'protagonista.qa.json').read_text()))
+          assert len(qa)==23
+          (p/'cinematic.json').write_text(json.dumps(idx,ensure_ascii=False,indent=2))
+          (p/'cinematic-qa.json').write_text(json.dumps(qa,ensure_ascii=False,indent=2))
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/voices
+          git commit -m "Publish validated complete cinematic cast"
+          git pull --rebase origin main
+          git push origin HEAD:main
