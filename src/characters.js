@@ -71,11 +71,16 @@ function wing(p,s){const a=joint(p,s*.13,.09,0),b=joint(a,s*.62,0,0);
 }
 export function matinta(){
  const root=new T.Group();const human=person({skin:0xa38973,cloth:0x38352f,hair:0xa4a099,old:true,gender:'f'});root.add(human.root);
+ // Matinta humana: vestido longo, lenço nos ombros e cabelo grisalho em mechas.
+ const shawl=mat(0x4b433a);const drape=new T.LatheGeometry([new T.Vector2(.33,-.80),new T.Vector2(.31,-.55),new T.Vector2(.27,-.25),new T.Vector2(.22,0)],24);
+ const skirt=mesh(human.hips,drape,mat(0x35372f),0,-.02,0,1,1,.8);skirt.material.map=weave;
+ const cape=mesh(human.torso,new T.SphereGeometry(1,20,12,0,Math.PI*2,0,Math.PI*.65),shawl,0,.43,-.025,.28,.19,.17);cape.material.map=weave;
+ const strandMat=mat(0x88857d);for(let i=0;i<26;i++){const a=Math.PI*.18+i/25*Math.PI*1.64;const x=Math.sin(a)*.135,z=-Math.cos(a)*.135-.045;const curve=new T.CatmullRomCurve3([new T.Vector3(x,.11,z),new T.Vector3(x*1.08,-.07,z-.03),new T.Vector3(x*1.19,-.27,z-.065),new T.Vector3(x*.92,-.43-(i%3)*.02,z-.085)]);human.head.add(new T.Mesh(new T.TubeGeometry(curve,7,.008+(i%3)*.002,4,false),strandMat));}
  const emerging=human.arms.map(({a},i)=>{const q=joint(a,(i===0?-1:1)*.03,-.06,-.08);feathers(q,6,.52,.25);q.visible=false;return q;});
  const hybrid=new T.Group();root.add(hybrid);hybrid.visible=false;
  const skin=mat(0x776f61), dress=mat(0x272823),hair=mat(0x77756f),mouth=mat(0x151510);
- const trunk=joint(hybrid,0,1.43,0);trunk.rotation.x=.24;
- mesh(trunk,sphere,dress,0,.12,0,.25,.58,.19);
+ const trunk=joint(hybrid,0,1.48,0);trunk.rotation.x=.24;
+ mesh(trunk,shirtGeo,dress,0,.12,0,.93,1.63,.72);dress.map=weave;dress.needsUpdate=true;
  mesh(trunk,new T.CylinderGeometry(.2,.33,.72,9),dress,0,-.48,0,1,1,.8);
  for(let i=0;i<7;i++){const x=(i-3)*.065;taper(trunk,skin,[x,.53,-.10],[x,.41,-.25],.027,.013);}
  for(let j=0;j<5;j++){const row=joint(trunk,0,.44-j*.17,-.17);row.rotation.x=.2;feathers(row,11,.52,.62);} for(const side of [-1,1]){const shoulder=joint(trunk,side*.22,.45,-.05);shoulder.rotation.z=side*.55;feathers(shoulder,11,.66,.46);}
@@ -95,6 +100,10 @@ export function matinta(){
  for(let i=0;i<7;i++){let x=(i-3)*.014;const tooth=mesh(skull,new T.ConeGeometry(.007,.034,5),bone,x,-.056,.167);tooth.rotation.z=Math.PI;mesh(jaw,new T.ConeGeometry(.006,.028,5),bone,x,-.013,.143);}
  for(let j=0;j<8;j++){const a=j/8*Math.PI;const f=mesh(skull,featherGeo,black,Math.cos(a)*.12,.16,-.02,1.1,.32,1);f.rotation.z=Math.PI+(j-3.5)*.24;}
  for(const s of [-1,1]){mesh(skull,sphere,mouth,s*.067,.04,.137,.058,.06,.028);mesh(skull,sphere,eyeWhite,s*.066,.045,.159,.019,.024,.009);}
+ // Irregular feather mantle: layered silhouettes and a narrow, asymmetrical head.
+ for(let i=0;i<36;i++){const a=i*2.399,yy=.46-(i%9)*.095;const f=mesh(trunk,featherGeo,i%4===0?featherGray:black,Math.sin(a)*.205,yy,Math.cos(a)*.17,1.45,.36+(i%5)*.075,1);f.rotation.set(.2*Math.cos(a),a,.3*Math.sin(a));}
+ const browBlack=mat(0x211f1a);for(const side of [-1,1]){taper(skull,browBlack,[side*.02,.10,.142],[side*.112,.067,.13],.024,.012);mesh(skull,sphere,black,side*.066,.045,.168,.008,.014,.007);}
+ for(let i=0;i<19;i++){const a=i/18*Math.PI*2,x=Math.sin(a)*.13,z=Math.cos(a)*.14-.07;const curve=new T.CatmullRomCurve3([new T.Vector3(x,.12,z),new T.Vector3(x*1.2,-.10,z-.04),new T.Vector3(x*1.1,-.29,z-.10),new T.Vector3(x*1.45,-.50,z-.12)]);skull.add(new T.Mesh(new T.TubeGeometry(curve,6,.007,4,false),hair));}
  const arms=[],legs=[];
  for(const s of [-1,1]){
  const a=joint(trunk,s*.21,.4,0);taper(a,skin,[0,0,0],[s*.27,-.48,0],.09,.047);
@@ -122,7 +131,7 @@ export function matinta(){
  human.root.scale.set(1+.12*p,1+.22*p,1);human.torso.rotation.x=.1+p*.65;human.head.rotation.z=Math.sin(t*22)*p*.4;human.head.rotation.y=.6*p*Math.sin(t*8);human.arms.forEach(({a,elbow,hand},i)=>{const side=i===0?-1:1;a.rotation.z=side*p*.9;a.scale.y=1+p*.65;elbow.rotation.z=side*p*.45;hand.scale.y=1+p*1.2;emerging[i].visible=p>.12;emerging[i].scale.setScalar(Math.max(.05,p*1.7));});
  hybrid.scale.set(.75+.25*p,.70+.30*p,.75+.25*p);
  }else{human.torso.rotation.x=.09;human.head.rotation.z=0;human.arms.forEach(({a,elbow,hand},i)=>{a.scale.setScalar(1);a.rotation.z=0;elbow.rotation.z=0;hand.scale.setScalar(1);emerging[i].visible=false;});}
- if(hybrid.visible){const attack=mode==='chase'||mode==='scare'?1:0;trunk.rotation.x=.25+attack*.35+.04*Math.sin(t*2);neck.rotation.x=-.13+.15*Math.sin(t*1.7);skull.rotation.z=.18*Math.sin(t*2.2);jaw.rotation.x=mode==='scare'?.82:.12+.18*Math.max(0,Math.sin(t*3));arms.forEach(({a,el,s},i)=>{a.rotation.z=s*(.25+(mode==='transform'?.65*(1-progress):0)+(mode==='scare'?1.05:0));a.rotation.x=Math.sin(t*(attack?10:2)+i*Math.PI)*(.12+attack*.7);el.rotation.x=-.2-attack*.35;});legs.forEach(({l,k},i)=>{l.rotation.x=Math.sin(t*10+i*Math.PI)*attack*.65;k.rotation.x=Math.max(0,-Math.sin(t*10+i*Math.PI))*attack*.8;});}
+ if(hybrid.visible){const attack=mode==='chase'||mode==='scare'?1:0;trunk.rotation.x=.25+attack*.35+.04*Math.sin(t*2);neck.rotation.x=-.13+.15*Math.sin(t*1.7);skull.rotation.z=mode==='scare'?.28*Math.sin(t*18):.18*Math.sin(t*2.2);jaw.rotation.x=mode==='scare'?.82:.12+.18*Math.max(0,Math.sin(t*3));arms.forEach(({a,el,s},i)=>{a.rotation.z=s*(.25+(mode==='transform'?.65*(1-progress):0)+(mode==='scare'?1.05:0));a.rotation.x=mode==='scare'?-1.0+Math.sin(t*18+i*Math.PI)*.2:Math.sin(t*(attack?10:2)+i*Math.PI)*(.12+attack*.7);el.rotation.x=-.2-attack*.35;});legs.forEach(({l,k},i)=>{l.rotation.x=Math.sin(t*10+i*Math.PI)*attack*.65;k.rotation.x=Math.max(0,-Math.sin(t*10+i*Math.PI))*attack*.8;});}
  if(bird.visible){let flying=mode==='fly';bt.position.y=.8+(flying?Math.sin(t*6)*.12:0);bh.rotation.y=.35*Math.sin(t*1.9);wings.forEach(({a,b,s})=>{a.rotation.z=s*(flying?Math.sin(t*8)*.75:-1.12);b.rotation.z=s*(flying?Math.sin(t*8-.6)*.28:-.72);});}
  }
  setForm('human');return {root,setForm,animate};
