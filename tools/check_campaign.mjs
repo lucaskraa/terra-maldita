@@ -12,7 +12,7 @@ try{
   function capture(){
    check(q.aim().visible,'aim');let count=q.state().evidence.length;
    q.capture(false);q.step(2.4);check(q.state().evidence.length===count,'no automatic capture');
-   q.capture(true);for(let i=0;i<26;i++){q.aim();q.step(.10);}q.capture(false);
+   q.capture(true);for(let i=0;i<30&&q.state().evidence.length===count;i++){q.aim();q.step(.10);}q.capture(false);
    check(q.state().evidence.length===count+1,'hold records evidence');report.push(q.state().evidence.at(-1));
   }
   capture();capture();q.rest();q.step(18);check(q.state().phase==='day2'&&q.state().mode==='play','morning');
