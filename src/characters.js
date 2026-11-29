@@ -190,7 +190,7 @@ export function person(opts={}){
   build(knee,m,b=>b.rings([[-.48,.065,.129,0,.055],[-.465,.065,.129,0,.055],[-.415,.060,.112,0,.055],[-.37,.043,.071,0,.02]],8,4));
   legs.push({l,knee,s});
  }
- function animate(t,walk=0){const q=Math.floor(t*15)/15,step=q*(elder?5.8:young?8:7),old=elder?1:0;hips.position.y=.94+Math.abs(Math.sin(step))*.022*walk;torso.rotation.x=.035+old*.095+.10*walk;torso.rotation.y=Math.sin(step)*.04*walk;torso.rotation.z=Math.sin(step)*.024*walk;head.rotation.set(-old*.07+Math.sin(q*1.4)*.016,Math.sin(q*.75)*.075,Math.sin(q*.9)*.023);jaw.rotation.x=0;jaw.visible=false;for(const {a,elbow,hand,s} of arms){a.rotation.set(Math.sin(step+s*Math.PI/2)*.40*walk+.025*Math.sin(q*1.7+s),0,s*(heavy?.12:.075));elbow.rotation.set(-.12-.17*walk,0,0);hand.rotation.x=.02*Math.sin(q*2+s);a.scale.setScalar(1);hand.scale.setScalar(1);}for(const {l,knee,s} of legs){l.rotation.x=Math.sin(step+s*Math.PI/2)*.48*walk;knee.rotation.x=Math.max(0,-Math.sin(step+s*Math.PI/2))*.62*walk;}}
+ function animate(t,walk=0){const q=Math.floor(t*15)/15,step=q*(elder?5.8:young?8:7),old=elder?1:0;hips.position.y=.94+Math.abs(Math.sin(step))*.022*walk;torso.rotation.x=.035+old*.095+.10*walk;torso.rotation.y=Math.sin(step)*.04*walk;torso.rotation.z=Math.sin(step)*.024*walk;head.rotation.set(-old*.07+Math.sin(q*1.4)*.016,Math.sin(q*.75)*.075,Math.sin(q*.9)*.023);jaw.rotation.x=0;jaw.visible=false;for(const {a,elbow,hand,s} of arms){a.rotation.set(Math.sin(step+s*Math.PI/2)*.40*walk+.025*Math.sin(q*1.7+s),0,s*(heavy?.12:.075));elbow.rotation.set(-.12-.17*walk,0,0);hand.rotation.x=.02*Math.sin(q*2+s);a.scale.setScalar(1);elbow.scale.setScalar(1);hand.scale.setScalar(1);}for(const {l,knee,s} of legs){l.rotation.x=Math.sin(step+s*Math.PI/2)*.48*walk;knee.rotation.x=Math.max(0,-Math.sin(step+s*Math.PI/2))*.62*walk;}}
  function speak(t){const q=Math.floor(t*15)/15;jaw.visible=true;jaw.rotation.x=.045+.23*Math.abs(Math.sin(q*12));head.rotation.x=(o.old?-.07:0)+.035*Math.sin(q*2.9);head.rotation.z=.025*Math.sin(q*1.9);arms[0].a.rotation.x=-.16+.10*Math.sin(q*2.7);arms[0].elbow.rotation.x=-.35+.12*Math.sin(q*2.7);}
  animate(0);
  return {root,hips,torso,head,jaw,arms,legs,body,skirt,speak,animate};
@@ -331,39 +331,41 @@ export function matinta(){
  if(form==='bird'){bird.animate(t,mode);return;}
  if(form==='hybrid'){monster.animate(t,mode);return;}
  const p=clamp(progress,0,1),q=Math.floor(t*18)/18;
- // Pose curves follow a deliberate eight-second arc: pain, collapse, wrench, emergence, scream.
+ // Pose curves follow a deliberate ten-second arc: pain, collapse, wrench, emergence, scream.
  const poses=[
  [0,.94,.15,0,-.06,0,.10,-.10,-.20,0],
- [.08,.94,.16,.02,-.06,0,.10,-.10,-.20,.05],
- [.12,.88,.38,.12,-.20,.08,.26,-.90,-1.28,.38],
- [.23,.62,1.02,-.20,.35,-.32,.49,-1.25,-1.43,.83],
- [.29,.61,.91,.28,.18,.38,.66,-.74,-1.12,.93],
- [.36,.70,.56,.26,-.48,.37,.82,-.80,-1.10,.88],
- [.48,.91,-.30,-.16,-.73,-.22,1.12,-.60,-.48,1],
- [.55,1.00,-.22,.12,-.56,.19,1.25,-.78,-.45,1],
- [.67,1.08,-.14,-.19,-.63,-.24,1.34,-.85,-.24,1],
- [.73,1.02,.23,-.09,-.30,-.13,.95,-.40,-.34,.72],
- [.84,.98,.48,.08,-.15,-.18,.42,-.27,-.20,.28],
- [.92,1.04,.43,.05,-.13,-.17,.25,-.20,-.20,.04],
- [1,1.04,.43,.04,-.13,-.17,.25,-.20,-.17,0]];
+ [.07,.94,.19,.04,-.07,.02,.12,-.18,-.28,.12],
+ [.13,.83,.42,.17,-.35,.17,.25,-1.05,-1.55,.64],
+ [.20,.68,.92,-.24,.30,-.39,.39,-1.25,-1.47,.95],
+ [.27,.55,1.10,.29,.42,.42,.48,-.92,-1.34,1],
+ [.33,.63,.84,-.33,-.39,-.47,.70,-.65,-1.12,.94],
+ [.40,.80,.12,.28,-.69,.29,.94,-.68,-.79,1],
+ [.47,.96,-.42,-.24,-.81,-.30,1.08,-.71,-.40,1],
+ [.52,1.01,-.36,.18,-.68,.22,1.26,-.75,-.48,1],
+ [.59,1.08,-.29,-.25,-.76,-.22,1.46,-.94,-.20,1],
+ [.66,1.03,.04,.14,-.55,.16,1.29,-.84,-.39,.98],
+ [.74,.80,.88,-.16,.15,-.27,.72,-.52,-.73,.66],
+ [.83,.94,.65,.10,-.23,-.20,.48,-.32,-.40,.28],
+ [.92,1.04,.57,.04,-.15,-.18,.30,-.29,-.26,.03],
+ [1,1.04,.57,.04,-.13,-.17,.25,-.34,-.27,0]];
  let idx=0;while(idx<poses.length-2&&p>=poses[idx+1][0])idx++;
  const A=poses[idx],B=poses[idx+1],u=clamp((p-A[0])/(B[0]-A[0]),0,1),v=u*u*(3-2*u),k=A.map((x,i)=>x+(B[i]-x)*v);
  const [,height,bend,twist,headX,headZ,armZ,armX,elbowX,pain]=k;
- const twitch=(Math.sin(q*29)+.35*Math.sin(q*41))*pain*.10,split=.50;
+ const twitch=(Math.sin(q*29)+.35*Math.sin(q*41))*pain*.14,split=.50;
  human.root.visible=p<split;monster.root.visible=p>=split;growth.visible=p>.10&&p<split;shroud.visible=p>.39&&p<.64;
  if(shroud.visible){const k=clamp((p-.39)/.11,0,1),open=clamp((p-.51)/.13,0,1);shroud.position.set(0,height+.46,.12);shroud.rotation.set(bend*.35,twist*.5,twitch);for(const {fan,side} of curtains){fan.scale.set(.18+.82*k,.25+.75*k,.6+.4*k);fan.rotation.set(.05,side*(.55+open*1.1),side*(.30-open*1.5));}}
  if(p<split){
  human.animate(t);human.hips.position.y=height;human.torso.rotation.set(bend,twist*.64,twist+twitch);
  human.head.rotation.set(headX,twitch,headZ+twitch);human.root.scale.set(1+p*.12,1+p*.22,1);
- human.jaw.visible=p>.10;human.jaw.rotation.x=.1+pain*.72;deformFace(clamp((p-.18)/.31,0,1));
+ human.jaw.visible=p>.10;human.jaw.rotation.x=.08+pain*1.02;deformFace(clamp((p-.18)/.31,0,1));
  const emergence=clamp((p-.10)/.37,0,1);for(const {arm,side} of sprouts){arm.scale.set(.15+.85*emergence,.12+.88*emergence,.35+.65*emergence);arm.rotation.set(.16+twitch,side*(-.75+emergence*.38),side*(-.65+emergence*.9));}
- for(const {a,elbow,hand,s} of human.arms){const clutch=p>.08&&p<.33?Math.sin((p-.08)/.25*Math.PI):0;a.rotation.set(armX+twitch*s,s*clutch*.62,s*(armZ-clutch*.32));elbow.rotation.x=elbowX-clutch*.26;hand.rotation.x=twitch*3+clutch*.35;a.scale.y=1+p*.45;hand.scale.y=1+p*.65;}
+ for(const {a,elbow,hand,s} of human.arms){const clutch=p>.08&&p<.33?Math.sin((p-.08)/.25*Math.PI):0;a.rotation.set(armX+twitch*s,s*clutch*.62,s*(armZ-clutch*.32));elbow.rotation.x=elbowX-clutch*.26;hand.rotation.x=twitch*3+clutch*.35;a.scale.y=1+p*.65;elbow.scale.y=1+p*.29;hand.scale.y=1+p*.83;}
  for(const {l,knee} of human.legs){l.rotation.x=-.47*pain;knee.rotation.x=.88*pain;}
  }else{
  const emerge=(p-split)/(1-split),grow=1-Math.pow(1-emerge,3);
  monster.root.scale.set(.91+.09*grow,.91+.09*grow,.91+.09*grow);
  monster.animate(t,'transform',clamp(.18+emerge*.82,0,1));
- monster.pose?.({height,bend,twist,headX,headZ,armZ,armX,elbowX,pain,twitch,spread:.30+.70*Math.sin(Math.PI*clamp((p-.46)/.49,0,1))});
+ monster.pose?.({height,bend,twist,headX,headZ,armZ,armX,elbowX,pain,twitch,spread:.46+.54*Math.sin(Math.PI*clamp((p-.46)/.49,0,1))});
  }
  }
  setForm('human');return {root,setForm,animate};
