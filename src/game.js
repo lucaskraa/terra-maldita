@@ -106,14 +106,14 @@ function nightLogic(dt){
  const e=events[phase][manifest];if(!e){entity.root.visible=false;return;}
  const dist=Math.hypot(player.x-e.x,player.z-e.z);entity.root.position.set(e.x,e.y,e.z);entity.root.rotation.y=Math.atan2(player.x-e.x,player.z-e.z);entity.root.visible=dist<34;
  if(phase==='night1'&&dist<7&&!scareDone.has('first')){scareDone.add('first');triggerScare('first');return;}
- whistleTime-=dt;if(whistleTime<=0){sound.whistle(e.x,e.z,player,yaw);whistleTime=10+Math.random()*8;}
+ if(transTime<0||transTime>=5.6){whistleTime-=dt;if(whistleTime<=0){sound.whistle(e.x,e.z,player,yaw);whistleTime=10+Math.random()*8;}}
  if(e.form==='human'){if(transTime<0){entity.setForm('human');entity.animate(t);if(dist<13&&visible(e)&&raised){transTime=0;sound.transform(sound.pan(e.x,e.z,player,yaw));say('O assobio vem dela.',3);}}
  else{transTime+=dt;if(transTime<5.6){entity.setForm('transform');entity.animate(t,'transform',transTime/5.6);}else{entity.setForm('hybrid');entity.animate(t,'idle');}}}
  else{entity.setForm('bird');if(phase==='night2'){entity.root.position.set(e.x+Math.cos(t*.48)*2.5,e.y+Math.sin(t*.75)*.65,e.z+Math.sin(t*.48)*2.5);entity.root.rotation.y=-t*.48;entity.animate(t,'fly');}else{entity.animate(t,'idle');}}
  const valid=record&&raised&&battery>0&&visible(e)&&(e.form!=='human'||transTime>=5.6);
  if(valid){hold+=dt;$('prompt').textContent='Mantenha a entidade no quadro · '+Math.min(100,Math.floor(hold/1.35*100))+'%';if(hold>=1.35){if(!evidence.includes(e.name))evidence.push(e.name);say('EVIDÊNCIA REGISTRADA — '+e.name,4);hold=0;manifest++;transTime=-1;whistleTime=0;sound.wings();entity.root.visible=false;
  if(phase==='night2'&&manifest===1&&!promised){openDialog('O assobio','A voz parece esperar uma resposta. O que você faz?',[['Prometer uma oferenda para amanhã',()=>{promised=true;save();say('O assobio parou por alguns segundos.',4);}],['Ficar em silêncio',()=>{promised=false;save();say('Ela não gostou do silêncio.',4);}]]);}
- if(phase==='night2'&&manifest===events.night2.length){triggerScare('final');entity.setForm('hybrid');entity.root.visible=true;entity.root.position.set(e.x,0,e.z);chaseTime=12;sound.transform();say('CORRA!',3);}updateGoal();save();}}
+ if(phase==='night2'&&manifest===events.night2.length){triggerScare('final');entity.setForm('hybrid');entity.root.visible=true;entity.root.position.set(e.x,0,e.z);chaseTime=12;say('CORRA!',3);}updateGoal();save();}}
  else hold=Math.max(0,hold-dt*.8);
 }
 function play(dt){
