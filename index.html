@@ -33,11 +33,20 @@
 #stage.nightvision.scaring{filter:grayscale(.7) sepia(.15) contrast(1.4)}
 #vignette{box-shadow:inset 0 0 115px 18px #0008}
 #build-version{position:absolute;bottom:8px;right:10px;font:10px monospace;color:#c5cbbb99;pointer-events:none;z-index:9;text-shadow:0 1px 2px #000}
+
+#stage canvas{image-rendering:pixelated}
+#hud.intro #objective,#hud.intro #cross{display:none}
+#hud.intro #caption{bottom:4%;font-size:clamp(12px,1.6vw,16px);max-width:85%;background:#0e1413d9}
+#hud.intro #prompt{top:15px;bottom:auto;text-align:right;padding-right:22px;font-size:11px;color:#d7dbd0}
+#hud.travel #prompt{bottom:21%;font-size:11px}
+#stage.scaring{filter:contrast(1.35) saturate(.65)}
+#dialog p{font-size:15px;line-height:1.6}
+#build-version{color:#e1e4d0b0}
 </style></head><body>
-<div id="stage"></div><div id="build-version">TM / 0.3.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
+<div id="stage"></div><div id="build-version">TM / 0.4.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
 <div id="hud"><div id="objective"><small>EP. 01 / investigação</small><span id="goal"></span></div><div id="cross">·</div><div id="prompt"></div><div id="caption"></div><div id="camera"><div class="left"><span id="rec">● STBY</span><br><span id="timecode">00:00</span></div><div class="right" id="battery"></div><div class="bottom" id="evidence"></div><div class="date">CAM 01 · HD<br>PARÁ / BRASIL · 2014</div></div></div>
-<div id="panel"><div id="card"><div class="kicker">ARQUIVO 01 • PARÁ • 2014</div><h1>TERRA<br>MALDITA</h1><p>EP. 01 — O Último Assobio. Uma mensagem anônima. Uma viagem ao Pará. Uma promessa que não deveria ser feita.</p><div class="buttons"><button class="primary" id="start" disabled>Carregando motor 3D…</button><button id="resume" hidden>Continuar</button><button id="lab" disabled>Estúdio da Matinta</button></div><p class="muted">Terror folclórico fictício · versão 0.3 · áudio recomendado · contém sustos</p><p class="muted" id="loaderror"></p></div></div>
+<div id="panel"><div id="card"><div class="kicker">ARQUIVO 01 • PARÁ • 2014</div><h1>TERRA<br>MALDITA</h1><p>EP. 01 — O Último Assobio. Uma mensagem anônima. Uma viagem ao Pará. Uma promessa que não deveria ser feita.</p><div class="buttons"><button class="primary" id="start" disabled>Carregando motor 3D…</button><button id="resume" hidden>Continuar</button><button id="lab" disabled>Estúdio da Matinta</button></div><p class="muted">Terror folclórico fictício · versão 0.4 · áudio recomendado · vozes do navegador · contém sustos</p><p class="muted" id="loaderror"></p></div></div>
 <div id="dialog"></div><div id="touch"><div class="pad"><button data-key="KeyW">↑</button><br><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div><button data-action="KeyE">E</button><button data-action="KeyC">C</button><button data-action="KeyR">REC</button><button data-action="KeyV">NV</button></div></div>
 <script type="module">
-import('./src/game.js?v=030').catch(e=>{console.error(e);document.getElementById('loaderror').textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
+import('./src/game.js?v=040').catch(e=>{console.error(e);document.getElementById('loaderror').textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
 </script></body></html>
