@@ -1,5 +1,5 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-export const LEGENDS={matinta:{name:'Matinta Pereira',region:'Pará · Amazônia',query:'matinta pereira lenda pará assobio',image:'https://upload.wikimedia.org/wikipedia/commons/d/d3/Matinta_Perera.png',credit:'Victor Maya · CC BY-SA 4.0',facts:['Relatos orais descrevem manifestações humanas e de ave.','Um assobio noturno denuncia sua presença.','Em algumas versões, promete-se fumo ou café.','Na manhã seguinte, alguém pode cobrar a promessa.']}};
+export const LEGENDS={matinta:{name:'Matinta Pereira',region:'Pará · Amazônia',query:'matinta pereira lenda pará assobio',image:'https://upload.wikimedia.org/wikipedia/commons/d/d3/Matinta_Perera.png',credit:'Victor Maya · CC BY-SA 4.0',facts:['Em muitos causos do Pará, a Matinta é uma mulher que se transforma em ave.','Quem escuta seu assobio de madrugada diz que ela está por perto.','Há quem prometa fumo ou café para que o assobio pare.','Na manhã seguinte, uma mulher pode aparecer para cobrar o que foi prometido.']}};
 export function createIntro(legend=LEGENDS.matinta){
  const scene=new T.Scene();scene.background=new T.Color(0x141c1c);scene.fog=new T.FogExp2(0x141c1c,.035);
  const camera=new T.PerspectiveCamera(48,1,.04,35);
@@ -10,7 +10,7 @@ export function createIntro(legend=LEGENDS.matinta){
  box(wood,0,.79,-1.05,3.15,.12,1.27);for(const x of [-1.4,1.4])for(const z of [-1.55,-.55])box(wood,x,.39,z,.13,.78,.13);
  box(black,0,.885,-1,1.12,.07,.76);box(metal,0,.925,-1.02,1.06,.025,.68);box(black,0,.944,-1.14,.96,.012,.37);
  const keys=[];const rows=['1234567890-+=','qwertyuiop[]','asdfghjkl;ç','zxcvbnm,./',' '];const keyMat=material(0x292d30),keyTop=material(0x35393a);
- for(let i=0;i<5;i++)for(let j=0;j<13;j++){const k=box(keyMat,(j-6)*.069,.956,-1.29+i*.068,.059,.011,.054);keys.push(k);box(keyTop,0,.006,0,.054,.003,.046,k);}
+ const keyCanvas=document.createElement('canvas');keyCanvas.width=416;keyCanvas.height=160;const kctx=keyCanvas.getContext('2d');kctx.fillStyle='#393d3d';kctx.fillRect(0,0,416,160);kctx.font='14px monospace';kctx.textAlign='center';kctx.textBaseline='middle';kctx.fillStyle='#c5c4b9';for(let i=0;i<5;i++)for(let j=0;j<13;j++){kctx.fillText(rows[i][j]?.toUpperCase()||'',j*32+16,i*32+16);}const keyTexture=new T.CanvasTexture(keyCanvas);keyTexture.colorSpace=T.SRGBColorSpace;const labelMat=new T.MeshBasicMaterial({map:keyTexture});for(let i=0;i<5;i++)for(let j=0;j<13;j++){const k=box(keyMat,(j-6)*.069,.956,-1.29+i*.068,.059,.011,.054);keys.push(k);const geo=new T.PlaneGeometry(.052,.046);const uv=geo.attributes.uv;for(let n=0;n<uv.count;n++)uv.setXY(n,(j+uv.getX(n))/13,(4-i+uv.getY(n))/5);const label=new T.Mesh(geo,labelMat);label.position.y=.007;label.rotation.x=-Math.PI/2;k.add(label);}
  // A seated investigator's actual arms and articulated fingers, viewed in first person.
  const skin=material(0xa77b60),nail=material(0xb38a73),sleeve=material(0x38444a);
  const hands=[];
@@ -83,7 +83,7 @@ export function createIntro(legend=LEGENDS.matinta){
  }else{
  label('Buscai',32,129,36,'#386953',true);rect(210,94,774,51,'#fff');label(legend.query.slice(0,typed),229,127,24);label('⌕',947,127,25,'#3b6654');label('Todos     Imagens     Notícias     Mapas',32,179,19,'#596c65');rect(30,188,958,2,'#d6dad5');
  if(stage>=4){label('Resultados de pesquisa  ·  Tradição oral',32,220,16,'#737b75');const results=[['Arquivo de cultura popular','Matinta Pereira: o assobio da madrugada',legend.facts[0]+' '+legend.facts[1]],['Caderno de causos amazônicos','Por que ninguém responde ao assobio?',legend.facts[2]+' '+legend.facts[3]],['Relatos da região Norte','Comunidades ribeirinhas e suas histórias','Versões diferentes atravessam gerações. Relatos não são comprovação de eventos sobrenaturais.']];let y=259;for(const r of results){label(r[0],32,y,15,'#60746a');label(r[1],32,y+29,24,'#345d89',true);wrap(r[2],32,y+57,580,19);y+=116;}rect(651,210,344,395,'#e6e7df');ctx.drawImage(art,661,220,324,342);label('Matinta Pereira — arte fictícia',662,586,17,'#354138',true);}
- if(stage>=5){rect(30,608,961,26,'#345a45');label('Pesquisa salva • destino confirmado',45,627,15,'#fff',true);}
+ if(stage>=5){rect(30,608,961,26,'#345a45');label('Pesquisa salva · localização recebida pelo inscrito',45,627,15,'#fff',true);}
  }
  tex.needsUpdate=true;
  }
