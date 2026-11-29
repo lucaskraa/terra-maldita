@@ -20,7 +20,11 @@ export function createWorld(){
  const colliders=[],doors=[],lights=[];const g=new T.Group();scene.add(g);
  const ground=box(g,grass,9,-.2,-21,72,.4,188);ground.material.map.repeat.set(16,32);
  const pathMat=soil.clone();pathMat.map=organicTexture('dirt');pathMat.map.repeat.set(2,12);pathMat.map.needsUpdate=true;
- box(g,pathMat,0,.015,-4,6,.035,77);box(g,soil,-12,.02,23,23,.04,4);box(g,soil,12,.018,-10,26,.04,3.5);box(g,soil,10,.018,-33,25,.04,3.5);
+ // Organic paths connect all gameplay destinations, while keeping collision routes clear.
+ const pv=[],pu=[];const rows=[];for(let i=0;i<=78;i++){const z=34-i,center=Math.sin(z*.105)*.85+Math.sin(z*.23)*.25,width=2.05+.35*Math.sin(z*.25);rows.push([[center-width,.021,z],[center+width,.021,z]]);}
+ for(let i=0;i<rows.length-1;i++)for(const p of [rows[i][0],rows[i][1],rows[i+1][1],rows[i][0],rows[i+1][1],rows[i+1][0]]){pv.push(...p);pu.push(p[0]*.18,p[2]*.18);}
+ const pg=new T.BufferGeometry();pg.setAttribute('position',new T.Float32BufferAttribute(pv,3));pg.setAttribute('uv',new T.Float32BufferAttribute(pu,2));pg.computeVertexNormals();const pm=pathMat.clone();pm.side=T.DoubleSide;scene.add(new T.Mesh(pg,pm));
+ box(g,soil,-12,.02,23,23,.04,3.1);for(const [x,z,w,d] of [[-6,18,12,2.4],[6,17,12,2.1],[-6,-1,12,2.2],[6,-3,12,2.4],[-6,-20,12,2.1],[6,-22,12,2.4],[0,-34,5,3]])box(g,pathMat,x,.016,z,w,.025,d);
  // Água em uma única malha. Reflexo do céu e ondas analíticas, sem renderizar outra câmera.
  const waterUniforms={uTime:{value:0},uNight:{value:0},uFog:{value:new T.Color(0x91a8a8)},uDensity:{value:.013},uBoat:{value:new T.Vector2(-37,-64)},uHeading:{value:0},uMoving:{value:0}};
  const waterMat=new T.ShaderMaterial({uniforms:waterUniforms,vertexShader:`
@@ -98,8 +102,18 @@ export function createWorld(){
  const lamp=new T.PointLight(0xffba72,0,9,2);lamp.position.set(0,2.35,front-.4);h.add(lamp);lights.push(lamp);
  const sign=document.createElement('canvas');sign.width=256;sign.height=64;const ctx=sign.getContext('2d');ctx.fillStyle='#39362c';ctx.fillRect(0,0,256,64);ctx.fillStyle='#d1c6a5';ctx.font='bold 24px Georgia';ctx.textAlign='center';ctx.fillText(name,128,41);const tex=new T.CanvasTexture(sign);tex.colorSpace=T.SRGBColorSpace;const sg=new T.Mesh(new T.PlaneGeometry(1.9,.48),new T.MeshBasicMaterial({map:tex}));sg.position.set(0,2.87,front+.23);h.add(sg);
  }
- house(-11,14,6,5,0xaba38a,'HOSPEDAGEM');house(10,13,6,5,0x9d846a,'DONA LÚCIA');house(-10,-5,7,6,0xa18d69,'MERCEARIA');house(11,-8,6,5,0x8e9b85,'PESCADOR');house(-12,-24,6,5,0x928473,'CASA FECHADA');house(12,-27,6,5,0xb0a18a,'DONA AMÉLIA');
+ house(-11,14,6,5,0xaba38a,'HOSPEDAGEM');house(10,13,6,5,0x9d846a,'DONA LÚCIA');house(-10,-5,7,6,0xa18d69,'MERCEARIA');house(11,-8,6,5,0x8e9b85,'PESCADOR');house(-12,-24,6,5,0x928473,'CASA DE ELIAS');house(12,-27,6,5,0xb0a18a,'DONA AMÉLIA');
  house(0,-39,5,6,0xb6aa92,'CAPELA');box(g,wood,0,4.0,-36,.13,1.1,.13);box(g,wood,0,4.27,-36,.72,.13,.13);
+ // The missing man's yard: boarded window, abandoned offering and evidence marker.
+ for(let j=0;j<3;j++){const board=box(g,darkWood,-13.68,1.42+j*.23,-21.35,1.18,.14,.10);board.rotation.z=(j-1)*.09;}
+ box(g,darkWood,-10.0,.29,-20.7,.65,.58,.48);box(g,wood,-10,.61,-20.7,.75,.075,.58);
+ cylinder(g,m(0x9f9982),-10.12,.72,-20.72,.09,.065,.17,10);box(g,m(0x665341),-9.88,.68,-20.62,.16,.065,.10);
+ const clothline=m(0x655f4c);for(const [x,z] of [[-16,-18],[-19,-18],[-19,-24],[-16,-29]]){box(g,darkWood,x,.60,z,.13,1.2,.13);}
+ for(const z of [-18,-24,-29])box(g,wood,-17.5,.85,z,2.8,.09,.08);
+ // Covered fish stalls, slatted walkways and varied village landmarks.
+ for(const [x,z] of [[-15,9],[15,5],[-16,-10],[17,-18]]){const stall=new T.Group();stall.position.set(x,0,z);g.add(stall);for(const a of [-1,1])for(const b of [-1,1])box(stall,darkWood,a*.9,1.1,b*.65,.10,2.2,.10);const rr=box(stall,roof,0,2.25,0,2.25,.10,1.75);rr.rotation.x=.12;box(stall,wood,0,.8,0,1.8,.10,.72);for(let k=0;k<3;k++)box(stall,wood,-.55+k*.55,.95,.08,.35,.25,.29);}
+ for(let i=0;i<14;i++){const z=21.4-i*.55;box(g,wood,-21,.10,z,1.35,.13,.52);}
+ for(let i=0;i<8;i++){let z=-12-i*1.45;box(g,darkWood,19,.61,z,.12,1.22,.12);if(i<7)box(g,wood,19,.87,z-.72,.10,.12,1.5);}
  // Dock, posts and boats
  box(g,darkWood,-22,.05,23,8,.28,3.2);
  for(let i=0;i<21;i++)box(g,wood,-26+i*.4,.23,23,.34,.12,3.2);
@@ -120,12 +134,12 @@ export function createWorld(){
  for(let k=1;k<rings.length-1;k++)rail(rings[k][0],rings[k][3],.027,inside);
  }
  // Closed stem and triangular foredeck above the waterline, with a real cap at the bow.
- const bowV=[],bowUV=[];for(let k=5;k<sections.length-1;k++){const [z,w,h]=sections[k],[zz,ww,hh]=sections[k+1];for(const p of [[-w*.98,.30+h*.64,z],[w*.98,.30+h*.64,z],[ww*.98,.30+hh*.64,zz],[-w*.98,.30+h*.64,z],[ww*.98,.30+hh*.64,zz],[-ww*.98,.30+hh*.64,zz]]){bowV.push(...p);bowUV.push(p[0]*.8,p[2]*.5);}}const bowGeo=new T.BufferGeometry();bowGeo.setAttribute('position',new T.Float32BufferAttribute(bowV,3));bowGeo.setAttribute('uv',new T.Float32BufferAttribute(bowUV,2));bowGeo.computeVertexNormals();const bowMat=inside.clone();bowMat.side=T.DoubleSide;boat.add(new T.Mesh(bowGeo,bowMat));box(boat,gunwale,0,.48,2.60,.085,.38,.10);
+ const bowV=[],bowUV=[];for(let k=5;k<sections.length-1;k++){const [z,w,h]=sections[k],[zz,ww,hh]=sections[k+1];for(const p of [[-w*.98,.30+h*.64,z],[w*.98,.30+h*.64,z],[ww*.98,.30+hh*.64,zz],[-w*.98,.30+h*.64,z],[ww*.98,.30+hh*.64,zz],[-ww*.98,.30+hh*.64,zz]]){bowV.push(...p);bowUV.push(p[0]*.8,p[2]*.5);}}const bowGeo=new T.BufferGeometry();bowGeo.setAttribute('position',new T.Float32BufferAttribute(bowV,3));bowGeo.setAttribute('uv',new T.Float32BufferAttribute(bowUV,2));bowGeo.computeVertexNormals();const bowMat=inside.clone();bowMat.side=T.DoubleSide;boat.add(new T.Mesh(bowGeo,bowMat));box(boat,gunwale,0,.38,2.57,.15,.69,.22);box(boat,inside,0,.49,2.13,.47,.11,.50);
  const bottomV=[],bottomUV=[];for(let k=0;k<sections.length-1;k++){const [z,w]=sections[k],[zz,ww]=sections[k+1];for(const p of [[-w*.52,.062,z],[w*.52,.062,z],[ww*.52,.062,zz],[-w*.52,.062,z],[ww*.52,.062,zz],[-ww*.52,.062,zz]]){bottomV.push(...p);bottomUV.push(p[0],p[2]);}}
  const bottomGeo=new T.BufferGeometry();bottomGeo.setAttribute('position',new T.Float32BufferAttribute(bottomV,3));bottomGeo.setAttribute('uv',new T.Float32BufferAttribute(bottomUV,2));bottomGeo.computeVertexNormals();const bottomMat=inside.clone();bottomMat.side=T.DoubleSide;boat.add(new T.Mesh(bottomGeo,bottomMat));
  for(let n=0;n<17;n++){const z=-2.12+n*.25,half=.67-Math.max(0,Math.abs(z)-1.2)*.24;box(boat,inside,0,.148,z,half*2,.035,.235);}
  for(const z of [-1.55,-.38,.92]){box(boat,inside,0,.38,z,z>.8?1.26:1.40,.078,.36);for(const side of [-1,1])box(boat,gunwale,side*.48,.25,z,.075,.23,.10);}
- box(boat,gunwale,0,.28,-2.48,.84,.47,.07);
+ box(boat,gunwale,0,.28,-2.48,.84,.47,.14);
  const engine=new T.Group();engine.position.set(0,.36,-2.50);boat.add(engine);box(engine,black,0,.17,0,.40,.32,.38);box(engine,m(0x67716b),0,.35,0,.39,.08,.35);box(engine,m(0x7e8580),0,-.16,0,.11,.47,.12);box(engine,black,0,-.40,-.04,.17,.14,.21);const tiller=box(engine,black,.08,.20,.36,.055,.06,.62);tiller.rotation.y=.23;
  for(let n=0;n<9;n++){const r=new T.Mesh(new T.TorusGeometry(.12+n*.009,.014,5,15),m(0x9c8768));r.rotation.x=Math.PI/2;r.position.set(.35,.20+n*.009,1.48);boat.add(r);}
  box(boat,m(0x9c6648),-.39,.26,.25,.28,.30,.42);box(boat,black,-.39,.43,.25,.13,.045,.12);
@@ -149,7 +163,7 @@ export function createWorld(){
  const bushes=new T.InstancedMesh(crownGeo,crownMat,420);for(let i=0;i<420;i++){let x=(rand()>.5?1:-1)*(16+rand()*7),z=-50+rand()*82;dummy.position.set(x,.35+rand()*.7,z);dummy.scale.set(.8+rand()*1.2,.7+rand()*.8,1);dummy.rotation.set(rand()*.8,rand()*6.28,rand()*.5);dummy.updateMatrix();bushes.setMatrixAt(i,dummy.matrix);}scene.add(bushes);
  // Gramíneas e samambaias recortadas, com variação de altura nas margens das trilhas.
  const gc=document.createElement('canvas');gc.width=gc.height=128;const gx=gc.getContext('2d');for(let i=0;i<30;i++){const x=64+(rand()-.5)*48,tip=64+(rand()-.5)*117,y=8+rand()*75;gx.fillStyle=['#64734a','#88905d','#405737'][i%3];gx.beginPath();gx.moveTo(x-2,128);gx.quadraticCurveTo(x,y+30,tip,y);gx.quadraticCurveTo(x+5,y+40,x+2,128);gx.fill();}const gt=new T.CanvasTexture(gc);gt.colorSpace=T.SRGBColorSpace;const gm=new T.MeshStandardMaterial({map:gt,alphaTest:.4,side:T.DoubleSide,roughness:1});
- const weeds=new T.InstancedMesh(crownGeo,gm,600);for(let i=0;i<600;i++){let z=-47+rand()*79,x=(rand()>.5?1:-1)*(3.3+rand()*18);if(i%3===0)x=-22+rand()*3;dummy.position.set(x,.16+rand()*.14,z);dummy.scale.set(.35+rand()*.8,.3+rand()*.55,1);dummy.rotation.set(0,rand()*6.28,0);dummy.updateMatrix();weeds.setMatrixAt(i,dummy.matrix);}scene.add(weeds);
+ const weeds=new T.InstancedMesh(crownGeo,gm,600);for(let i=0;i<600;i++){let z=-47+rand()*79,x=(rand()>.5?1:-1)*(3.8+rand()*17.5);if(i%3===0)x=-22+rand()*3;dummy.position.set(x,.16+rand()*.14,z);dummy.scale.set(.35+rand()*.8,.3+rand()*.55,1);dummy.rotation.set(0,rand()*6.28,0);dummy.updateMatrix();weeds.setMatrixAt(i,dummy.matrix);}scene.add(weeds);
  // Margem oposta, sem expor o fim do rio durante a viagem.
  box(scene,m(0x526246,texture('soil')),-119,-.23,-21,30,.42,210);
  for(let i=0;i<12;i++){let x=(i%2?-1:1)*4.4,z=25-i*5.4;box(g,darkWood,x,.8,z,.11,1.6,.11);box(g,wood,x,.65,z-1.4,.07,.12,2.5);}
@@ -190,7 +204,7 @@ export function createWorld(){
 
  const entity=matinta();scene.add(entity.root);entity.root.visible=false;
  let isNight=false;
- function lighting(n){isNight=n;scene.background.set(n?0x121e25:0x91a8a8);scene.fog.color.copy(scene.background);scene.fog.density=n?.035:.015;hemi.intensity=n?.48:1.55;hemi.color.set(n?0x849db4:0xdde7c9);sun.intensity=n?.25:2.4;sun.color.set(n?0x8296bd:0xffe3ba);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?8:0;l.visible=false;});npcs.forEach(p=>p.root.visible=!n);}
+ function lighting(n){isNight=n;scene.background.set(n?0x121e25:0x91a8a8);scene.fog.color.copy(scene.background);scene.fog.density=n?.035:.015;hemi.intensity=n?.48:1.55;hemi.color.set(n?0x849db4:0xdde7c9);sun.intensity=n?.25:2.4;sun.color.set(n?0x8296bd:0xffe3ba);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?5.5:0;l.visible=false;});npcs.forEach(p=>p.root.visible=!n);}
  function blocked(x,z,r=.29){if(x< -24||x>25||z< -46||z>34)return true;return colliders.some(b=>Math.abs(x-b.x)<b.w/2+r&&Math.abs(z-b.z)<b.d/2+r)||doors.some(d=>!d.open&&Math.abs(x-d.x)<.58+r&&Math.abs(z-d.z)<.16+r);}
  function animate(t,viewer){waterUniforms.uTime.value=t;if(viewer&&isNight){const near=lights.map(l=>({l,d:l.getWorldPosition(new T.Vector3()).distanceToSquared(viewer)})).sort((a,b)=>a.d-b.d).slice(0,3).map(x=>x.l);lights.forEach(l=>l.visible=near.includes(l));}boatMotion+=(Math.min(1,Math.abs(boat.position.z-lastBoatZ)*16)-boatMotion)*.10;lastBoatZ=boat.position.z;waterUniforms.uBoat.value.set(boat.position.x,boat.position.z);waterUniforms.uHeading.value=boat.rotation.y;waterUniforms.uMoving.value=boatMotion;engine.rotation.y=Math.sin(t*.8)*.026;engine.rotation.z=Math.sin(t*24)*.006*boatMotion;ripples.visible=false;npcs.forEach((p,i)=>{if(p.root.visible)p.animate(t+i);});doors.forEach(d=>{d.root.rotation.y+=( (d.open?-Math.PI*.52:0)-d.root.rotation.y)*.13;});pilot.animate(t);pilot.hips.position.y=.94;pilot.torso.rotation.x=.13+.018*Math.sin(t*2.1);pilot.torso.rotation.z=.025*Math.sin(t*1.4);pilot.legs.forEach(({l,knee})=>{l.rotation.x=-Math.PI*.48;knee.rotation.x=Math.PI*.43;});pilot.arms.forEach(({a,elbow},i)=>{a.rotation.x=-.46+.035*Math.sin(t*2.3+i);a.rotation.z=(i===0?-.24:.13);elbow.rotation.x=-.82+.025*Math.sin(t*1.8+i);});pilot.head.rotation.y=.12+.23*Math.sin(t*.65);pilot.head.rotation.z=.035*Math.sin(t*1.4);}
  // Agrupa caixas estáticas por material: mantém portas e luzes móveis separadas.
