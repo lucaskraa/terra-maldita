@@ -2,6 +2,12 @@
 
 > Nem toda história merece ser gravada.
 
+## Reconstrução Integral 2.0
+
+Esta branch ativa substitui o motor de campanha anterior por uma investigação original em Vila do Ingá, com sete capítulos, mapa próprio, diário, decisões e três finais. A entrada principal é `index.html`; os sistemas novos estão em `src/rebuild/`.
+
+Capturas reais do menu, abertura, diário e finais estão em `artifacts/rebuild-2/`. O estado técnico e as limitações verificadas estão em `REBUILD_STATUS.md`.
+
 **EP. 01 — O Último Assobio** · build TM / 0.40.0
 
 Um criador de vídeos investiga a Matinta Pereira em uma comunidade ribeirinha fictícia do Pará, em 2014. A narrativa e a criatura são interpretações ficcionais do folclore; versões da tradição oral variam entre regiões e famílias.
