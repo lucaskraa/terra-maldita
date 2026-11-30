@@ -23,6 +23,7 @@ export function createEvidenceClip(){
  let seed=21;const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
  for(let i=0;i<31;i++){const x=-13+random()*26,z=-19+random()*13,h=4+random()*5;const tr=new T.Mesh(new T.CylinderGeometry(.09,.25,h,7),wood);tr.position.set(x,h/2,z);scene.add(tr);const c=new T.Mesh(new T.IcosahedronGeometry(1,0),leaf);c.scale.set(2.0,h*.38,1.9);c.position.set(x,h,z);scene.add(c);}
  for(let i=0;i<11;i++){const x=-5+i*.85;box(x,.62,-7,.10,1.25,.11,dark);if(i<10)box(x+.42,.83,-7,.84,.10,.10,wood);}
+ const futureCamera=new T.Group();scene.add(futureCamera);futureCamera.position.set(-.88,.64,-4.9);box(0,0,0,.01,.01,.01,dark).visible=false;const camBody=new T.Mesh(new T.BoxGeometry(.32,.18,.19),dark);futureCamera.add(camBody);const stripe=new T.Mesh(new T.BoxGeometry(.16,.04,.195),mat(0xd8d3b9));stripe.position.y=-.04;futureCamera.add(stripe);const lens=new T.Mesh(new T.CylinderGeometry(.055,.055,.07,8),dark);lens.rotation.x=Math.PI/2;lens.position.z=.12;futureCamera.add(lens);futureCamera.visible=false;
  const figure=matinta();scene.add(figure.root);figure.root.position.set(1.6,0,-7.8);figure.root.rotation.y=Math.PI*.12;
  scene.add(new T.HemisphereLight(0x637e72,0x141b13,.55));const lamp=new T.SpotLight(0xc3c7a7,40,20,Math.PI/6,.65,1.6);camera.add(lamp,lamp.target);lamp.target.position.set(0,0,-1);scene.add(camera);
  const windowLight=new T.PointLight(0xbd9868,.8,5,2);windowLight.position.set(-4,1.8,-2.7);scene.add(windowLight);
@@ -31,7 +32,7 @@ export function createEvidenceClip(){
  const turn=Math.max(0,Math.min(1,(q-2.2)/1.1));look.x=-2.8+turn*4.4;
  const panic=Math.max(0,Math.min(1,(q-10.8)/1.1));const recoil=Math.max(0,Math.min(1,(q-12.0)/.8));camera.position.set(.12+Math.sin(q*4)*.025+panic*.18,1.56+Math.sin(q*7)*.018-recoil*.32,2.8+panic*.85);
  camera.lookAt(look);camera.rotateZ(Math.sin(q*3.1)*.016+panic*.09*Math.sin(q*13));
- figure.root.visible=(q>=4.1&&q<6.6)||(q>=10.65&&q<11.12);
+ figure.root.visible=(q>=4.1&&q<6.6)||(q>=10.65&&q<11.12);futureCamera.visible=q>=7.0&&q<10.2;if(futureCamera.visible){look.set(-.88,.68,-4.9);camera.lookAt(look);}
  figure.root.position.set(1.6-.20*Math.max(0,q-9),0,-7.8+Math.max(0,q-10)*.62);
  if(q<9){figure.setForm('human');figure.root.position.x=1.6-.35*Math.max(0,q-4.1);figure.animate(q,'idle');}else{figure.setForm('bird');figure.root.position.set(-4.15,1.2,-2.77);figure.animate(q,'idle');}windowLight.intensity=q>8.7&&q<10.2?.08:.8;
  lamp.intensity=q<13.1?42*(1-.32*panic)*(q>10.8?.82+.18*Math.sin(q*17):1):0;const old=renderer.getRenderTarget();renderer.setRenderTarget(target);renderer.render(scene,camera);renderer.setRenderTarget(old);}
