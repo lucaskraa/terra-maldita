@@ -100,7 +100,7 @@ export function createIntro(legend=LEGENDS.matinta){
  box(black,0,0,0,.24,.15,.32,camcorder);box(metal,-.075,.015,.01,.10,.125,.26,camcorder);
  const lens=new T.Mesh(new T.CylinderGeometry(.073,.073,.09,12),black);lens.rotation.x=Math.PI/2;lens.position.set(0,0,-.18);camcorder.add(lens);
  const glassLens=new T.Mesh(new T.CylinderGeometry(.053,.053,.008,12),material(0x40545c));glassLens.rotation.x=Math.PI/2;glassLens.position.set(0,0,-.23);camcorder.add(glassLens);
- box(black,0,.12,.02,.12,.035,.23,camcorder);for(const z of [-.07,.11])box(black,0,.08,z,.055,.09,.045,camcorder);box(material(0x6b8179),-.126,.015,.04,.004,.073,.12,camcorder);box(material(0x9c4339),.085,.077,.085,.025,.009,.025,camcorder);
+ box(black,0,.12,.02,.12,.035,.23,camcorder);for(const z of [-.07,.11])box(black,0,.08,z,.055,.09,.045,camcorder);box(material(0x6b8179),-.126,.015,.04,.004,.073,.12,camcorder);box(material(0x9c4339),.085,.077,.085,.025,.009,.025,camcorder);box(material(0xd8d3b9),.119,-.047,.045,.006,.035,.13,camcorder);
  for(let j=0;j<3;j++){box(black,-.65+j*.13,.89,-.56,.11,.035,.075);box(metal,-.65+j*.13,.909,-.56,.07,.003,.04);}
  const rust=material(0x69594b),ivory=material(0xc2bca4);const wallClock=new T.Group();wallClock.position.set(.75,2.35,-2.64);scene.add(wallClock);wallClock.add(new T.Mesh(new T.CircleGeometry(.19,12),ivory));for(let q=0;q<12;q++){const a=q*Math.PI/6;const tick=box(rust,Math.sin(a)*.16,Math.cos(a)*.16,.006,.012,.029,.009,wallClock);tick.rotation.z=-a;}box(black,-.04,.045,.014,.014,.14,.012,wallClock).rotation.z=.72;box(black,.02,-.025,.017,.018,.09,.012,wallClock).rotation.z=-2.25;
  const mugRing=new T.Mesh(new T.TorusGeometry(.044,.012,5,8),material(0x9b8e72));mugRing.position.set(.923,.93,-.65);scene.add(mugRing);

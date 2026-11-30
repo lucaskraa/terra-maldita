@@ -1,9 +1,9 @@
 import * as T from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {createWorld} from './world.js?v=133';
+import {createWorld} from './world.js?v=134';
 import {matinta,person} from './characters.js?v=130';
 import {Sound} from './audio.js?v=132';
-import {createIntro} from './intro.js?v=133';
-import {Voices} from './voices.js?v=127';
+import {createIntro} from './intro.js?v=134';
+import {Voices} from './voices.js?v=134';
 import {createTitleScene} from './title.js?v=102';
 import {ps1Scene} from './ps1.js?v=130';
 import {caseFiles,hauntEvents,caseSummary,chapterReady} from './case.js?v=132';
@@ -105,13 +105,24 @@ function rescueLoop(dt){
  $('caption').textContent=q<2?'[Passos sobre o trapiche]':q<6?'Raimundo: '+voices.caption('event_03',"Não olha pra trás, rapaz!"):'[O assobio continua, mesmo longe da margem.]';
  $('stage').style.setProperty('--rest-dark',String(T.MathUtils.smoothstep(q,9,11)));if(q>=11){$('stage').style.removeProperty('--rest-dark');finish(offeringDelivered?'kept':'broken');}w.syncWater();
 }
+function inspectCase(doc){
+ sound.paper();
+ const accept=()=>{caseFound.add(doc.id);updateGoal();save();};
+ if(doc.id==='reel'&&!caseFound.has(doc.id)){
+  openDialog('Sala de projeção / seletor de rolo','Três rolos estão numerados. O registro da hospedagem indicava um horário. Qual deles devo montar?',[
+   ['02:13 — o primeiro chamado',()=>{sound.radioPulse(-.3);openDialog('Rolo incorreto','A imagem repete o mesmo quadro. O horário não coincide com a ficha da hospedagem.',[['Tentar outro rolo',()=>inspectCase(doc)]]);}],
+   ['04:13 — a saída prevista',()=>{accept();sound.radioPulse(.15);openDialog(doc.title,doc.text,[['Guardar o rolo',()=>{}]]);}],
+   ['23:18 — a mensagem',()=>{sound.radioPulse(.3);openDialog('Rolo incorreto','A gravação ainda não mostra o trapiche. Preciso encontrar a última sessão.',[['Tentar outro rolo',()=>inspectCase(doc)]]);}],
+   ['Voltar',()=>{}]]);
+ }else{accept();openDialog(doc.title,doc.text,[['Anotar no caderno',()=>{}]]);}
+}
 function nearTarget(){
  if(escapeActive)return Math.hypot(player.x+22.5,player.z-23)<2.8&&escapeClock>=7?{label:'Embarcar com Raimundo',fn:boardBoat}:null;
- if(phase==='night2'&&promised&&!offeringDelivered&&Math.hypot(player.x+10,player.z+20.7)<2.0)return {label:'Deixar fumo e café para a Matinta',fn:()=>{offeringDelivered=true;save();say('A oferenda ficou na mesa. O assobio cessou por um momento.',5);}};
+ if(phase==='night2'&&promised&&!offeringDelivered&&Math.hypot(player.x+10,player.z+20.7)<2.0)return {label:'Devolver o rolo e deixar fumo e café',fn:()=>{offeringDelivered=true;save();say('O rolo e a oferenda ficaram na mesa. O assobio cessou.',5);}};
  if(Math.hypot(player.x-9.6,player.z-22.0)<2.1)return {label:'Examinar rádio da comunidade',fn:()=>{clues.add('Rádio');sound.doubleWhistle(9.6,22,player,yaw);updateGoal();save();openDialog('Rádio · 02:13','Fita 03, 02:13. O primeiro assobio está no canal esquerdo; o segundo, no direito. Entre eles, uma voz diz “Irene”. Elias já não estava em casa quando a fita foi gravada. A data do áudio é a mesma do vídeo recebido.',[['Guardar pista',()=>{}]]);}};
  if(Math.hypot(player.x-2.9,player.z+34.8)<2.0)return {label:'Examinar caderno da capela',fn:()=>{clues.add('Capela');updateGoal();save();openDialog('Caderno · 17/08/2014','17 de agosto, 01:48. “Respondi pensando que era Antônio. O som veio do outro lado da janela. Prometi fumo para amanhã.” A última frase foi riscada: “Se eu não voltar, não deixem ninguém responder por mim.”',[['Guardar pista',()=>{}]]);}};
  if(Math.hypot(player.x+10,player.z+20.7)<1.8)return {label:'Examinar oferenda de Elias',fn:()=>{foundEliasClue=true;clues.add('Elias');save();openDialog('Caderno de investigação','A xícara está seca; o fumo continua embrulhado. Sob ela há um bilhete de Elias: “Amélia, deixo aqui antes de clarear.” Ele não chegou a abrir o pacote. A promessa e a hora da fita parecem ligadas.',[['Guardar anotação',()=>{updateGoal();}]]);}};
- const doc=caseFiles.find(d=>d.stage===phase&&Math.hypot(player.x-d.x,player.z-d.z)<1.40);if(doc)return {label:'Examinar '+doc.label,fn:()=>{caseFound.add(doc.id);updateGoal();save();sound.paper();openDialog(doc.title,doc.text,[['Anotar no caderno',()=>{}]]);}};
+ const doc=caseFiles.find(d=>d.stage===phase&&Math.hypot(player.x-d.x,player.z-d.z)<1.40);if(doc)return {label:'Examinar '+doc.label,fn:()=>{inspectCase(doc);}};
  if(Math.hypot(player.x-lodge.x,player.z-lodge.z)<2.3)return {label:'Hospedagem / descansar ou recarregar',fn:rest};
  if(phase.startsWith('day')){let n=w.npcs.find(n=>Math.hypot(player.x-n.x,player.z-n.z)<2.7);if(n)return {label:'Conversar com '+n.name,fn:()=>talk(n)};}
  let d=w.doors.find(d=>Math.hypot(player.x-d.x,player.z-d.z)<1.8);if(d)return {label:(d.open?'Fechar':'Abrir')+' porta',fn:()=>{d.open=!d.open;sound.noise(.36,.12,230);}};
@@ -204,7 +215,7 @@ function updateScare(dt){
 function suspense(dt){
  if(mode!=='play'||paused||dialog||escapeActive||scareTime>0)return;
  hauntClock+=dt;
- if(activeHaunt){if(hauntClock>=hauntUntil){w.haunt.clear();activeHaunt=null;sound.releaseDread();}else w.haunt.update(activeHaunt.kind,hauntUntil-hauntClock,t);return;}
+ if(activeHaunt){if(hauntClock>=hauntUntil){w.haunt.clear();activeHaunt=null;sound.releaseDread();}else w.haunt.update(activeHaunt.kind,hauntUntil-hauntClock,t,activeHaunt,player,camera);return;}
  if(voices.speaking||hauntClock<4)return;
  const e=hauntEvents.find(x=>x.phase===phase&&!hauntSeen.has(x.id)&&Math.hypot(player.x-x.x,player.z-x.z)<x.r&&(phase.startsWith('night')?manifest:interviews.size)>=x.after);
  if(!e)return;hauntSeen.add(e.id);activeHaunt=e;hauntUntil=hauntClock+e.duration;save();
@@ -214,7 +225,7 @@ function suspense(dt){
  else if(e.kind==='echo')sound.doubleWhistle(e.x,e.z,player,yaw);
  else if(e.kind==='bell'){sound.tone({freq:415,end:407,duration:2.2,volume:.055,pan});sound.tone({freq:675,end:667,duration:1.4,volume:.023,pan});}
  else if(e.kind==='shadow'||e.kind==='watch')sound.noise(.7,.035,180,pan);else if(e.kind==='signal')sound.radioPulse(pan);
- w.haunt.update(e.kind,e.duration,t);if(e.text)say(e.text,e.duration);
+ w.haunt.update(e.kind,e.duration,t,e,player,camera);if(e.text)say(e.text,e.duration);
 }
 function nightLogic(dt){
  if(!phase.startsWith('night'))return;
@@ -228,7 +239,7 @@ function nightLogic(dt){
  else{entity.setForm('bird');if(phase==='night2'&&manifest===1){entity.root.position.set(e.x+Math.cos(t*.48)*2.5,e.y+Math.sin(t*.75)*.65,e.z+Math.sin(t*.48)*2.5);entity.root.rotation.y=Math.atan2(-Math.sin(t*.48),Math.cos(t*.48));entity.animate(t,'fly');}else{entity.animate(t,dist<9&&Math.sin(t*.8)>.55?'threat':'idle');}}
  const aimed=record&&raised&&battery>0&&visible(e)&&(e.form!=='human'||transTime>=10),valid=aimed&&(captureDown||keys.has('Space'));if(aimed&&!valid)$('prompt').textContent='SEGURE O BOTÃO ESQUERDO / ESPAÇO PARA REGISTRAR';
  if(valid){hold+=dt;$('prompt').textContent='Mantenha a entidade no quadro · '+Math.min(100,Math.floor(hold/2.1*100))+'%';if(hold>=2.1){if(!evidence.includes(e.name))evidence.push(e.name);say('EVIDÊNCIA REGISTRADA — '+e.name,4);hold=0;manifest++;transTime=-1;whistleTime=0;sound.wings();entity.root.visible=false;
- if(phase==='night2'&&manifest===1&&!promised){openDialog('O assobio','A voz repete a promessa de Elias. Você vai devolvê-la ou ficar em silêncio?',[['Prometer uma oferenda para amanhã',()=>{promised=true;save();say('Leve a oferenda à mesa de Elias antes de seguir até a capela.',7);}],['Ficar em silêncio',()=>{promised=false;save();say('Ela não gostou do silêncio.',4);}]],'screen_night_choice_01');}
+ if(phase==='night2'&&manifest===1&&!promised){openDialog('O assobio','A voz repete a promessa de Elias. Você vai devolvê-la ou ficar em silêncio?',[['Prometer devolver o rolo e a oferenda',()=>{promised=true;save();say('Devolva a fita e a oferenda à mesa de Elias antes de seguir até a capela.',7);}],['Ficar em silêncio',()=>{promised=false;save();say('Ela não gostou do silêncio.',4);}]],'screen_night_choice_01');}
  if(phase==='night2'&&manifest===events.night2.length){beginEscape(e);}updateGoal();save();}}
  else hold=Math.max(0,hold-dt*.8);
 }
@@ -283,7 +294,7 @@ if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(lo
  introAt(seconds){testStepping=true;mode='intro';resize();hidePanel();intro.update(0);for(let q=.04;q<seconds;q+=.04)intro.update(q);intro.update(seconds);intro.renderEvidence(renderer,seconds);renderer.render(intro.scene,intro.camera);return renderer.info.render.calls;},
  visualAt(name,night=false){testStepping=true;hidePanel();mode='play';resize();w.lighting(night);const p=w.landmarks.find(x=>x.name===name);if(!p)throw Error('Unknown landmark '+name);camera.position.set(p.x-3.5,2.15,p.z+8.0);camera.lookAt(p.x,1.8,p.z);camera.fov=63;camera.updateProjectionMatrix();renderer.render(w.scene,camera);return {name,type:p.type,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles};},
  landmarks(){return w.landmarks.map(x=>({...x}));},
- caseQA(){testStepping=true;reset();hidePanel();mode='play';setPhase('day1');const verified=[];for(const doc of caseFiles){setPhase(doc.stage);let target=null;for(const [dx,dz] of [[0,.85],[.85,0],[0,-.85],[-.85,0],[.75,.75],[-.75,.75],[.75,-.75],[-.75,-.75]]){player.set(doc.x+dx,1.65,doc.z+dz);if(w.blocked(player.x,player.z))continue;const q=nearTarget();if(q?.label.includes(doc.label)){target=q;break;}}if(!target)throw Error('No walkable interaction point for '+doc.id);target.fn();closeDialog(false);verified.push(doc.id);}player.set(0,1.65,12);setPhase('night1');hauntClock=10;voices.setEnabled(false);suspense(.05);const shadow=hauntSeen.has('nightShadow');w.haunt.clear();return {verified,shadow,caseFound:caseFound.size};},
+ caseQA(){testStepping=true;reset();hidePanel();mode='play';setPhase('day1');const verified=[];for(const doc of caseFiles){setPhase(doc.stage);let target=null;for(const [dx,dz] of [[0,.85],[.85,0],[0,-.85],[-.85,0],[.75,.75],[-.75,.75],[.75,-.75],[-.75,-.75]]){player.set(doc.x+dx,1.65,doc.z+dz);if(w.blocked(player.x,player.z))continue;const q=nearTarget();if(q?.label.includes(doc.label)){target=q;break;}}if(!target)throw Error('No walkable interaction point for '+doc.id);target.fn();if(doc.id==='reel'&&!caseFound.has('reel')){const choice=[...$('dialog').querySelectorAll('button')].find(b=>b.textContent.startsWith('04:13'));if(!choice)throw Error('Missing reel selector');choice.click();}closeDialog(false);verified.push(doc.id);}player.set(0,1.65,12);setPhase('night1');hauntClock=10;voices.setEnabled(false);suspense(.05);const shadow=hauntSeen.has('nightShadow');w.haunt.clear();return {verified,shadow,caseFound:caseFound.size};},
  castAt(name){testStepping=true;hidePanel();mode='lab';resize();selectLab(name);labActor.animate(0);labCam.clearViewOffset();labCam.position.set(.45,1.28,3.1);labCam.lookAt(0,1.05,0);renderer.render(labScene,labCam);let tris=0;labActor.root.traverse(o=>{if(o.isMesh)tris+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3;});return {name,triangles:tris,calls:renderer.info.render.calls};},
  retroInfo(){const kinds={};w.scene.traverse(o=>{if(o.isMesh){const t=o.material.type;kinds[t]=(kinds[t]||0)+1;}});return {kinds,width:renderer.domElement.width,height:renderer.domElement.height};},
  prepare(){testStepping=true;voices.setEnabled(false);reset();hidePanel();mode='play';player.set(-11,1.65,18.1);interviews=new Set(['Dona Lúcia','Seu Antônio','Marcos']);setPhase('day1');},
@@ -291,7 +302,7 @@ if(['localhost','127.0.0.1'].includes(location.hostname)&&new URLSearchParams(lo
  aim(){const e=events[phase]?.[manifest];if(!e)throw Error('no event');const q=t+.05,fly=e.form==='bird'&&phase==='night2'&&manifest===1,x=e.x+(fly?Math.cos(q*.48)*2.5:0),z=e.z+(fly?Math.sin(q*.48)*2.5:0),y=e.y+(fly?Math.sin(q*.75)*.65:0);entity.root.position.set(x,y,z);for(const [dx,dz] of [[0,7],[5,5],[-5,5],[7,0],[-7,0],[0,-7]]){player.set(e.x+dx,1.65,e.z+dz);if(w.blocked(player.x,player.z))continue;camera.position.copy(player);camera.lookAt(x,y+(e.form==='bird'?.9:1.45),z);camera.updateMatrixWorld(true);if(visible(e))return {visible:true,event:e.name};}return {visible:false,event:e.name};},
  release(){testStepping=false;},capture(v){captureDown=v;},transformed(){transTime=10;},
  day2(){secondTalk=true;clues.add('Rádio');clues.add('Capela');player.set(-11,1.65,18.1);},
- collectChapter(){const picked=[];for(const doc of caseFiles.filter(d=>d.stage===phase)){let target=null;for(const [dx,dz] of [[0,.85],[.85,0],[0,-.85],[-.85,0],[.75,.75],[-.75,.75],[.75,-.75],[-.75,-.75]]){player.set(doc.x+dx,1.65,doc.z+dz);if(w.blocked(player.x,player.z))continue;const q=nearTarget();if(q?.label.includes(doc.label)){target=q;break;}}if(!target)throw Error('Unreachable '+doc.id);target.fn();closeDialog(false);picked.push(doc.id);}player.set(-11,1.65,18.1);return picked;},
+ collectChapter(){const picked=[];for(const doc of caseFiles.filter(d=>d.stage===phase)){let target=null;for(const [dx,dz] of [[0,.85],[.85,0],[0,-.85],[-.85,0],[.75,.75],[-.75,.75],[.75,-.75],[-.75,-.75]]){player.set(doc.x+dx,1.65,doc.z+dz);if(w.blocked(player.x,player.z))continue;const q=nearTarget();if(q?.label.includes(doc.label)){target=q;break;}}if(!target)throw Error('Unreachable '+doc.id);target.fn();if(doc.id==='reel'&&!caseFound.has('reel')){const choice=[...$('dialog').querySelectorAll('button')].find(b=>b.textContent.startsWith('04:13'));if(!choice)throw Error('Missing reel selector');choice.click();}closeDialog(false);picked.push(doc.id);}player.set(-11,1.65,18.1);return picked;},
  promise(){closeDialog();promised=true;offeringDelivered=true;},
  dock(){player.set(-22.5,1.65,23);camera.position.copy(player);},
  state(){return {mode,phase,manifest,evidence:[...evidence],escapeActive,escapeClock,clues:[...clues],hold,offeringDelivered,goal:$('goal').textContent,characters:w.npcs.length};}
