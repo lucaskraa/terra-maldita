@@ -1,84 +1,56 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#101511">
-<title>Terra Maldita</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#111510"><title>Terra Maldita</title>
 <style>
-:root{--paper:#d8cfad;--ink:#171b17;--line:#817b62;--rust:#a35743}
-*{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#090c09;color:#e8e3d2;font-family:Arial,Helvetica,sans-serif}
-button{font:600 13px/1.2 Arial,sans-serif;letter-spacing:.04em;color:#dedac7;background:#252e27;border:1px solid #777961;padding:11px 14px;cursor:pointer}
+:root{--ink:#ddd8c2;--line:#82795f;--rust:#9c5945}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080b09;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+button{font:600 12px/1.2 Arial,sans-serif;letter-spacing:.04em;color:#ddd9c5;background:#252e27;border:1px solid #777961;padding:11px 14px;cursor:pointer}
 button:hover,button:focus-visible{background:#3b463a;border-color:#b5af86;outline:1px solid #d0c69e}
-#stage{position:absolute;inset:0;background:#101511}
-#stage canvas{display:block;width:100%!important;height:100%!important;image-rendering:pixelated;filter:saturate(.78) contrast(1.06)}
-#stage.night canvas{filter:saturate(.55) contrast(1.15) brightness(.72) sepia(.08)}
-#stage:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 150px 40px #04060491}
-#noise{position:absolute;inset:0;pointer-events:none;opacity:.08;background:repeating-linear-gradient(0deg,#0000 0 3px,#0b100c55 3px 4px)}
+#stage{position:absolute;inset:0;background:#080b09}
+#stage canvas{display:block;width:100%!important;height:100%!important;image-rendering:pixelated;filter:saturate(.82) contrast(1.05)}
+#stage.night canvas{filter:saturate(.54) contrast(1.16) brightness(.76)}
+#stage:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 150px 40px #0406048f}
 #hud{position:absolute;inset:0;display:none;pointer-events:none}
 #hud.active{display:block}
-#objective{position:absolute;left:18px;top:18px;width:min(350px,48vw);border-left:2px solid #a49a70;background:#101510bb;padding:9px 12px;font-size:12px;line-height:1.35;text-shadow:0 2px #000}
-#chapter{position:absolute;right:18px;top:16px;text-align:right;font:10px monospace;letter-spacing:.12em;color:#d1cfb8;text-shadow:0 2px #000}
-#place{display:block;margin-top:5px;color:#9c9e8a}
-#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #d6dac4;transform:rotate(45deg);opacity:.65}
-#prompt{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);min-width:220px;text-align:center;font-size:12px;text-shadow:0 2px 4px #000}
-#caption{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);max-width:min(760px,86vw);text-align:center;background:#101510b8;padding:8px 12px;font-size:14px;text-shadow:0 2px #000}
-#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;padding:7vw;background:linear-gradient(90deg,#080b09 0,#080b09d9 32%,#080b0940 68%,#080b0900)}
+#objective{position:absolute;left:18px;top:18px;max-width:min(360px,55vw);background:#101510b8;border-left:2px solid #9e986d;padding:9px 12px;font:12px/1.35 Arial;text-shadow:0 2px #000}
+#cameraUi{position:absolute;inset:3%;border:1px solid #d4dac52d;font:11px monospace;letter-spacing:.08em;text-shadow:0 1px 3px #000}
+#cameraUi:before,#cameraUi:after{content:"";position:absolute;width:26px;height:26px;border-color:#d4dac56b;border-style:solid}
+#cameraUi:before{left:-1px;top:-1px;border-width:1px 0 0 1px}#cameraUi:after{right:-1px;bottom:-1px;border-width:0 1px 1px 0}
+#rec{position:absolute;left:14px;top:12px;color:#d0d8c4}#rec i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ac5546;margin-right:7px}
+#timecode{position:absolute;left:14px;top:29px}
+#battery{position:absolute;right:14px;top:12px}
+#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #d6dac4;transform:rotate(45deg);opacity:.55}
+#prompt{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);min-width:230px;text-align:center;font-size:12px;text-shadow:0 2px 4px #000}
+#caption{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);max-width:min(760px,86vw);text-align:center;background:#101510b8;padding:7px 12px;font-size:13px;text-shadow:0 2px #000}
+#caption:empty{display:none}
+#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;padding:7vw;background:linear-gradient(90deg,#080b09 0,#080b09df 34%,#080b0940 68%,#080b0900)}
 #panel.hidden{display:none}
-.title-card{width:min(430px,86vw)}
-.kicker{margin:0 0 12px;font:10px monospace;letter-spacing:.22em;color:#b0a98d;text-transform:uppercase}
-.title-card h1{font:700 clamp(56px,9vw,112px)/.72 Georgia,serif;letter-spacing:-.09em;margin:34px 0 38px;color:#ddd5bd;text-shadow:2px 3px #050705}
-.title-card h1:after{content:"";display:block;width:38px;height:2px;background:var(--rust);margin-top:34px}
-.title-card>p:not(.kicker):not(.build){color:#aaa999;font-size:13px}
-.menu-actions{display:flex;flex-direction:column;width:min(260px,70vw);gap:4px;margin-top:22px}
-.menu-actions button{text-align:left;background:#151b16;border:0;border-left:1px solid transparent;padding:12px 20px}
-.menu-actions button:hover,.menu-actions button.primary{color:#eee6cd;border-left-color:var(--rust);background:linear-gradient(90deg,#57372b66,transparent)}
+.archive-menu{width:min(440px,86vw)}
+.kicker{margin:0 0 12px;font:10px monospace;letter-spacing:.22em;color:#aaa486;text-transform:uppercase}
+.archive-menu h1{font:700 clamp(58px,9vw,112px)/.72 Georgia,serif;letter-spacing:-.09em;margin:34px 0 38px;color:#ddd5bd;text-shadow:2px 3px #050705}
+.archive-menu h1:after{content:"";display:block;width:38px;height:2px;background:var(--rust);margin-top:34px}
+.episode{color:#aaa999;font-size:13px}
+.archive-actions{display:flex;flex-direction:column;width:min(280px,70vw);gap:3px;margin-top:22px}
+.archive-actions button{text-align:left;background:#151b16;border:0;border-left:1px solid transparent;padding:12px 20px}
+.archive-actions button:hover,.archive-actions button.primary{color:#eee6cd;border-left-color:var(--rust);background:linear-gradient(90deg,#57372b66,transparent)}
 .build{position:fixed;right:24px;bottom:18px;font:9px monospace;color:#74796d}
-.dialog-card,.pause-card,.ending-card,.journal{width:min(620px,88vw);margin:auto;padding:28px 32px;background:#111611eb;border:1px solid #777961;box-shadow:0 18px 70px #000b}
-.dialog-card{margin-left:12vw}
-.dialog-text{font:18px/1.55 Georgia,serif;color:#dad4c0;margin:8px 0 20px}
+.dialog-card,.pause-card,.ending-card{width:min(620px,88vw);margin-left:12vw;padding:28px 32px;background:#111611eb;border:1px solid #777961;box-shadow:0 18px 70px #000b}
+.dialog-text{white-space:pre-line;font:18px/1.55 Georgia,serif;color:#dad4c0;margin:8px 0 20px}
 .choice-list{display:flex;flex-wrap:wrap;gap:6px}
-.choice-list button{background:#202820}
-.pause-card{width:min(390px,80vw);text-align:left}
+.pause-card{width:min(390px,80vw)}
 .pause-card button,.ending-card button{display:block;width:100%;margin:5px 0;text-align:left}
 .ending-card h1{font:52px Georgia,serif;margin:12px 0 22px;color:#ddd6bf}
-.ending-card p{font:17px/1.55 Georgia,serif}
-.record{font:10px monospace!important;color:#989b87}
-.journal{height:min(620px,82vh);overflow:auto;margin-left:12vw;color:#302e24;background:repeating-linear-gradient(0deg,transparent 0 27px,#80755526 27px 28px),linear-gradient(100deg,#b6a582,#ece1bd 7%,#e9ddb9 93%,#ad9d7b)}
-.journal h2,.journal h3{color:#41392b}
-.journal-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.journal article{border-top:1px solid #8d815f;padding:8px 4px}
-.journal article p{font:14px/1.45 Georgia,serif;color:#403e32}
-.journal button{background:#554b36;border-color:#837254;color:#f1e7ce}
-@media(max-width:700px){
- #panel{padding:7vw;align-items:flex-end;background:linear-gradient(0deg,#080b09 0,#080b09e8 35%,#080b0900)}
- #objective{top:8px;left:8px;font-size:10px;width:58vw}
- #chapter{top:8px;right:8px;font-size:8px}
- #prompt{bottom:16%;font-size:10px}
- #caption{bottom:8%;font-size:11px}
- .dialog-card{margin:0;max-height:72vh;overflow:auto}
- .journal{margin:0;grid-template-columns:1fr}
- .journal-pages{grid-template-columns:1fr}
-}
-</style>
-</head>
-<body>
+.ending-card p{font:17px/1.55 Georgia,serif}.record{font:10px monospace!important;color:#989b87}
+@media(max-width:700px){#panel{padding:7vw;align-items:flex-end;background:linear-gradient(0deg,#080b09 0,#080b09e8 35%,#080b0900)}#objective{top:8px;left:8px;font-size:10px;width:58vw}#prompt{bottom:16%;font-size:10px}#caption{bottom:8%;font-size:11px}.dialog-card{margin:0;max-height:72vh;overflow:auto}}
+</style></head><body>
 <div id="stage"></div>
-<div id="noise"></div>
 <div id="hud">
-  <div id="objective">Vila do Ingá · investigação</div>
-  <div id="chapter"><span id="chapterTitle">I. A mensagem no tambor</span><span id="place">Estação de rádio</span></div>
-  <div id="crosshair"></div>
-  <div id="prompt"></div>
-  <div id="caption"></div>
+ <div id="objective">Vila Santa Cata · investigação</div>
+ <div id="cameraUi"><div id="rec"><i></i>REC</div><div id="timecode">00:00:00</div><div id="battery">BAT 100%</div></div>
+ <div id="crosshair"></div><div id="prompt"></div><div id="caption"></div>
 </div>
 <div id="panel"></div>
-<script type="module">
-import('./src/rebuild/game.js?v=200').catch(e=>{
- document.querySelector('#panel').innerHTML='<section class="pause-card"><p class="kicker">Erro de inicialização</p><p>'+e.message+'</p></section>';
- console.error(e);
-});
-</script>
-</body>
-</html>
+<script type="module">import('./src/definitive/game.js?v=300').catch(e=>{document.querySelector('#panel').innerHTML='<section class="pause-card"><p class="kicker">Erro de inicialização</p><p>'+e.message+'</p></section>';console.error(e)})</script>
+</body></html>
