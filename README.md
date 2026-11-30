@@ -1,5 +1,11 @@
 # TERRA MALDITA
 
+## Reconstrucao Definitiva
+
+A branch `reconstruicao-definitiva-terra-maldita` substitui a interface ativa pelo Episodio 01, com camera POV found footage, vila ribeirinha detalhada, investigacao, tres finais e interface de acervo. Os sistemas novos ficam em `src/definitive/`.
+
+Capturas reais: `artifacts/definitive/`.
+
 > Nem toda história merece ser gravada.
 
 ## Reconstrução Integral 2.0
