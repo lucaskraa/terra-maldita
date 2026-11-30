@@ -2,9 +2,17 @@
 
 > Nem toda história merece ser gravada.
 
-**EP. 01 — O Último Assobio** · v0.7.1 — protótipo, validação em navegador pendente.
+**EP. 01 — O Último Assobio** · build TM / 0.40.0
 
-Um criador de vídeos investiga a Matinta Pereira em uma comunidade ribeirinha fictícia do Pará, em 2014. A narrativa e a criatura são interpretações ficcionais do folclore.
+Um criador de vídeos investiga a Matinta Pereira em uma comunidade ribeirinha fictícia do Pará, em 2014. A narrativa e a criatura são interpretações ficcionais do folclore; versões da tradição oral variam entre regiões e famílias.
+
+## Estado desta build
+
+- Campanha automatizada executada no Chromium com WebGL/SwiftShader: abertura, viagem, dois ciclos diurnos, duas noites, seis evidências, perseguição e desfecho concluídos sem erros de página.
+- Dublagem em arquivos MP3 locais já gerados; o jogo não chama uma API paga nem executa síntese neural durante a partida.
+- Modelos humanos e da Matinta são malhas low-poly procedurais, com texturas 256×256/512×512 pintadas no código.
+- Salvamento local persiste a fase, entrevistas, pistas, evidências, acontecimentos e decisões.
+- A build continua dependente do Three.js por CDN. Sem conexão, o jogo não consegue iniciar o módulo 3D.
 
 ## Como jogar
 
