@@ -349,14 +349,30 @@ export function createWorld(){
 
 
  const entity=matinta();scene.add(entity.root);entity.root.visible=false;
+ let screenSignal;
+ {const cinema=new T.Group();cinema.position.set(-10,0,-31);g.add(cinema);
+ const cw=m(0x82735c,buildingTexture('PROJECAO','boards')),cr=m(0x66665a,buildingTexture('PROJECAO','metal')),sc=m(0xb2a88e),fm=m(0x3d382d);
+ box(cinema,fm,0,.10,0,6.2,.20,4.4);
+ for(const s of [-1,1]){box(cinema,cw,s*3,1.45,0,.20,2.7,4.4);box(cinema,cr,s*1.58,3,0,3.4,.12,4.9).rotation.z=-s*.30;}
+ box(cinema,cw,0,1.45,-2.1,6,2.7,.19);box(cinema,sc,0,1.65,-1.94,4.9,1.75,.07);
+ for(let row=0;row<2;row++)for(let seat=0;seat<3;seat++){const xx=-1.8+seat*1.8,zz=-.45+row*1.2;box(cinema,fm,xx,.46,zz,.75,.10,.63);box(cinema,fm,xx,.76,zz+.27,.75,.56,.10);for(const s of [-1,1])box(cinema,fm,xx+s*.29,.23,zz,.08,.46,.47);}
+ box(cinema,fm,0,.75,1.9,.8,.9,.45);box(cinema,black,0,1.30,1.9,.62,.31,.38);cylinder(cinema,trim,0,1.55,1.9,.22,.22,.07,12).rotation.x=Math.PI/2;
+ const pcv=document.createElement('canvas');pcv.width=128;pcv.height=64;const pc=pcv.getContext('2d');pc.fillStyle='#403b2e';pc.fillRect(0,0,128,64);pc.fillStyle='#c3b79b';pc.font='bold 12px monospace';pc.textAlign='center';pc.fillText('SALA DE',64,24);pc.fillText('PROJEÇÃO',64,41);const pt=new T.CanvasTexture(pcv);pt.colorSpace=T.SRGBColorSpace;const ps=new T.Mesh(new T.PlaneGeometry(2,.85),new T.MeshBasicMaterial({map:pt}));ps.position.set(0,2.69,2.21);cinema.add(ps);
+ colliders.push({x:-10,z:-33.1,w:6,d:.20},{x:-13,z:-31,w:.20,d:4.4},{x:-7,z:-31,w:.20,d:4.4},{x:-10,z:-30,w:5.8,d:3.8,low:true});
+ const repeater=new T.Group();repeater.position.set(18,0,-17);g.add(repeater);const rust=m(0x685c49,buildingTexture('REPETIDOR','metal'));
+ box(repeater,rust,0,.90,0,2.2,1.8,1.9);box(repeater,black,0,1.0,1.01,1.2,.7,.08);
+ for(const s of [-1,1]){box(repeater,fm,s*.52,3,0,.09,6,.09);for(let k=0;k<6;k++){const bar=box(repeater,rust,0,.5+k*.84,0,1.15,.055,.07);bar.rotation.z=s*.65;}}
+ cylinder(repeater,rust,0,6.4,0,.038,.045,1.15,6);box(repeater,rust,0,6.5,0,1.55,.07,.07);
+ screenSignal=box(repeater,m(0x38372d),.42,1.21,1.07,.11,.10,.07);colliders.push({x:18,z:-17,w:2.2,d:1.9});
+ box(g,pathMat,-4,.027,-27.8,8.5,.021,2);box(g,pathMat,12,.028,-14.2,12,.022,1.9);}
  const clueProps=new T.Group();scene.add(clueProps);const paperOld=m(0xb6aa86),inkOld=m(0x51493a),tapeOld=m(0x353834);
- for(const [x,z,kind] of [[-7.9,19.2,'paper'],[-8.5,-1.3,'book'],[-14.8,-19.2,'photo'],[10.1,-23,'tape'],[3.8,-32.5,'book']]){box(clueProps,darkWood,x,.27,z,.48,.54,.40);box(clueProps,wood,x,.56,z,.58,.06,.48);const mat=kind==='tape'?tapeOld:paperOld;box(clueProps,mat,x,.615,z,.27,.055,.19);if(kind==='tape'){for(const a of [-1,1])cylinder(clueProps,trim,x+a*.073,.65,z,.033,.033,.009,7);}else for(let j=0;j<4;j++)box(clueProps,inkOld,x,.647,z-.055+j*.031,.20,.003,.006);colliders.push({x,z,w:.46,d:.39,low:true});}
+ for(const [x,z,kind] of [[-7.9,19.2,'paper'],[-8.5,-1.3,'book'],[-14.8,-19.2,'photo'],[10.1,-23,'tape'],[3.8,-32.5,'book'],[-5.1,-28.1,'tape'],[16.8,-14.2,'book']]){box(clueProps,darkWood,x,.27,z,.48,.54,.40);box(clueProps,wood,x,.56,z,.58,.06,.48);const mat=kind==='tape'?tapeOld:paperOld;box(clueProps,mat,x,.615,z,.27,.055,.19);if(kind==='tape'){for(const a of [-1,1])cylinder(clueProps,trim,x+a*.073,.65,z,.033,.033,.009,7);}else for(let j=0;j<4;j++)box(clueProps,inkOld,x,.647,z-.055+j*.031,.20,.003,.006);colliders.push({x,z,w:.46,d:.39,low:true});}
  const shadow=person({name:'Desconhecido',skin:0x373832,cloth:0x282b26,pants:0x30332e,hair:0x262a24});shadow.root.position.set(3.7,0,7.8);shadow.root.visible=false;scene.add(shadow.root);
  const curtain=new T.Group();curtain.position.set(-12.68,1.70,16.35);scene.add(curtain);for(let k=0;k<5;k++)box(curtain,m(0x5f6c5d),-.45+k*.19,0,0,.18,.88,.045);curtain.visible=false;
  const prints=new T.Group();scene.add(prints);const mud=new T.MeshBasicMaterial({color:0x4b4135,transparent:true,opacity:.63,depthWrite:false});for(let k=0;k<5;k++){const o=new T.Mesh(new T.PlaneGeometry(.16,.28),mud);o.rotation.x=-Math.PI/2;o.rotation.z=(k%2?.13:-.12);o.position.set(-11.7+(k%2?.13:-.13),.052,-18.6-k*.39);prints.add(o);}prints.visible=false;
- const haunt={clear(){shadow.root.visible=false;curtain.visible=false;prints.visible=false;},update(kind,left,t){this.clear();if(kind==='shadow'){shadow.root.visible=left>1.4;shadow.root.rotation.y=.8;shadow.animate(t,0);}if(kind==='window'){curtain.visible=true;curtain.rotation.y=.18*Math.sin(left*3);curtain.position.x=-12.68+.12*Math.sin(left*2);}if(kind==='prints')prints.visible=true;}};
+ const haunt={clear(){screenSignal.material.color.setHex(0x38372d);shadow.root.visible=false;curtain.visible=false;prints.visible=false;},update(kind,left,t){this.clear();if(kind==='shadow'||kind==='watch'){shadow.root.visible=left>1.4;shadow.root.position.set(kind==='watch'?2.8:3.7,0,kind==='watch'?5.9:7.8);shadow.root.rotation.y=.8;shadow.animate(t*.12,0);}if(kind==='window'){curtain.visible=true;curtain.rotation.y=.18*Math.sin(left*3);curtain.position.x=-12.68+.12*Math.sin(left*2);}if(kind==='prints')prints.visible=true;if(kind==='signal')screenSignal.material.color.setHex(left%1>.45?0x9a4f34:0x38372d);}};
  let isNight=false;
- function lighting(n){isNight=n;scene.background.set(n?0x293b42:0x89958a);scene.fog.color.copy(scene.background);scene.fog.density=n?.041:.032;hemi.intensity=n?.70:.94;hemi.color.set(n?0xa1b6cc:0xdde7d1);sun.intensity=n?.32:1.32;sun.color.set(n?0x8296bd:0xffdfb1);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?4.2:0;l.visible=false;});beacon.intensity=n?8:0;boatLamp.intensity=n?10:0;npcs.forEach(p=>p.root.visible=!n);}
+ function lighting(n){isNight=n;scene.background.set(n?0x293b42:0x777f72);scene.fog.color.copy(scene.background);scene.fog.density=n?.041:.037;hemi.intensity=n?.70:.94;hemi.color.set(n?0xa1b6cc:0xdde7d1);sun.intensity=n?.32:1.32;sun.color.set(n?0x8296bd:0xffdfb1);skyU.uNight.value=n?1:0;skyU.uHorizon.value.copy(scene.background);waterUniforms.uNight.value=n?1:0;waterUniforms.uFog.value.copy(scene.background);waterUniforms.uDensity.value=scene.fog.density;lights.forEach(l=>{l.intensity=n?4.2:0;l.visible=false;});beacon.intensity=n?8:0;boatLamp.intensity=n?10:0;npcs.forEach(p=>p.root.visible=!n);}
  
  // Furniture, rails and posts are solid for walking, but not treated as full-height walls by the evidence ray.
  const prop=(x,z,w,d)=>colliders.push({x,z,w,d,low:true});
@@ -397,5 +413,5 @@ export function createWorld(){
    inst.instanceMatrix.needsUpdate=true;inst.computeBoundingSphere();scene.add(inst);merged+=list.length;
  }
  console.info('Terra Maldita: caixas estáticas agrupadas:',merged);
- return {scene,boat,pilot,npcs,entity,doors,lighting,blocked,animate,syncWater,beacon,boatLamp,haunt,landmarks:[...landmarks,{name:'CAPELA',x:0,z:-39,type:'tower'}]};
+ return {scene,boat,pilot,npcs,entity,doors,lighting,blocked,animate,syncWater,beacon,boatLamp,haunt,landmarks:[...landmarks,{name:'CAPELA',x:0,z:-39,type:'tower'},{name:'SALA DE PROJEÇÃO',x:-10,z:-31,type:'cinema'},{name:'REPETIDOR',x:18,z:-17,type:'radio'}]};
 }

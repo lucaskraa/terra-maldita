@@ -67,7 +67,12 @@ export class Sound {
  }
  stopAttack(){if(this.attackVoice){try{this.attackVoice.stop();}catch{}this.attackVoice=null;}}
 
- step(){this.noise(.17,.12,190);this.noise(.10,.07,1200,0,.035);this.tone({freq:78,end:39,duration:.11,volume:.035,type:'triangle'});}
+ paper(){this.noise(.14,.035,2100,-.12);this.noise(.22,.024,1250,.15,.10);}
+ fabric(){this.noise(.40,.038,520,-.25);this.noise(.20,.020,1600,.22,.16);}
+ releaseDread(){const d=this.dreadFX;if(!d||!this.ctx)return;this.dreadFX=null;const n=this.ctx.currentTime;d.g.gain.cancelScheduledValues(n);d.g.gain.setTargetAtTime(.0001,n,.28);for(const o of d.nodes){try{o.stop(n+1.5);}catch{}}}
+ dread(duration,pan=0){if(!this.ctx||this.muted)return;this.releaseDread();const c=this.ctx,n=c.currentTime,g=c.createGain(),p=c.createStereoPanner(),lp=c.createBiquadFilter(),nodes=[];p.pan.value=pan*.5;lp.type='lowpass';lp.frequency.value=145;g.gain.value=.0001;g.connect(lp).connect(p).connect(this.master);for(const hz of [43,61,83]){const o=c.createOscillator();o.type='sine';o.frequency.value=hz;o.connect(g);o.start(n);o.stop(n+duration+1);nodes.push(o);}g.gain.exponentialRampToValueAtTime(.014,n+1.8);g.gain.exponentialRampToValueAtTime(.0001,n+duration+.5);nodes.at(-1).onended=()=>{for(const o of nodes)o.disconnect();g.disconnect();lp.disconnect();p.disconnect();};this.dreadFX={g,nodes};}
+ radioPulse(pan){this.noise(.85,.048,1800,pan);for(const delay of [.16,.39,.77])this.tone({freq:620,end:390,duration:.11,volume:.028,pan,delay});}
+ step(){this.noise(.12,.055,270);this.noise(.10,.038,1550,0,.028);this.tone({freq:72,end:38,duration:.10,volume:.018,type:'triangle'});}
  motor(){if(!this.ctx)return;
  if(!this.engineLoop){const c=this.ctx,now=c.currentTime,base=c.createOscillator(),harm=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain();base.type='triangle';harm.type='sawtooth';base.frequency.value=49;harm.frequency.value=98;lp.type='lowpass';lp.frequency.value=220;g.gain.value=.0001;base.connect(lp);harm.connect(lp);lp.connect(g).connect(this.master);base.start();harm.start();g.gain.setTargetAtTime(.085,now,.4);this.engineLoop={base,harm,g};}
  const e=this.engineLoop,now=this.ctx.currentTime,f=49+Math.random()*3;e.base.frequency.setTargetAtTime(f,now,.25);e.harm.frequency.setTargetAtTime(f*2,now,.25);
