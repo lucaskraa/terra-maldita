@@ -423,23 +423,23 @@
       "id": "screen_intro_01",
       "character": "Protagonista",
       "text": "Estranho. Uma mensagem chegou do meu próprio canal.",
-      "file": null,
+      "file": "screen_intro_01.mp3",
       "scriptKey": "Protagonista|Estranho. Uma mensagem chegou do meu próprio canal.",
       "scene": "prólogo",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 3.175,
+      "sha256": "e33ec0b4f79649f896299c5b890322475c1690d0864bee30539fb64cb5bf4208",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_intro_02",
       "character": "Protagonista",
       "text": "São Jerônimo. Pará. Quem mandou isso?",
-      "file": null,
+      "file": "screen_intro_02.mp3",
       "scriptKey": "Protagonista|São Jerônimo. Pará. Quem mandou isso?",
       "scene": "prólogo",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 2.525,
+      "sha256": "4199f59c5056e3379ec8b91936981e6f82b2a779a93bcf0a7e82001553e908fc",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_intro_03",
@@ -456,133 +456,133 @@
       "id": "screen_intro_04",
       "character": "Protagonista",
       "text": "Vou procurar o nome da comunidade.",
-      "file": null,
+      "file": "screen_intro_04.mp3",
       "scriptKey": "Protagonista|Vou procurar o nome da comunidade.",
       "scene": "prólogo",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 2.625,
+      "sha256": "4f034d43a245e8d8c1d73f8ab8e39c614224dd39e0e93350c0762bbc3a2bb9bf",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_intro_05",
       "character": "Protagonista",
       "text": "O relato fala de uma sala de projeção abandonada.",
-      "file": null,
+      "file": "screen_intro_05.mp3",
       "scriptKey": "Protagonista|O relato fala de uma sala de projeção abandonada.",
       "scene": "prólogo",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 3.4,
+      "sha256": "0199fbeb30d9d98793268d3fe2add2c097c0ec748e59ef29a8273e8380957954",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_intro_06",
       "character": "Protagonista",
       "text": "Pera. Eu conheço esse som. Veio daqui do quarto?",
-      "file": null,
+      "file": "screen_intro_06.mp3",
       "scriptKey": "Protagonista|Pera. Eu conheço esse som. Veio daqui do quarto?",
       "scene": "prólogo",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 2.975,
+      "sha256": "34857688994fd70c3c8056d8b94aaefe4eac0da6a23cde4482c2d4c926571fa5",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_intro_07",
       "character": "Protagonista",
       "text": "Se essa gravação for verdadeira, Elias sabia que eu viria.",
-      "file": null,
+      "file": "screen_intro_07.mp3",
       "scriptKey": "Protagonista|Se essa gravação for verdadeira, Elias sabia que eu viria.",
       "scene": "prólogo",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 3.725,
+      "sha256": "fc5ca16d0697566b0d1aa1990624d6e6c524a083c89d627a70055a6585903d62",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_intro_08",
       "character": "Protagonista",
       "text": "Vou procurar o barqueiro. Preciso entender essa fita.",
-      "file": null,
+      "file": "screen_intro_08.mp3",
       "scriptKey": "Protagonista|Vou procurar o barqueiro. Preciso entender essa fita.",
       "scene": "prólogo",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 3.475,
+      "sha256": "9a758105751783243bd3194ccdd2225b216af695565c04c7356089c08a25adca",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_boat_01",
       "character": "Protagonista",
       "text": "Essa é a primeira gravação da viagem. Estou indo a São Jerônimo.",
-      "file": null,
+      "file": "screen_boat_01.mp3",
       "scriptKey": "Protagonista|Essa é a primeira gravação da viagem. Estou indo a São Jerônimo.",
       "scene": "barco",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 4.2,
+      "sha256": "bc83cf94861f24972c426933d06fd2149622b97d355e4398c9cdbc6e968742b2",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_boat_02",
       "character": "Protagonista",
       "text": "Recebi uma fita antiga que mostra uma viagem que eu nunca fiz.",
-      "file": null,
+      "file": "screen_boat_02.mp3",
       "scriptKey": "Protagonista|Recebi uma fita antiga que mostra uma viagem que eu nunca fiz.",
       "scene": "barco",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 4.125,
+      "sha256": "021845262ec8f7270bb58743629150428a040f2605b2e3aa1cc4f4d402081694",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_boat_03",
       "character": "Raimundo",
       "text": "Tu trouxe a fita contigo?",
-      "file": null,
+      "file": "screen_boat_03.mp3",
       "scriptKey": "Raimundo|Tu trouxe a fita contigo?",
       "scene": "barco",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 2.275,
+      "sha256": "f1270a8f252be48d8cb0c06db462d0c8cd17606ee6b80c401fc443469fab5487",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_boat_04",
       "character": "Protagonista",
       "text": "Trouxe uma cópia. O senhor conhece Elias?",
-      "file": null,
+      "file": "screen_boat_04.mp3",
       "scriptKey": "Protagonista|Trouxe uma cópia. O senhor conhece Elias?",
       "scene": "barco",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 2.925,
+      "sha256": "eda30578dea8a9e661ffe5564453ce4a23f50df2a52b136f6b49055393a8fd99",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_boat_05",
       "character": "Raimundo",
       "text": "Conheço. Ele pediu que ninguém mais ouvisse aquilo.",
-      "file": null,
+      "file": "screen_boat_05.mp3",
       "scriptKey": "Raimundo|Conheço. Ele pediu que ninguém mais ouvisse aquilo.",
       "scene": "barco",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 3.275,
+      "sha256": "1eccee67574cbb72a08c4333fd4fd390eb93898591fae891bdbfdc9f29d12638",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_boat_06",
       "character": "Raimundo",
       "text": "Chegamos. Se ouvir teu nome, fica quieto.",
-      "file": null,
+      "file": "screen_boat_06.mp3",
       "scriptKey": "Raimundo|Chegamos. Se ouvir teu nome, fica quieto.",
       "scene": "barco",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 3.1,
+      "sha256": "b3c02dbd43916c1fb44060d7437c0a21019b3b2be86ec1e2624ff680bf32ca9f",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_follow_lucia_01",
       "character": "Dona Lúcia",
       "text": "A reserva foi feita no dia dezessete. A chave tava embrulhada com um bilhete de Elias.",
-      "file": null,
+      "file": "screen_follow_lucia_01.mp3",
       "scriptKey": "Dona Lúcia|A reserva foi feita no dia dezessete. A chave tava embrulhada com um bilhete de Elias.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 5.6,
+      "sha256": "7d7f20bbd13690513919cfc47615b846068c38ec0665b8f754a09719884ba0fa",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_follow_antonio_01",
@@ -599,188 +599,188 @@
       "id": "screen_follow_celina_01",
       "character": "Dona Celina",
       "text": "Ele prometeu fumo antes do amanhecer. Se alguém responde por ele, a dívida muda de dono.",
-      "file": null,
+      "file": "screen_follow_celina_01.mp3",
       "scriptKey": "Dona Celina|Ele prometeu fumo antes do amanhecer. Se alguém responde por ele, a dívida muda de dono.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 5.4,
+      "sha256": "82461a79c45b83e8b325b91d460b347944065ef2c84600c7fabc27db73d1dd94",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_follow_marcos_01",
       "character": "Marcos",
       "text": "A fita tinha o barulho da loja. Eu nem tinha aberto a porta naquele dia.",
-      "file": null,
+      "file": "screen_follow_marcos_01.mp3",
       "scriptKey": "Marcos|A fita tinha o barulho da loja. Eu nem tinha aberto a porta naquele dia.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 4.35,
+      "sha256": "a99105e99b140845694b0d3f2b71d4ddcb01aa3e4c6c1c1c4bcc3e04141fa0d4",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_follow_raimundo_01",
       "character": "Seu Raimundo",
       "text": "Uma vez ouvi minha voz no rio, mas eu tava calado. Nunca mais voltei depois de escurecer.",
-      "file": null,
+      "file": "screen_follow_raimundo_01.mp3",
       "scriptKey": "Seu Raimundo|Uma vez ouvi minha voz no rio, mas eu tava calado. Nunca mais voltei depois de escurecer.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 5.925,
+      "sha256": "c769b03db831fba15b8d46797d21bff6e7b5e590d4e680d2c0f074854783e3bc",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_follow_amelia_01",
       "character": "Dona Amélia",
       "text": "Elias queria devolver a fita. Deixou o rolo na sala e nunca voltou pra buscar.",
-      "file": null,
+      "file": "screen_follow_amelia_01.mp3",
       "scriptKey": "Dona Amélia|Elias queria devolver a fita. Deixou o rolo na sala e nunca voltou pra buscar.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 5.575,
+      "sha256": "35e6c1d26cc0a965bc8e27c0d00a21fdbc9bf1591a6bb81ad3dae692e5845a1c",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_follow_irene_01",
       "character": "Dona Irene",
       "text": "A gravação diz o teu nome depois do sino. Eu desliguei o aparelho antes de ouvir o resto.",
-      "file": null,
+      "file": "screen_follow_irene_01.mp3",
       "scriptKey": "Dona Irene|A gravação diz o teu nome depois do sino. Eu desliguei o aparelho antes de ouvir o resto.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 5.85,
+      "sha256": "12d7b300b2b4860672d487fe3b29546841a70493b804a9a7a84a8d6979f39ecf",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_follow_joao_01",
       "character": "João",
       "text": "A pessoa que vi tinha a tua altura. Quando cheguei perto, só tinha a câmera no chão.",
-      "file": null,
+      "file": "screen_follow_joao_01.mp3",
       "scriptKey": "João|A pessoa que vi tinha a tua altura. Quando cheguei perto, só tinha a câmera no chão.",
       "scene": "moradores / pergunta adicional",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 4.925,
+      "sha256": "61c97414d8d0fd076945005248b5d6cc96e5c4ace16df7609a0db8b080258b35",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_npc_lucia_01",
       "character": "Dona Lúcia",
       "text": "Elias deixou uma reserva no teu nome. Eu achei que tu já conhecia ele.",
-      "file": null,
+      "file": "screen_npc_lucia_01.mp3",
       "scriptKey": "Dona Lúcia|Elias deixou uma reserva no teu nome. Eu achei que tu já conhecia ele.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 4.5,
+      "sha256": "234fbed48b1c0b0ab09a2313e89da3eb41fecd1ad0f1f0584cf1bc7a86464716",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_npc_antonio_01",
       "character": "Seu Antônio",
       "text": "A sala de projeção fechou faz seis anos. Desde então, o sino toca sozinho.",
-      "file": null,
+      "file": "screen_npc_antonio_01.mp3",
       "scriptKey": "Seu Antônio|A sala de projeção fechou faz seis anos. Desde então, o sino toca sozinho.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 5.075,
+      "sha256": "2d550c5db51c55e384af896aa0361359d2fbfcfb85f84842b3035b3894774455",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_npc_celina_01",
       "character": "Dona Celina",
       "text": "Não é a fita que cobra. É a promessa que alguém deixou sem cumprir.",
-      "file": null,
+      "file": "screen_npc_celina_01.mp3",
       "scriptKey": "Dona Celina|Não é a fita que cobra. É a promessa que alguém deixou sem cumprir.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 4.175,
+      "sha256": "a59ffdf555467abf19c1e1ec39b3a1a7b3a4e7d0f3faa05236c284f8e3934c43",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_npc_marcos_01",
       "character": "Marcos",
       "text": "Eu vendi uma fita virgem pro Elias. No outro dia, ela já tinha uma gravação.",
-      "file": null,
+      "file": "screen_npc_marcos_01.mp3",
       "scriptKey": "Marcos|Eu vendi uma fita virgem pro Elias. No outro dia, ela já tinha uma gravação.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 4.825958,
+      "sha256": "99d31b05e5b0ece1e29756549c1b9c2f73634e9296c01b9081cf72dd70f4de88",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_npc_raimundo_01",
       "character": "Seu Raimundo",
       "text": "Não volto de noite. O rio muda quando alguém responde ao chamado.",
-      "file": null,
+      "file": "screen_npc_raimundo_01.mp3",
       "scriptKey": "Seu Raimundo|Não volto de noite. O rio muda quando alguém responde ao chamado.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 4.225958,
+      "sha256": "35f8aaa8dd66ee994379bf0c3ea956a435c8d352259323de7a147482711260df",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_npc_amelia_01",
       "character": "Dona Amélia",
       "text": "Se ouvires a tua voz na gravação, não responde. Ela ainda não sabe tudo.",
-      "file": null,
+      "file": "screen_npc_amelia_01.mp3",
       "scriptKey": "Dona Amélia|Se ouvires a tua voz na gravação, não responde. Ela ainda não sabe tudo.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 5.35,
+      "sha256": "411eddc02dbaa6e8751f6f1118a9aa0fa4bd408aefda5c59b04d0f9ce3a1f6f6",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_npc_irene_01",
       "character": "Dona Irene",
       "text": "Guardei o lado B da fita. Tem uma voz que ainda não chegou aqui.",
-      "file": null,
+      "file": "screen_npc_irene_01.mp3",
       "scriptKey": "Dona Irene|Guardei o lado B da fita. Tem uma voz que ainda não chegou aqui.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 4.2,
+      "sha256": "fbf7cbb0b959b380fca9c219b868b84a496fffe72f633fe5fe8a9faeadab4af6",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_npc_joao_01",
       "character": "João",
       "text": "Vi alguém no trapiche ontem de manhã. Tava segurando uma câmera igual à tua.",
-      "file": null,
+      "file": "screen_npc_joao_01.mp3",
       "scriptKey": "João|Vi alguém no trapiche ontem de manhã. Tava segurando uma câmera igual à tua.",
       "scene": "moradores",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 5.025,
+      "sha256": "572c2df81a0b24d5f94322bee7e01cec854321ca082e5affd565115a8a0f263b",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_event_01",
       "character": "Seu Raimundo",
       "text": "A chave tá na hospedagem. Não fica no trapiche depois do sino.",
-      "file": null,
+      "file": "screen_event_01.mp3",
       "scriptKey": "Seu Raimundo|A chave tá na hospedagem. Não fica no trapiche depois do sino.",
       "scene": "fala direta",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 4.375,
+      "sha256": "162e0cb5c3b81f4eeb1de1a246a26018081a64e56f27bdfced1cd46705fb8078",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_event_02",
       "character": "Raimundo",
       "text": "Ei! Vem pro barco! Não responde se ela chamar!",
-      "file": null,
+      "file": "screen_event_02.mp3",
       "scriptKey": "Raimundo|Ei! Vem pro barco! Não responde se ela chamar!",
       "scene": "fala direta",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 3.05,
+      "sha256": "1b9672d62b882ba1595d7c50b54acf78314b93964eacd19f0f741a71e93faa18",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_event_04",
       "character": "Protagonista",
       "text": "Eu ouvi isso antes. Era o mesmo som da fita.",
-      "file": null,
+      "file": "screen_event_04.mp3",
       "scriptKey": "Protagonista|Eu ouvi isso antes. Era o mesmo som da fita.",
       "scene": "fala direta",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 3.075,
+      "sha256": "074ae5ea67f41da977f346685c4e840e6d962854c296d7e53ce617b99ddf4476",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_event_05",
@@ -797,34 +797,34 @@
       "id": "screen_rest_01",
       "character": "Protagonista",
       "text": "Acordei com três batidas. A porta tava fechada.",
-      "file": null,
+      "file": "screen_rest_01.mp3",
       "scriptKey": "Protagonista|Acordei com três batidas. A porta tava fechada.",
       "scene": "descanso",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 3.5,
+      "sha256": "19ec61066e88cbe79896e3d5ea447cef4296bf083115ee1028d79ce958ceba89",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_rest_02",
       "character": "Protagonista",
       "text": "Já clareou. Preciso descobrir o que tinha no outro lado da fita.",
-      "file": null,
+      "file": "screen_rest_02.mp3",
       "scriptKey": "Protagonista|Já clareou. Preciso descobrir o que tinha no outro lado da fita.",
       "scene": "descanso",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 4.025,
+      "sha256": "c39f6f4c0c4c26fc8d182e3aa36f51e7cc9334d709f5469578c0e1362750c36d",
+      "version": "screen-kokoro"
     },
     {
       "id": "screen_night_choice_01",
       "character": "O assobio",
       "text": "A voz repete a promessa de Elias. Você vai devolvê-la ou ficar em silêncio?",
-      "file": null,
+      "file": "screen_night_choice_01.mp3",
       "scriptKey": "O assobio|A voz repete a promessa de Elias. Você vai devolvê-la ou ficar em silêncio?",
       "scene": "segunda noite",
-      "duration": null,
-      "sha256": null,
-      "version": null
+      "duration": 5.125,
+      "sha256": "2a340ef2b23e0fbb85a51391d59438b9f077023ea7cf887f92fe9ba9063f0bb0",
+      "version": "screen-kokoro"
     }
   ]
 }
