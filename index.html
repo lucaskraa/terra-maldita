@@ -1,162 +1,84 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#151b17"><title>Terra Maldita</title>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#101511">
+<title>Terra Maldita</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101611;color:#e9e4d8;font:15px system-ui,sans-serif}canvas{display:block}button{font:inherit;color:inherit;background:#202923;border:1px solid #73786a;padding:12px 20px;cursor:pointer}button:hover,button:focus-visible{background:#414d3a;outline:1px solid #d4d3b7}#stage{position:absolute;inset:0}#hud{position:absolute;inset:0;pointer-events:none;display:none}#hud.active{display:block}#objective{position:absolute;top:24px;left:24px;max-width:min(420px,70vw);text-shadow:0 2px 5px #000;background:#101611b8;padding:12px 15px;border-left:2px solid #b6a778;line-height:1.5}#objective small{display:block;color:#b7bda9;letter-spacing:2px;font-size:10px;text-transform:uppercase}#cross{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:20px;opacity:.75}#prompt{position:absolute;bottom:24%;width:100%;text-align:center;text-shadow:0 2px 5px #000}#caption{position:absolute;bottom:8%;left:50%;transform:translateX(-50%);max-width:720px;width:90%;text-align:center;text-shadow:0 2px 4px black;line-height:1.5;font-size:17px}#camera{position:absolute;inset:4%;border:1px solid #d5dfca65;display:none;font:14px monospace;color:#e7efdb}#camera.on{display:block}#camera .left{position:absolute;top:14px;left:14px}#camera .right{position:absolute;top:14px;right:14px;text-align:right}#camera .bottom{position:absolute;bottom:14px;left:14px}#rec{color:#ea6b59}#noise{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 3px,#0003 3px 4px);opacity:0}#noise.on{opacity:.32}#vignette{position:absolute;inset:0;box-shadow:inset 0 0 140px 35px #0009;pointer-events:none}#panel{position:absolute;inset:0;background:radial-gradient(ellipse at 60% 38%,#223025cc,#101611f5 75%);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}#panel.hidden{display:none}#card{width:min(660px,100%);padding:20px 0}#card h1{font:clamp(44px,9vw,95px)/.85 Georgia,serif;letter-spacing:-3px;margin:18px 0;color:#e7dfcb;text-shadow:3px 4px #000}#card h2{font:32px Georgia,serif}#card p{line-height:1.65;color:#c5c7b7}#card .kicker{font-size:11px;letter-spacing:4px;color:#b1b798}#card .buttons{display:flex;gap:10px;flex-wrap:wrap;margin:25px 0}#card .primary{background:#b7b797;color:#141b13;border:0;font-weight:700}#card .muted{font-size:12px;color:#9da491}#dialog{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);width:min(640px,92%);background:#141a16f5;border:1px solid #767e69;padding:20px;display:none}#dialog.on{display:block}#dialog h3{margin:0 0 10px;color:#c1b385}#dialog p{line-height:1.65}#dialog button{margin:5px 8px 0 0}#flash{position:absolute;inset:0;background:#d7deca;opacity:0;pointer-events:none;transition:opacity .2s}#touch{display:none;position:absolute;bottom:12px;left:10px;right:10px;pointer-events:none;justify-content:space-between}#touch button{pointer-events:auto;padding:12px;margin:2px;background:#111a15a8}#touch .pad{width:150px;text-align:center}@media(pointer:coarse){#touch.active{display:flex}#caption{bottom:24%}#prompt{bottom:33%}#objective{top:8px;left:8px;font-size:12px}#camera{inset:2%}#dialog{bottom:18%}}
-
-/* Found footage: a filmadora é a perspectiva de toda a investigação. */
-#stage{transition:filter .18s}#stage.nightvision{filter:grayscale(.85) sepia(.35) hue-rotate(43deg) saturate(1.25) contrast(1.12)}
-#camera{inset:3%;border:0;color:#e4e8d6;text-shadow:0 1px 3px #000;font-size:13px;opacity:.92}
-#camera::before,#camera::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(#e4e8d6,#e4e8d6) left top/30px 2px no-repeat,linear-gradient(#e4e8d6,#e4e8d6) left top/2px 30px no-repeat,linear-gradient(#e4e8d6,#e4e8d6) right top/30px 2px no-repeat,linear-gradient(#e4e8d6,#e4e8d6) right top/2px 30px no-repeat,linear-gradient(#e4e8d6,#e4e8d6) left bottom/30px 2px no-repeat,linear-gradient(#e4e8d6,#e4e8d6) left bottom/2px 30px no-repeat,linear-gradient(#e4e8d6,#e4e8d6) right bottom/30px 2px no-repeat,linear-gradient(#e4e8d6,#e4e8d6) right bottom/2px 30px no-repeat}
-#camera::after{background:none;inset:47% 48%;border:1px solid #d5ddc84d;border-radius:2px}
-#camera .left{top:17px;left:17px;line-height:1.55}#camera .right{top:17px;right:17px}#camera .bottom{bottom:17px;left:17px;line-height:1.55}
-#camera .date{position:absolute;bottom:17px;right:17px;text-align:right;line-height:1.5;font-size:11px}
-#objective{top:93px;left:calc(3% + 17px);background:#10161194;max-width:350px;border-left:1px solid #b6a778;padding:9px 12px;font-size:13px}#objective small{font:10px monospace;letter-spacing:1.5px}
-#hud.intro #objective{top:24px}#hud.intro #cross{display:none}#hud.night #objective{background:#0a110dc9}
-#noise.on{opacity:.15}#noise.distorted{opacity:.72;background:repeating-linear-gradient(0deg,#0000 0 4px,#161a14a0 4px 6px)}
-#caption{font-size:17px;padding:9px 12px;width:max-content;max-width:90%;background:#101410bd;border-radius:2px;bottom:9%;text-shadow:none}#caption:empty{display:none}
-#cross{font-size:17px}#prompt{font-size:13px;color:#f2e9d3}
-#dialog{border:1px solid #8e917b;background:#101510f3;box-shadow:0 8px 40px #0009;bottom:12%}
-#card h1{text-transform:uppercase;font-weight:600;letter-spacing:-.055em}#card .kicker{letter-spacing:3px}
-@media(pointer:coarse){#objective{top:64px;max-width:70%;font-size:11px}#caption{bottom:26%;font-size:13px}#camera .date{display:none}#dialog{bottom:18%}}
-
-#hud.travel #objective{display:none}
-#hud.travel #cross{display:none}
-#hud.travel #caption{bottom:11%}
-#hud.travel #camera .bottom{display:none}
-#hud.intro #objective{left:18px;top:18px;font-size:11px;max-width:240px}
-#hud.intro #caption{bottom:6%}
-#camera .date{font-size:10px;letter-spacing:.08em}
-#camera::after{inset:47.5% 48.5%;border-color:#d5ddc82e}
-#noise.on{opacity:.065}
-#noise.distorted{opacity:.48;background:repeating-linear-gradient(0deg,#0000 0 7px,#171b19b0 7px 9px)}
-#stage.scaring{filter:contrast(1.26) saturate(.48);transition:none}
-#stage.nightvision.scaring{filter:grayscale(.7) sepia(.15) contrast(1.4)}
-#vignette{box-shadow:inset 0 0 115px 18px #0008}
-#build-version{position:absolute;bottom:8px;right:10px;font:10px monospace;color:#c5cbbb99;pointer-events:none;z-index:9;text-shadow:0 1px 2px #000}
-
-#stage canvas{image-rendering:pixelated}
-#hud.intro #objective,#hud.intro #cross{display:none}
-#hud.intro #caption{bottom:4%;font-size:clamp(12px,1.6vw,16px);max-width:85%;background:#0e1413d9}
-#hud.intro #prompt{top:15px;bottom:auto;text-align:right;padding-right:22px;font-size:11px;color:#d7dbd0}
-#hud.travel #prompt{bottom:21%;font-size:11px}
-#stage.scaring{filter:contrast(1.35) saturate(.65)}
-#dialog p{font-size:15px;line-height:1.6}
-#build-version{color:#e1e4d0b0}
-
-
-/* Terra Maldita — anthology title screen */
-html,body{overflow:hidden}
-#panel.main-menu{position:fixed;inset:0;isolation:isolate;overflow:hidden;justify-content:flex-start;align-items:center;padding:0 7vw;background:linear-gradient(90deg,#080908 0%,#080908f5 24%,#080908b0 42%,#08090812 68%,#08090866 100%),linear-gradient(0deg,#050605bc,transparent 28%,transparent 85%,#05060590)}
-#panel.main-menu::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#000 3px 4px);opacity:.10}
-#panel.main-menu #card{width:min(470px,46vw);padding:0;margin:0;background:none;position:relative}
-#panel.main-menu [hidden]{display:none!important}
-#panel.main-menu .series-mark{font:10px monospace;letter-spacing:.26em;color:#918c7a;text-transform:uppercase;margin:0 0 22px}
-#panel.main-menu .logo{font:600 clamp(48px,6.3vw,94px)/.84 Georgia,serif;letter-spacing:-.072em;color:#ded6c3;margin:0;text-shadow:1px 2px #100e0b}
-#panel.main-menu .logo span{display:block}
-#panel.main-menu .logo::after{content:'';display:block;width:40px;height:2px;background:#8f4c38;margin:25px 0 0}
-#panel.main-menu .series-caption{font:10px/1.7 monospace;letter-spacing:.19em;color:#a69d88;margin:15px 0 0}
-#panel.main-menu .buttons{display:grid;gap:1px;width:min(280px,100%);margin:30px 0 0}
-#panel.main-menu button{font:15px Georgia,serif;letter-spacing:.045em;color:#a5a297;background:none;border:0;text-align:left;position:relative;padding:11px 20px;width:100%;border-left:1px solid transparent}
-#panel.main-menu button:hover,#panel.main-menu button:focus-visible,#panel.main-menu button.primary{color:#e9dfcd;background:linear-gradient(90deg,#673d2b50,transparent);border-left-color:#a75f48;outline:none;font-weight:400}
-#panel.main-menu button:hover::before,#panel.main-menu button:focus-visible::before,#panel.main-menu button.primary::before{content:'';position:absolute;left:5px;top:50%;width:4px;height:4px;background:#c08064;transform:translateY(-50%) rotate(45deg)}
-#panel.main-menu button:disabled{opacity:.40;cursor:default}
-#panel.main-menu .menu-footer{position:fixed;left:7vw;right:4vw;bottom:3.5vh;display:flex;justify-content:space-between;gap:12px;color:#77786c;font:10px monospace;letter-spacing:.14em;pointer-events:none}
-#panel.main-menu .archive-mark{position:fixed;top:5vh;right:4vw;color:#aa9d83;font:10px monospace;letter-spacing:.2em;opacity:.67;pointer-events:none}
-#panel.main-menu .archive-mark::before{content:'';display:inline-block;width:5px;height:5px;background:#ad5344;border-radius:50%;margin-right:8px;vertical-align:2px}
-#panel.main-menu h2{font:400 clamp(28px,3.2vw,45px)/1.05 Georgia,serif;letter-spacing:-.04em;margin:0 0 22px;color:#e0d8c6}
-#panel.main-menu .case-file{border-top:1px solid #6e64504d;border-bottom:1px solid #6e64504d;padding:18px 0 20px;margin:0 0 18px}
-#panel.main-menu .case-meta{font:10px monospace;color:#b88d71;letter-spacing:.14em}
-#panel.main-menu .case-file h3{font:400 24px Georgia,serif;margin:10px 0;color:#e0d8c6}
-#panel.main-menu .case-file p,#panel.main-menu .menu-sub p{font:13px/1.55 system-ui,sans-serif;color:#a4a295;margin:8px 0}
-#panel.main-menu .menu-sub .buttons{margin-top:16px}
-#panel.main-menu #loaderror{font:11px/1.5 monospace;color:#a5a095;margin:12px 0}
-#panel.main-menu #loaderror.menu-error{color:#d2a491}
-#panel.main-menu .unavailable{font:10px monospace;letter-spacing:.12em;color:#7c7a6e;margin:20px 0}
-@media(max-height:560px){#panel.main-menu .logo{font-size:clamp(32px,10vh,65px)}#panel.main-menu .series-mark{margin-bottom:10px}#panel.main-menu .logo::after{margin-top:15px}#panel.main-menu .buttons{margin-top:15px}#panel.main-menu button{padding:7px 20px}#panel.main-menu .menu-footer{bottom:2vh}}
-@media(max-width:700px){#panel.main-menu{padding:0 7vw 10vh;align-items:flex-end;background:linear-gradient(0deg,#080908 0%,#080908ef 29%,#08090883 58%,transparent 90%)}#panel.main-menu #card{width:86vw}#panel.main-menu .logo{font-size:clamp(48px,12vw,76px)}#panel.main-menu .buttons{margin-top:20px}#panel.main-menu .menu-footer{font-size:9px;letter-spacing:.06em}#panel.main-menu .archive-mark{top:3vh}}
-
-/* Original cut-letter wordmark and restrained title typography. */
-#panel.main-menu .logo{font-size:0;width:min(420px,100%);line-height:1;margin:0}
-#panel.main-menu .logo img{display:block;width:100%;height:auto;max-height:31vh;object-fit:contain;object-position:left center}
-#panel.main-menu .logo::after{width:29px;height:1px;margin:20px 0 0;background:#a7654e}
-#panel.main-menu .series-mark{font:10px/1.5 monospace;letter-spacing:.20em;color:#a39a85;margin-bottom:17px}
-#panel.main-menu .series-caption{font:10px/1.7 monospace;letter-spacing:.16em;color:#a99f89}
-#panel.main-menu button{font:500 14px/1.35 system-ui,sans-serif;letter-spacing:.065em;color:#b4b0a2;padding:11px 19px}
-#panel.main-menu h2,#panel.main-menu .case-file h3{font-family:system-ui,sans-serif;font-weight:550;letter-spacing:-.035em}
-#panel.main-menu button.primary{background:none;border-left-color:transparent;color:#e9dfcd}
-#panel.main-menu button:hover,#panel.main-menu button:focus-visible{background:linear-gradient(90deg,#76503935,transparent);border-left-color:#aa765c}
-#panel.main-menu button.primary::before{background:#a8785f}
-#panel.main-menu .archive-mark{font-size:10px;letter-spacing:.14em}
-#panel.main-menu{background:linear-gradient(90deg,#080908 0%,#080908f5 23%,#080908c0 40%,#08090815 66%,#08090855 100%),radial-gradient(ellipse at 68% 46%,transparent 20%,#03050455 70%,#030504bd 100%)}
-@media(max-width:700px){#panel.main-menu .logo{width:min(330px,84vw)}#panel.main-menu .logo img{max-height:24vh}#panel.main-menu{background:linear-gradient(0deg,#080908 0%,#080908f4 29%,#08090883 58%,transparent 90%)}}
-@media(max-height:560px){#panel.main-menu .logo img{max-height:23vh}#panel.main-menu .logo::after{margin-top:11px}#panel.main-menu button{padding:7px 19px}}
-#stage.title-quality canvas{image-rendering:auto}
-#panel.main-menu::before{opacity:.045}
-#panel.main-menu .logo img{image-rendering:auto}
-/* Old handheld DV: understated scanlines, lens falloff and tape transport. */
-#stage.tape-pov canvas{filter:saturate(.79) contrast(1.06) brightness(.97);image-rendering:auto}
-#stage.tape-pov.nightvision canvas{filter:contrast(1.12)}
-#stage.tape-pov::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 43%,#090c0a30 76%,#0507058c 100%),repeating-linear-gradient(0deg,#0000 0 2px,#0c130e1b 2px 3px);mix-blend-mode:multiply}
-#noise.on{opacity:.13;background:repeating-linear-gradient(0deg,#0000 0 3px,#070b0a30 3px 4px)}
-#camera.on{font:12px monospace;letter-spacing:.07em}
-#camera::after{border-color:#d5ddc84a;inset:48% 48.5%}
-#camera .date{line-height:1.8;font-size:11px}
-#hud.travel #caption,#hud:not(.intro) #caption{font-size:clamp(12px,1.4vw,15px);background:#0a0c0acc;bottom:8%;max-width:min(740px,85%)}
-#hud:not(.intro) #objective{background:#0a110dc0;max-width:300px;font:12px/1.5 system-ui,sans-serif}
-#hud:not(.intro) #cross{display:none}
-#stage.scaring::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:rgba(2,5,4,var(--attack-dark,0));}
-#stage.scaring canvas{filter:saturate(.72) contrast(1.14) brightness(.91)}
-/* The studio preview uses the full camera frame, never the inspection sidebar. */
-#stage.scare-preview~#panel{visibility:hidden;pointer-events:none}
-#stage.scare-preview::before{content:'';position:absolute;inset:0;z-index:3;pointer-events:none;background:rgba(2,5,4,var(--attack-dark,0))}
-#stage.scare-preview canvas{filter:saturate(.82) contrast(1.06)}
-#stage.scaring canvas{filter:saturate(.82) contrast(1.06)}
-#stage.scaring{filter:none}
-/* DV capture: small optical softness, chroma loss and intermittent focus drift. */
-#stage.tape-pov canvas{filter:blur(var(--dv-blur,.28px)) saturate(.72) contrast(1.10) brightness(.97);image-rendering:auto}
-#stage.tape-pov.nightvision canvas{filter:blur(.45px) saturate(.70) contrast(1.10)}
-#stage.tape-pov::after{background:radial-gradient(ellipse at center,transparent 33%,#080d0b3d 73%,#030604a0 100%),repeating-linear-gradient(0deg,#0000 0 2px,#07130c20 2px 3px);mix-blend-mode:multiply}
-#stage.tape-pov::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:3;background:rgba(3,6,4,var(--rest-dark,0))}
-#stage.tape-pov.scaring::before{background:rgba(2,5,4,var(--attack-dark,0))}
-#hud.night #objective{background:#101611a0}
-#noise.on{opacity:.30;background-image:var(--dv-grain,none),repeating-linear-gradient(0deg,#0000 0 3px,#070b0a30 3px 4px);background-size:100% 100%,auto;image-rendering:pixelated}
-#hud.night #camera{color:#c8d3c5}
-
-/* 0.32: legible analogue footage; grain is a small canvas, not a PNG per frame. */
-#stage.tape-pov canvas{filter:blur(var(--dv-blur,.10px)) saturate(.82) contrast(1.015) brightness(1.04)}
-#stage.tape-pov.nightvision canvas{filter:blur(.24px) saturate(.8) contrast(1.03) brightness(1.08)}
-#stage.tape-pov::after{background:radial-gradient(ellipse at center,transparent 48%,#080d0b22 79%,#03060465 100%);mix-blend-mode:multiply}
-#noise.on{opacity:.32;background:repeating-linear-gradient(0deg,transparent 0 4px,#00000012 4px 5px);image-rendering:auto}
-#noise .dv-grain{width:100%;height:100%;image-rendering:auto;pointer-events:none}
-#noise.distorted{opacity:.64}
-#vignette{box-shadow:inset 0 0 110px 18px #0005}
-#dialog.notebook{bottom:8%;max-height:72vh;overflow:auto;width:min(660px,92%);padding:30px 34px 26px;color:#302e23;background:repeating-linear-gradient(0deg,transparent 0 27px,#80755526 27px 28px),linear-gradient(100deg,#b6a582 0%,#e3d4b1 5%,#f0e5c8 95%,#b9a987 100%);border:2px solid #77664a;border-radius:4px 12px 12px 4px;box-shadow:0 20px 70px #000b;transform-origin:bottom center;animation:notebook-open .45s cubic-bezier(.16,.8,.25,1) both}
-#dialog.notebook h3{color:#41392b;font:700 24px Georgia,serif}
-#dialog.notebook .paper-label{display:block;font:10px monospace;letter-spacing:2px;margin-bottom:12px;color:#6d604b}
-#dialog.notebook p{font:italic 18px/1.65 Georgia,serif;color:#353e35;animation:ink-write 1.05s .35s both}
-#dialog.notebook button{background:#544b36;color:#f1e7ce;border:1px solid #837254;padding:9px 12px;font-size:13px}
-#dialog.notebook button:hover{background:#77664a}
-.writing-pen{position:absolute;top:96px;right:32px;width:9px;height:64px;background:linear-gradient(90deg,#172e32,#537b78,#182b2d);border-radius:4px 4px 1px 1px;transform:rotate(30deg);pointer-events:none;animation:pen-stroke 1.15s .2s both}
-@keyframes notebook-open{from{opacity:0;transform:translate(-50%,110px) rotateX(42deg)}to{opacity:1;transform:translate(-50%,0) rotateX(0)}}
-@keyframes ink-write{from{clip-path:inset(0 100% 0 0);opacity:.35}to{clip-path:inset(0 0 0 0);opacity:1}}
-@keyframes pen-stroke{0%{opacity:0;right:80%;transform:rotate(30deg)}15%{opacity:1}75%{opacity:1;right:12%;transform:translateY(24px) rotate(23deg)}100%{opacity:0;right:8%;transform:translateY(45px) rotate(40deg)}}
-@media(prefers-reduced-motion:reduce){#dialog.notebook,#dialog.notebook p{animation:none}.writing-pen{display:none}}
-#stage:not(.title-quality) canvas{image-rendering:pixelated}
-#stage.tape-pov canvas{filter:saturate(.86) contrast(1.02) brightness(1.04);image-rendering:pixelated}
-#stage.tape-pov.nightvision canvas{filter:saturate(.75) contrast(1.02) brightness(1.08);image-rendering:pixelated}
-#noise .dv-grain{image-rendering:auto}
- #dialog.notebook p{white-space:pre-line;max-height:48vh;overflow:auto;} </style></head><body>
-<div id="stage"></div><div id="build-version">TM / 0.40.0</div><div id="vignette"></div><div id="noise"></div><div id="flash"></div>
-<div id="hud"><div id="objective"><small>EP. 01 / investigação</small><span id="goal"></span></div><div id="cross">·</div><div id="prompt"></div><div id="caption"></div><div id="camera"><div class="left"><span id="rec">● STBY</span><br><span id="timecode">00:00</span></div><div class="right" id="battery"></div><div class="bottom" id="evidence"></div><div class="date">CAM 01 · SP / DV<br>20 AGO 2014 · PARÁ</div></div></div>
-<div id="panel" class="main-menu"><div id="card">
-<section id="homePage"><div class="series-mark">RASTRO NOTURNO APRESENTA</div><h1 class="logo"><img src="./assets/terra-wordmark.svg?v=101" alt="Terra Maldita" width="448" height="230"></h1><p class="series-caption">CRÔNICAS DO FOLCLORE BRASILEIRO</p>
-<nav class="buttons" aria-label="Menu principal"><button id="start" class="primary" disabled>Jogar</button><button id="resume" hidden>Continuar</button><button id="settings">Opções</button><button id="extras">Extras</button></nav></section>
-<section class="menu-sub" id="episodePage" hidden><div class="series-mark">TERRA MALDITA / ARQUIVOS</div><h2>Escolher episódio</h2><div class="case-file"><div class="case-meta">01 / PARÁ, 2014</div><h3>A Última Sessão</h3><p>Uma fita de 2008 mostra uma viagem que ainda não aconteceu. Elias desapareceu em São Jerônimo, e alguém já reservou um quarto para você.</p><div class="buttons"><button id="episodePlay" class="primary">Iniciar episódio</button></div></div><div class="unavailable">DEMAIS ARQUIVOS AINDA INDISPONÍVEIS</div><div class="buttons"><button id="episodeBack">Voltar</button></div></section>
-<section class="menu-sub" id="settingsPage" hidden><div class="series-mark">TERRA MALDITA</div><h2>Opções</h2><div class="buttons"><button id="menuSound">Ambiente do menu: desligado</button><button id="menuVoices">Dublagem: ligada</button><button id="menuQuality">Gráficos: automático</button><button id="settingsBack">Voltar</button></div><p>WASD · Mouse · E interagir · ESC pausar</p></section>
-<section class="menu-sub" id="extrasPage" hidden><div class="series-mark">TERRA MALDITA</div><h2>Extras</h2><div class="buttons"><button id="lab" disabled>Estúdio de personagens</button><button id="voiceTest">Ouvir elenco</button><button id="extrasBack">Voltar</button></div><p id="loaderror" aria-live="polite"></p></section>
-<div class="archive-mark">ARQUIVO DE CAMPO</div><div class="menu-footer"><span>FONES RECOMENDADOS</span><span>UMA ANTOLOGIA DE TERROR</span></div>
-</div></div>
-<div id="dialog"></div><div id="touch"><div class="pad"><button data-key="KeyW">↑</button><br><button data-key="KeyA">←</button><button data-key="KeyS">↓</button><button data-key="KeyD">→</button></div><div><button data-action="KeyE">E</button><button data-action="KeyC">C</button><button data-action="KeyR">REC</button><button data-key="Space">SEGURE · FILMAR</button><button data-action="KeyV">NV</button></div></div>
+:root{--paper:#d8cfad;--ink:#171b17;--line:#817b62;--rust:#a35743}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#090c09;color:#e8e3d2;font-family:Arial,Helvetica,sans-serif}
+button{font:600 13px/1.2 Arial,sans-serif;letter-spacing:.04em;color:#dedac7;background:#252e27;border:1px solid #777961;padding:11px 14px;cursor:pointer}
+button:hover,button:focus-visible{background:#3b463a;border-color:#b5af86;outline:1px solid #d0c69e}
+#stage{position:absolute;inset:0;background:#101511}
+#stage canvas{display:block;width:100%!important;height:100%!important;image-rendering:pixelated;filter:saturate(.78) contrast(1.06)}
+#stage.night canvas{filter:saturate(.55) contrast(1.15) brightness(.72) sepia(.08)}
+#stage:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 150px 40px #04060491}
+#noise{position:absolute;inset:0;pointer-events:none;opacity:.08;background:repeating-linear-gradient(0deg,#0000 0 3px,#0b100c55 3px 4px)}
+#hud{position:absolute;inset:0;display:none;pointer-events:none}
+#hud.active{display:block}
+#objective{position:absolute;left:18px;top:18px;width:min(350px,48vw);border-left:2px solid #a49a70;background:#101510bb;padding:9px 12px;font-size:12px;line-height:1.35;text-shadow:0 2px #000}
+#chapter{position:absolute;right:18px;top:16px;text-align:right;font:10px monospace;letter-spacing:.12em;color:#d1cfb8;text-shadow:0 2px #000}
+#place{display:block;margin-top:5px;color:#9c9e8a}
+#crosshair{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #d6dac4;transform:rotate(45deg);opacity:.65}
+#prompt{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);min-width:220px;text-align:center;font-size:12px;text-shadow:0 2px 4px #000}
+#caption{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);max-width:min(760px,86vw);text-align:center;background:#101510b8;padding:8px 12px;font-size:14px;text-shadow:0 2px #000}
+#panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;padding:7vw;background:linear-gradient(90deg,#080b09 0,#080b09d9 32%,#080b0940 68%,#080b0900)}
+#panel.hidden{display:none}
+.title-card{width:min(430px,86vw)}
+.kicker{margin:0 0 12px;font:10px monospace;letter-spacing:.22em;color:#b0a98d;text-transform:uppercase}
+.title-card h1{font:700 clamp(56px,9vw,112px)/.72 Georgia,serif;letter-spacing:-.09em;margin:34px 0 38px;color:#ddd5bd;text-shadow:2px 3px #050705}
+.title-card h1:after{content:"";display:block;width:38px;height:2px;background:var(--rust);margin-top:34px}
+.title-card>p:not(.kicker):not(.build){color:#aaa999;font-size:13px}
+.menu-actions{display:flex;flex-direction:column;width:min(260px,70vw);gap:4px;margin-top:22px}
+.menu-actions button{text-align:left;background:#151b16;border:0;border-left:1px solid transparent;padding:12px 20px}
+.menu-actions button:hover,.menu-actions button.primary{color:#eee6cd;border-left-color:var(--rust);background:linear-gradient(90deg,#57372b66,transparent)}
+.build{position:fixed;right:24px;bottom:18px;font:9px monospace;color:#74796d}
+.dialog-card,.pause-card,.ending-card,.journal{width:min(620px,88vw);margin:auto;padding:28px 32px;background:#111611eb;border:1px solid #777961;box-shadow:0 18px 70px #000b}
+.dialog-card{margin-left:12vw}
+.dialog-text{font:18px/1.55 Georgia,serif;color:#dad4c0;margin:8px 0 20px}
+.choice-list{display:flex;flex-wrap:wrap;gap:6px}
+.choice-list button{background:#202820}
+.pause-card{width:min(390px,80vw);text-align:left}
+.pause-card button,.ending-card button{display:block;width:100%;margin:5px 0;text-align:left}
+.ending-card h1{font:52px Georgia,serif;margin:12px 0 22px;color:#ddd6bf}
+.ending-card p{font:17px/1.55 Georgia,serif}
+.record{font:10px monospace!important;color:#989b87}
+.journal{height:min(620px,82vh);overflow:auto;margin-left:12vw;color:#302e24;background:repeating-linear-gradient(0deg,transparent 0 27px,#80755526 27px 28px),linear-gradient(100deg,#b6a582,#ece1bd 7%,#e9ddb9 93%,#ad9d7b)}
+.journal h2,.journal h3{color:#41392b}
+.journal-pages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.journal article{border-top:1px solid #8d815f;padding:8px 4px}
+.journal article p{font:14px/1.45 Georgia,serif;color:#403e32}
+.journal button{background:#554b36;border-color:#837254;color:#f1e7ce}
+@media(max-width:700px){
+ #panel{padding:7vw;align-items:flex-end;background:linear-gradient(0deg,#080b09 0,#080b09e8 35%,#080b0900)}
+ #objective{top:8px;left:8px;font-size:10px;width:58vw}
+ #chapter{top:8px;right:8px;font-size:8px}
+ #prompt{bottom:16%;font-size:10px}
+ #caption{bottom:8%;font-size:11px}
+ .dialog-card{margin:0;max-height:72vh;overflow:auto}
+ .journal{margin:0;grid-template-columns:1fr}
+ .journal-pages{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="noise"></div>
+<div id="hud">
+  <div id="objective">Vila do Ingá · investigação</div>
+  <div id="chapter"><span id="chapterTitle">I. A mensagem no tambor</span><span id="place">Estação de rádio</span></div>
+  <div id="crosshair"></div>
+  <div id="prompt"></div>
+  <div id="caption"></div>
+</div>
+<div id="panel"></div>
 <script type="module">
-import('./src/game.js?v=134').catch(e=>{console.error(e);const d=document.getElementById('loaderror');document.getElementById('homePage').hidden=true;document.getElementById('extrasPage').hidden=false;d.classList.add('menu-error');d.textContent='Não foi possível iniciar o motor. Confira a conexão e se WebGL está disponível. '+e.message;});
-</script></body></html>
+import('./src/rebuild/game.js?v=200').catch(e=>{
+ document.querySelector('#panel').innerHTML='<section class="pause-card"><p class="kicker">Erro de inicialização</p><p>'+e.message+'</p></section>';
+ console.error(e);
+});
+</script>
+</body>
+</html>
